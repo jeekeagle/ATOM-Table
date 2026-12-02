@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新日志 | ATOM-Table</title>
+<style>
+*,*:before,*:after{box-sizing:border-box}
+html{
+  --background:#f5f5f7;--primary:#0071e3;--header:#6e6e73;--heading:#1d1d1f;--text:#424245;
+  --hairline:rgba(0,0,0,.09);--gutter:2rem;--max-width:1700px;
+  --roboto-condensed:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+html:not(.light){
+  --background:#111113;--primary:#0a84ff;--header:#98989d;--heading:#f5f5f7;--text:#c7c7cc;
+  --hairline:rgba(255,255,255,.12);
+}
+body{
+  margin:0;min-height:100%;background:var(--background);color:var(--text);
+  font:normal 400 1em/1.6 var(--roboto-condensed);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:42vw;height:42vw;top:-15vw;right:-9vw;background:var(--primary);opacity:.28}
+body::after{width:32vw;height:32vw;bottom:-12vw;left:-7vw;background:#bf5af2;opacity:.18}
+html:not(.light) body::before{opacity:.14}
+html:not(.light) body::after{opacity:.10}
+@media (prefers-reduced-transparency:reduce){body::before,body::after{display:none}}
+
+/* 顶栏 */
+.topnav{
+  position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+  padding:14px var(--gutter);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+}
+html.light .topnav{background:rgba(245,245,247,.62);box-shadow:inset 0 -1px 0 var(--hairline)}
+html:not(.light) .topnav{background:rgba(17,17,19,.55);box-shadow:inset 0 -1px 0 var(--hairline)}
+.topnav a{font-weight:600;font-size:.85em;text-decoration:none;color:var(--primary);cursor:pointer}
+.topnav a:hover{opacity:.72}
+.theme-toggle{background:none;border:none;padding:0;color:var(--heading);cursor:pointer;display:flex;align-items:center}
+.theme-toggle svg{width:1.15em;height:1.15em;display:block}
+.theme-toggle:hover{color:var(--primary)}
+.theme-toggle .icon-moon{display:none}
+html.light .theme-toggle .icon-moon{display:block}
+html.light .theme-toggle .icon-sun{display:none}
+
+/* 版心 */
+.wrap{max-width:54rem;margin:0 auto;padding:2vh var(--gutter) 12vh}
+
+/* 文章 */
+.article{
+  background:rgba(255,255,255,.72);border:1px solid var(--hairline);border-radius:22px;
+  padding:3.2em 3.4em 3.6em;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 20px 50px -22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);
+}
+html:not(.light) .article{background:rgba(34,36,42,.62);box-shadow:0 20px 50px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-transparency:reduce){.article{background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (max-width:700px){.article{padding:2em 1.4em 2.4em;border-radius:16px}}
+
+.article h1{
+  color:var(--heading);font-size:2.1em;line-height:1.3;font-weight:700;letter-spacing:-.02em;
+  margin:0 0 .5em;
+}
+.article h2{
+  color:var(--heading);font-size:1.32em;line-height:1.4;font-weight:700;letter-spacing:-.015em;
+  margin:2.2em 0 .7em;padding-top:1.1em;border-top:1px solid var(--hairline);
+}
+.article h3{color:var(--heading);font-size:1.1em;font-weight:700;margin:1.7em 0 .5em;letter-spacing:-.01em}
+.article p{margin:0 0 1.15em;line-height:1.92;font-size:.97em;letter-spacing:.01em}
+.article strong{color:var(--heading);font-weight:700}
+.article code{
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.85em;background:rgba(0,113,227,.10);color:var(--primary);
+  padding:.12em .42em;border-radius:6px;
+}
+html:not(.light) .article code{background:rgba(10,132,255,.16)}
+.article hr{border:none;height:1px;background:var(--hairline);margin:2.2em 0}
+.article ul,.article ol{margin:0 0 1.3em;padding-left:1.5em}
+.article li{margin:.5em 0;line-height:1.8;font-size:.96em}
+.article li::marker{color:var(--primary);font-weight:600}
+
+/* 变更条目：给每条更新加一点呼吸感 */
+.article ul li{position:relative}
+
+@media print{
+  body::before,body::after{display:none}
+  .topnav{display:none}
+  .wrap{padding:0}
+  .article{box-shadow:none;border:none;background:none;padding:0}
+}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">← 首页</a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天/夜间模式">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  </button>
+</nav>
+
+<div class="wrap">
+  <article class="article" id="doc"></article>
+</div>
+
+<script type="text/markdown" id="mdSource">
+# 更新日志
+
+ATOM-Table 全站更新记录（倒序）。每次内容或功能更新都会在此追加简要说明。本日志与站内「更新日志」页同源一致。
+
+## 2026-12-02
+
+- 新增全站右上角「更新日志」logo 入口与更新日志页；项目推送至 GitHub 仓库 ATOM-Table
+- 「人群模拟」新增技术报告页（Markdown 渲染 + 章节目录），详情页加入口按钮
+- 「报告审核」新增技术报告页（学术论文排版：表格 + LaTeX 公式 + 章节目录）
+- 新增作品「人群模拟」（生成式人群驱动的调研预演）
+- 作品改名：证鉴 → 报告审核、原子 → 项目管理
+- 作品页删除分类筛选，标题下横线直接进卡片
+- 「项目管理」支持下载 v1.1.0 精简版安装包
+- 作品详情页去拥挤：右列拆为两个独立面板，底线 2×2 布局
+- 新增作品「原子」（X0 项目管理系统，附产品说明页）
+- 作品卡片统一等高，删除「核心·作品」徽章
+- 作品卡片美化：衬线标题、副标题、hover 投影
+- 全站 12 张卡片各配独特 iOS 风格 logo（logos.js 注册表）
+- 首页五张入口卡配 iOS 风格 logo
+- 页面字号整体调小更精致（160% → 110%）
+- 「风格库」更名「风格」
+- 首页单屏化（16:9 不滚动），删除「播客」卡，文案去链接与删除线
+- 修复博客外链首次访问 403（补 sharecode）
+- 新增「风格」页：风格 demo + 来源 + 提示词一键复制（首个：Apple 风格）
+- 全站固化 Apple 风格：theme.css 全局皮肤（毛玻璃、系统字体、弹簧动效、昼夜两态）
+- 评估 Apple HIG 设计规范，三方向出稿后定稿「极简、单屏」
+- 作品详情页重构为单屏两栏（左列定位信息 + 右列要点面板）
+- 作品详情页结构化排版（三组关系 + 四条底线）
+- 新增技能 kami-pdf（含介绍页）
+- 作品页重构：只留「证鉴」，卡片样式对齐技能页
+- 新增技能 frontend-slides、huashu-design（含介绍页）
+- 技能卡片新布局（分类图标 + 描述截断），分类简化为 视频 / 图表 / PPT
+- 详情页动作按钮改胶囊样式
+- 新增工具页（uTools / Listary / UU远程 / Snipaste）
+- 新增技能页（iso-explode-film、diagram-design）
+- 新增作品页与作品详情页（数据驱动渲染）
+- 首页改单屏结构（标题 + 入口卡片）
+- 昼夜模式切换（太阳/月亮图标，记忆偏好），默认白天
+- 站点上线 WorkBuddy 云空间
+- 站点初版：复刻 coffee.electerious.com 版式并本土化
+</script>
+
+<script>
+// ============ 白天/夜间模式 ============
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var saved='light';
+  try{saved=localStorage.getItem('wt-theme')||'light'}catch(e){}
+  function apply(mode){
+    root.classList.toggle('light',mode==='light');
+    btn.setAttribute('aria-label',mode==='light'?'切换到夜间模式':'切换到白天模式');
+  }
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var mode=root.classList.contains('light')?'dark':'light';
+    apply(mode);
+    try{localStorage.setItem('wt-theme',mode)}catch(e){}
+  });
+})();
+
+// ============ Markdown 渲染 ============
+(function(){
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function inline(s){
+    s=esc(s);
+    s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+    s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return s;
+  }
+  function renderMarkdown(src){
+    var lines=src.replace(/\r\n?/g,'\n').split('\n');
+    var out=[];var i=0;
+    while(i<lines.length){
+      var line=lines[i];
+      if(!line.trim()){i++;continue}
+      var m=line.match(/^(#{1,4})\s+(.*)$/);
+      if(m){
+        var lv=m[1].length;
+        out.push('<h'+lv+'>'+inline(m[2])+'</h'+lv+'>');
+        i++;continue;
+      }
+      if(/^---+\s*$/.test(line)){out.push('<hr>');i++;continue}
+      if(/^(\d+\.|-)\s+/.test(line)){
+        var ordered=/^\d+\.\s+/.test(line);
+        var items=[];
+        while(i<lines.length&&(ordered?/^\d+\.\s+/.test(lines[i]):/^-\s+/.test(lines[i]))){
+          items.push(lines[i].replace(/^(\d+\.|-)\s+/,''));
+          i++;
+        }
+        out.push('<'+(ordered?'ol':'ul')+'>'+items.map(function(x){return '<li>'+inline(x)+'</li>'}).join('')+'</'+(ordered?'ol':'ul')+'>');
+        continue;
+      }
+      var buf=[];
+      while(i<lines.length&&lines[i].trim()&&!/^(#{1,4}\s|---+\s*$|\||\d+\.\s|-\s)/.test(lines[i])){
+        buf.push(lines[i].trim());i++;
+      }
+      if(buf.length){out.push('<p>'+inline(buf.join(' '))+'</p>')}
+      else{i++}
+    }
+    return out.join('\n');
+  }
+
+  var src=document.getElementById('mdSource').textContent.trim();
+  var doc=document.getElementById('doc');
+  if(!src){
+    doc.innerHTML='<p>更新日志加载失败，请刷新重试。</p>';
+    return;
+  }
+  doc.innerHTML=renderMarkdown(src);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术报告 | ATOM-Table</title>
+<style>
+*,*:before,*:after{box-sizing:border-box}
+html{
+  --background:#f5f5f7;--primary:#0071e3;--header:#6e6e73;--heading:#1d1d1f;--text:#424245;
+  --hairline:rgba(0,0,0,.09);--gutter:2rem;--max-width:1700px;
+  --roboto-condensed:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+html:not(.light){
+  --background:#111113;--primary:#0a84ff;--header:#98989d;--heading:#f5f5f7;--text:#c7c7cc;
+  --hairline:rgba(255,255,255,.12);
+}
+body{
+  margin:0;min-height:100%;background:var(--background);color:var(--text);
+  font:normal 400 1em/1.6 var(--roboto-condensed);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:42vw;height:42vw;top:-15vw;right:-9vw;background:var(--primary);opacity:.28}
+body::after{width:32vw;height:32vw;bottom:-12vw;left:-7vw;background:#bf5af2;opacity:.18}
+html:not(.light) body::before{opacity:.14}
+html:not(.light) body::after{opacity:.10}
+@media (prefers-reduced-transparency:reduce){body::before,body::after{display:none}}
+
+/* 顶栏 */
+.topnav{
+  position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+  padding:14px var(--gutter);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+}
+html.light .topnav{background:rgba(245,245,247,.62);box-shadow:inset 0 -1px 0 var(--hairline)}
+html:not(.light) .topnav{background:rgba(17,17,19,.55);box-shadow:inset 0 -1px 0 var(--hairline)}
+.topnav a{font-weight:600;font-size:.85em;text-decoration:none;color:var(--primary);cursor:pointer}
+.topnav a:hover{opacity:.72}
+.topnav a.update-logo{margin-left:auto}
+.theme-toggle{background:none;border:none;padding:0;color:var(--heading);cursor:pointer;display:flex;align-items:center}
+.theme-toggle svg{width:1.15em;height:1.15em;display:block}
+.theme-toggle:hover{color:var(--primary)}
+.theme-toggle .icon-moon{display:none}
+html.light .theme-toggle .icon-moon{display:block}
+html.light .theme-toggle .icon-sun{display:none}
+
+/* 版心 */
+.wrap{
+  max-width:var(--max-width);margin:0 auto;padding:2vh var(--gutter) 12vh;
+  display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:calc(var(--gutter)*2);
+  align-items:start;
+}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.toc{display:none}}
+
+/* 文章 */
+.article{
+  max-width:54rem;justify-self:center;width:100%;
+  background:rgba(255,255,255,.72);border:1px solid var(--hairline);border-radius:22px;
+  padding:3.2em 3.4em 3.6em;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 20px 50px -22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);
+}
+html:not(.light) .article{background:rgba(34,36,42,.62);box-shadow:0 20px 50px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-transparency:reduce){.article{background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (max-width:700px){.article{padding:2em 1.4em 2.4em;border-radius:16px}}
+
+.article h1{
+  color:var(--heading);font-size:2.1em;line-height:1.3;font-weight:700;letter-spacing:-.02em;
+  margin:0 0 .8em;
+}
+.article h2{
+  color:var(--heading);font-size:1.42em;line-height:1.4;font-weight:700;letter-spacing:-.015em;
+  margin:2.4em 0 .7em;padding-top:1.2em;border-top:1px solid var(--hairline);
+}
+.article h3{color:var(--heading);font-size:1.13em;font-weight:700;margin:1.9em 0 .55em;letter-spacing:-.01em}
+.article p{margin:0 0 1.15em;line-height:1.92;font-size:.97em;letter-spacing:.01em}
+.article strong{color:var(--heading);font-weight:700}
+.article code{
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.85em;background:rgba(0,113,227,.10);color:var(--primary);
+  padding:.12em .42em;border-radius:6px;
+}
+html:not(.light) .article code{background:rgba(10,132,255,.16)}
+.article hr{border:none;height:1px;background:var(--hairline);margin:2.2em 0}
+.article ul,.article ol{margin:0 0 1.3em;padding-left:1.5em}
+.article li{margin:.42em 0;line-height:1.85;font-size:.97em}
+.article li::marker{color:var(--primary);font-weight:600}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin:0 0 1.6em;-webkit-overflow-scrolling:touch}
+.article table{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.6}
+.article th{
+  color:var(--heading);font-weight:700;text-align:left;
+  padding:.72em .9em;border-bottom:2px solid var(--primary);white-space:nowrap;
+}
+.article td{padding:.68em .9em;border-bottom:1px solid var(--hairline);vertical-align:top}
+.article tbody tr:last-child td{border-bottom:none}
+.article tbody tr:hover{background:rgba(0,113,227,.05)}
+html:not(.light) .article tbody tr:hover{background:rgba(10,132,255,.10)}
+
+/* 数学 */
+.math-block{margin:1.4em 0;overflow-x:auto;text-align:center;padding:.4em 0}
+.katex-display{margin:.9em 0!important}
+.katex{font-size:1.06em}
+
+/* 右侧目录 */
+.toc{position:sticky;top:86px;font-size:.82em}
+.toc-label{
+  color:var(--header);font-weight:700;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:.9em;display:block;
+}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc li{margin:0}
+.toc a{
+  display:block;color:var(--text);text-decoration:none;padding:.32em 0 .32em 0;
+  border-left:2px solid transparent;padding-left:.85em;line-height:1.45;
+  transition:color .2s,border-color .2s;
+}
+.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
+
+@media print{
+  body::before,body::after{display:none}
+  .topnav,.toc{display:none}
+  .wrap{display:block;padding:0}
+  .article{box-shadow:none;border:none;background:none;max-width:none;padding:0}
+}
+</style>
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../work.html?id=renqun">← 返回作品</a>
+  <a class="update-logo" href="../updates.html" aria-label="更新日志" title="更新日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5v5l3.2 1.9"/></svg></a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天/夜间模式">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  </button>
+</nav>
+
+<div class="wrap">
+  <article class="article" id="doc"></article>
+  <aside class="toc" id="toc"><span class="toc-label">目录</span></aside>
+</div>
+
+<script type="text/markdown" id="mdSource">
+# 基于生成式人群框架的数字人群模拟调研系统设计与实现
+
+**摘要**：市场调查与社会研究中，问卷调研长期面临周期长、成本高、设计缺陷滞后暴露与结果不可回溯四项结构性成本。近年来大语言模型的发展使"以模型模拟受访者"成为可能，但既有方案普遍采取开环生成路径，其输出缺乏可信度判据，无法回答"模拟结果是否可信"这一基础问题。本文提出一种生成式人群理论框架，将其形式化为"维度 ×（分布，相关，偏离）"结构：维度定义人群比较的坐标系，分布提供构成先验，相关约束维度的联合结构以排除逻辑不成立的属性组合，偏离则以抽样偏离、作答偏离与外部偏离三层度量构成反馈闭环，使模拟人群的相似性命题转化为可定义、可度量、可迭代的统计问题。基于该框架，本文设计并实现了数字人群模拟调研系统，覆盖人群生成、模拟作答、生命史归因与模型管控四个子系统。系统采用约束解析、分布参数推导、程序化主表采样与簇级画像生成的四步流水线，将千人规模人群的构建成本压缩至十余次模型调用；以种子化伪随机数生成器与版本快照保证全链路可复现；以选项顺序随机化抑制位置偏差；以"先算统计、后成文"原则保证分析报告的数字可溯源；并实现了简单随机、分层、整群、系统四种抽样方法及五层递进的代表性检验。本文进一步讨论了该系统的适用边界：其定位为真实调研之前的低成本预演环节，效度受校标基准库丰富度与底层模型能力两重约束。
+
+**关键词**：大语言模型；生成式人群；社会模拟；调查方法；模拟效度；虚拟受访者
+
+---
+
+## 1 引言
+
+### 1.1 研究背景
+
+问卷调查是市场研究、社会科学与产品决策中最广泛使用的数据获取方法之一。然而，从研究设计到获得可用结论的全过程，存在四项难以回避的结构性成本。
+
+其一为时间成本。从问卷设计定稿到回收有效样本，通常需要两至四周；对于具有时效性要求的研究结论而言，调研周期本身即构成风险。其二为经济成本。以中国市场为参照，三百份合格样本的市场采购价格约为五千至一万元，且样本量越大、目标人群细分程度越高，边际成本上升越快。其三为试错成本。问卷设计缺陷——如缺少反向计分题、缺少注意力检验题、选项语义重叠、量表粒度不当——往往要在数据回收完成后才被察觉，而此时采购成本已经发生，修正设计只能重新投放。其四为复用成本。当研究者希望验证"更换问法后结论是否稳定"或"更换细分人群后结果如何变化"时，只能完整重复一轮投放，前期投入无法复用。
+
+四项成本相互叠加，使得大量本应开展的前期验证在实际操作中被跳过，问卷质量与研究假设方向的判断退化为依赖个人经验。从方法论角度看，这构成一个明确的效率缺口：在任何一项真实调研启动之前，研究者缺乏一个低成本的手段来预演问卷设计是否合理、结论方向是否成立、结论对问法措辞是否敏感。这一"预演"环节在现有工具体系中是缺失的——软件工具可以辅助问卷的编辑与发放，但没有任何工具能够回答"这份问卷投出去大概会得到什么结果"。
+
+### 1.2 既有方案的局限
+
+大语言模型的出现为填补这一缺口提供了技术可能：模型具备足量的人口学与社会常识，能够以低成本批量生成"虚拟受访者"的作答。近两年已出现若干以"AI 问卷"或"AI 调研报告"为形态的产品，其典型做法是将问题文本直接交由大模型，令其生成一份分布结果或洞察报告。
+
+然而，这一路径存在一个根本性缺陷：输出结果不具备可检验性。以"目标用户中 60% 偏好方案 A"为例，使用者无法回答以下任何一个问题：该比例是模型逐人推理所得，还是概率性编造；更换底层模型后结论是否稳定；更换问法措辞后结论是否显著变化；生成人群与目标总体之间的分布差异有多大。造成这一缺陷的机制在于：此类系统只有"生成"环节而没有"建模"环节，只有"结论"输出而没有"证据"链路。生成结果与目标人群之间的相似性从未被形式化，因而既不能被量化，也不能被改进。
+
+需要强调的是，这一缺陷并非个别产品的实现质量问题，而是整个开环生成路径的方法论必然：当生成过程不与任何形式化的目标分布绑定、不作答过程不受人格一致性约束、输出结果不与任何基准做偏离度量时，无论模型能力如何提升，其输出的可信度都缺乏判据。换言之，问题不在模型，而在缺失的建模层。
+
+本文认为，这一问题的解决必须在模拟开始之前完成：必须先回答"模拟人群与真实人群的相似程度能否被定义、被度量、被迭代改进"这一基础命题，再在其上构建系统。
+
+### 1.3 研究问题与贡献
+
+本文围绕上述命题展开，主要贡献包括三个方面。
+
+第一，提出并形式化了一个生成式人群理论框架。该框架将"人群模拟"分解为维度、分布、相关、偏离四个正交组成部分，并论证三者构成缺一不可的闭环结构，从而把原本黑箱化的模拟过程转译为可用统计建模语言描述、可度量、可迭代的工程问题。
+
+第二，基于该框架设计并实现了完整的数字人群模拟调研系统。系统包含数字人群管理、调查问卷、生命史与认知、大模型管理四个子系统，实现了从人群构建、模拟作答、统计检验到归因解释的单向证据生产链，具备全链路可复现能力。
+
+第三，在工程层面给出了一组面向"研究工具"定位的关键设计决策，包括压缩模型调用成本的四步生成流水线、抑制位置偏差的选项随机化机制、杜绝无来源数字的"先算统计、后成文"报告原则，以及四方法五层的抽样代表性检验体系。
+
+## 2 相关工作
+
+### 2.1 大语言模型作为人类受试者的模拟研究
+
+将大语言模型用作人类行为的模拟器，近年来在计算社会科学领域已形成一条明确的研究脉络。Park 等（2023）构建了由二十五个智能体构成的虚拟小镇，证明模型驱动的智能体能够产生可信的社会性行为，为"生成式智能体"提供了可行性验证；其提出的记忆检索与反思机制亦为后续智能体架构设计提供了参照。Argyle 等（2023）提出以人口学背景信息为条件提示大模型，令其复现美国选民调查中的应答分布，发现模拟结果与真实样本在多数议题上呈现相似的结构，该工作首次系统地将大模型用于"虚拟受访样本"的生成。Horton（2023）从经济学视角将大模型视为"虚拟人类受试者"，在二十万个模拟个体的规模上探讨了其在复制经典行为经济学实验中的潜力与限度。Aher 等（2023）验证了单一模型通过条件化扮演多个受试者角色、复制心理语言学实验的能力。Ziems 等（2024）则系统评估了大模型在文本标注等计算社会科学任务上替代人工的可行性，并指出其在分布层面的对齐仍存在明显缺口。
+
+上述研究共同确立了一个基本事实：大模型在群体层面能够生成与真实人群分布具有相似结构的作答。但既有工作大多止步于"可行性验证"，对两个问题缺乏系统处理：其一，模拟人群的统计代表性如何在生成阶段被主动构造，而非事后观察；其二，模拟结果的效度如何被持续度量与迭代改进，而非一次性报告。多数研究将代表性视为提示词工程的副产物，将效度评估作为论文的实验章节而非可运行的系统环节。本文提出的生成式人群框架正是针对这两个缺口：代表性由维度分布与相关结构在生成阶段显式构造，效度由三层偏离度量在系统内持续监控。
+
+### 2.2 调查方法学中的代表性与效度问题
+
+在传统调查方法学中，样本代表性与测量效度已有成熟的工具体系。抽样理论提供了简单随机、分层、整群与系统抽样等方法，并配套有以边缘分布拟合、参数差异检验为核心的代表性评估手段；抽样方差与估计量性质也有完整的渐近理论支撑。效度理论则以内容效度、结构效度与校标关联效度为核心分类，要求测量结果与外部基准之间建立可量化的对应关系。
+
+本文系统在设计上的基本立场是：模拟调研不应绕开这套方法学传统，而应将其完整地移植到生成式场景中。具体而言，目标人群的构成先验对应抽样框；维度联合结构对应抽样中的分层与配额约束；外部偏离度量对应校标关联效度；作答偏离则对应测量误差理论中的系统偏差控制。区别在于，传统方法学中上述对象是"从总体中抽取"的，抽样误差是误差的主要来源；而在生成式场景中它们是"按模型构造"的，误差的主要来源转变为分布参数的设定偏差与模型的作答偏差——这一差异正是本文理论框架需要显式处理的核心，也是三层偏离划分的依据。
+
+## 3 生成式人群理论框架
+
+### 3.1 基本命题与范式转译
+
+框架的出发点是一个基础命题：若要用模型模拟一群人，则"模拟人群与真实人群的相似程度"必须能够被定义、被度量、并被迭代改进。若该命题不成立，则一切模拟输出都不具备科学意义上的可检验性——它们可以被阅读、被采纳，但无法被质疑或修正。
+
+为使命题可操作化，框架完成了一次范式转译：将模糊的"人群"概念转译为可计算的概率对象，将"像不像"的判断转译为有限个统计对象上的距离度量，将模拟质量的改进转译为以反馈信号驱动的迭代过程。这一转译借鉴了统计建模中"先建立先验、再引入结构约束、最后做拟合优度评估"的可靠思想，并将大语言模型的生成能力安放于该骨架之内。转译完成后，原本只能以自然语言争论的"可信度"问题，成为一组可以计算、可以比较、可以设置阈值并据以行动的工程量。
+
+### 3.2 维度空间：比较坐标的形式化
+
+**定义 3.1（维度）**一个维度 d 是二元组 d = (name, X)，其中 name 为维度的语义名称，X 为该维度的取值域，X 为非空有限集合。
+
+**定义 3.2（维度空间）**维度空间 D 是一组维度的有序集合 D = {d₁, d₂, …, dₙ}，各维度分别对应取值域 X₁, X₂, …, Xₙ。
+
+**定义 3.3（人群表示空间）**给定维度空间 D，其笛卡尔积空间 X = X₁ × X₂ × … × Xₙ 中的元素 x = (x₁, x₂, …, xₙ) 为一个完整的属性组合，即在全部 n 个维度上为个体各指定一个取值。X 是"所有可能的个体"的集合。
+
+**定义 3.4（智能体）**一个智能体 a 是表示空间的一个实现并附着人格参数向量 θ，记作 a = (x, θ)，其中 x ∈ X，θ 用于在作答阶段约束该个体的行为一致性。
+
+维度空间的意义在于：它将不可量化的"人群"转译为可计算的概率对象，并为一切相似性判断提供了显式的比较坐标。任何关于"模拟人群像不像真实人群"的断言，都必须落为"在维度集合 D 的某个子集上，两个分布的距离小于阈值"，否则该断言不可检验。维度在框架中承担"基底空间"的角色，分布、相关、偏离三个操作均以它为作用对象。
+
+维度设计包含三项非平凡的考量。第一，维度是生成的地基而非后补的标签：在传统调研中，人口学变量通常在数据回收后用于交叉分析；而在本框架中，人群是按维度分布构造而成，标注是生成的输入而非输出。这一先后顺序是"生成式"与"统计式"范式的本质分野。第二，维度需要稳定性刻画：年龄、职业等维度相对稳定，作为人格的常量；即时情绪、当下态度等维度高度易变，作为作答的变量。常量维度在生成阶段一次性确定并贯穿全部作答；变量维度则在每次作答时依情境生成。二者混用将导致人格漂移——同一智能体在不同轮次作答中呈现矛盾属性。第三，维度需要可累积的知识：每个维度取值沉淀来自访谈、文献与调查的研究知识，使坐标系本身随使用持续充实。例如"职业 = 程序员"这一取值下积累的消费习惯与媒介接触知识，会在该取值的个体生成与作答时被调用，形成"越用越懂人"的正循环。
+
+### 3.3 分布：构成先验
+
+**定义 3.5（边际分布）**给定维度 dᵢ 及其取值域 Xᵢ，该维度上的边际分布为概率质量函数 Pᵢ: Xᵢ → [0, 1]，且满足对所有 xᵢ ∈ Xᵢ 求和等于 1。
+
+**定义 3.6（人群分布）**人群分布为一族边际分布 P = {P₁, P₂, …, Pₙ}，它对目标人群在每一维度上的构成比例给出先验描述。
+
+分布之所以具有第一性地位，是因为人群的构成比例是一个人群最基础、也最易被外部验证的特征：若基本构成失真，则后续的作答、统计与效度校验均建立在错误底座之上。以模拟"某高校本科生群体"为例，性别比例、年级分布、院系结构若与事实不符，则任何由该人群产生的作答统计都不具备讨论价值。
+
+在实现层面，分布有两个来源，对应两类使用场景：其一为人工指定或选用内置画像框架（人口学、消费行为、心理特质三类），适用于研究者已有明确总体数据的场景；其二为由大模型根据自然语言人群描述（如"一线城市 25 至 35 岁的互联网从业者"）推理生成结构化分布，适用于仅有模糊描述的探索性场景。无论何种来源，分布均被结构化存储并纳入版本管理，成为采样、作答与校验的统一依据。
+
+### 3.4 相关：联合结构约束
+
+仅按边际分布独立采样存在一个结构性陷阱：各维度的边际比例虽然各自正确，但属性组合可能出现逻辑上不存在的个体（如"18 岁且已退休且硕士学历"）。从概率论角度看，这是以边际分布的乘积近似联合分布时忽略了变量间依赖结构所致；当维度数量增加时，不合理组合出现的概率随组合空间规模指数上升，人群的整体语义有效性无法保障。
+
+**定义 3.7（相关结构）**相关结构是维度之间的联合分布约束，形式上对应从边际分布 Pᵢ 向联合分布 P(x₁, x₂, …, xₙ) 的扩展。
+
+框架以三种机制落地相关约束。其一为交叉配额：在人群定义中显式指定联合约束（如"25 至 35 岁且一线城市占比不低于某值"），对联合分布施加配额补丁。其二为交叉分析：在画像阶段挖掘维度间的关联规则（如学历与收入正相关、城市层级与消费能力正相关），将关联结构显式提炼并用于指导生成。其三为人格承载关联：这是最关键的机制——相关不是事后过滤，而是在个体生成的那一刻即被内化到人格参数 θ 中，使每个智能体的职业、收入、年龄与消费习惯彼此匹配。一个智能体因此不是孤立标签的随机组合，而是自洽的个体。
+
+分布与相关的分工可以概括为：分布解决"构成比例像不像"，相关解决"内在结构真不真"。仅有分布的人群统计上正确而人格上空洞，能骗过只检验边际分布的统计，却经不起对个体档案的语义审读。这一区分也直接决定了第 4.7 节代表性检验必须同时覆盖边际层与联合层。
+
+### 3.5 偏离：三层反馈度量
+
+**定义 3.8（偏离度量）**偏离度量 δ(·,·) 为定义在两个分布（或两个群体）之间的距离函数，用于度量模拟结果与基准之间的差异。
+
+框架在三个层次上分别设置偏离度量，分别对应生成误差的三种来源。
+
+抽样偏离度量实际采样分布与设定目标分布之间的差异，是对生成质量的自我校验。它回答的问题是：程序化采样环节是否忠实执行了分布参数。该层偏离理想情况下应仅由有限样本的随机波动构成，若系统性地超出抽样误差范围，则说明采样算法或分布参数传递存在缺陷。
+
+作答偏离度量作答过程中出现的系统性偏差，包括人格漂移（同一智能体前后作答矛盾）与社会赞许偏差（倾向给出更体面而非更真实的回答）。该层偏离源于模型的生成行为，是对作答质量的校验；其控制手段即第 4.4 节的选项随机化与人格一致性注入。
+
+外部偏离度量模拟作答分布与真实调查分布之间的差异，是三层中最核心的效度指标。系统采用总变差距离作为量化指标：TVD = (1/2)·Σₓ |p(x) − q(x)|，其中 p 为模拟分布、q 为真实分布，求和遍历全部选项取值。选择 TVD 的理由有三：其一，它定义在离散分布上，与问卷作答的天然形态一致；其二，取值范围有界于 [0, 1]，便于跨题目、跨批次比较；其三，它与假设检验中的全样本检验统计量关系密切，具备明确的统计解释。TVD 越小，模拟与真实调查的分布越接近，模拟可信度越高。
+
+### 3.6 闭环性质与必要性论证
+
+三个组成部分构成如下生成式闭环：设定分布（先验）→ 程序化采样 → 相关约束下生成自洽人格 → 模拟作答 → 度量偏离 → 若偏离超出阈值则校准（调整维度定义、补充取值知识或修正作答机制）→ 重新生成。偏离是闭环的反馈信号：没有它，体系是一次性的开环生成，既不能自证也不能改进。
+
+三者缺一不可，可逐一论证。缺分布，则生成缺乏先验，模型的默认倾向将主导产出，产物无代表性可言；缺相关，则只有边际而无联合，产物是语义上不成立的标签堆，任何联合层面的统计结论均不可信；缺偏离，则没有反馈信号，体系无法回答"差多少"，既丧失了迭代收敛的能力，也无法向使用者提供任何可信度证据。三者合起来，构成对"生成式人群"这一对象的完整方法论回答。
+
+## 4 系统设计与实现
+
+### 4.1 总体架构
+
+系统按上述框架实现为四个子系统，构成一条单向的证据生产链。
+
+数字人群管理子系统负责依据维度分布与相关结构生成虚拟人群：维护维度库及其取值知识，执行分布参数与联合配额的存储与校验，驱动四步生成流水线，并提供人群版本快照与同种子复现支持。
+
+调查问卷子系统承载问卷设计、模拟作答与结果统计：提供问卷结构编辑与题目缺陷检查（反向题、注意力检验题、选项重叠、量表粒度），执行带选项随机化的模拟作答，完成逐题与交叉统计。
+
+生命史与认知子系统由生命经历反推态度成因：为每个个体生成结构化生命史，抽取信念、价值观、态度与行为脚本四类认知要素，并在个体生成阶段实施一致性校验。
+
+大模型管理子系统统一管理模型接入、调用路由与提示词版本：维护模型清单与端点配置，按任务类型路由至适当模型，对全部 18 类提示词实施版本化管理，保障全链路成本与口径可控。
+
+四个子系统在数据流上单向衔接：人群管理的输出是个体档案，问卷系统的输出是作答记录，生命史系统的输出是认知结构，模型管理层则横向供给前三者。系统基于 Web 技术栈实现，采用前后端一体的应用框架与关系型数据库持久化，共包含 34 张业务数据表、89 个接口端点与 54 个核心引擎模块。数据模型围绕维度、人群版本、问卷、模拟批次与作答记录五类实体组织，全部实体带版本标识，支持历史状态回溯。
+
+### 4.2 人群生成流水线
+
+人群生成的核心工程问题是在代表性与成本之间取得平衡。若对规模为 N 的目标人群逐一调用模型生成完整画像，成本随 N 线性增长，千人规模的调用在时间与费用上均不可接受。
+
+系统将生成过程拆解为四步流水线。第一步约束解析，由模型将自然语言人群描述解析为结构化约束，识别涉及的维度与硬性条件；第二步分布参数推导，由模型将约束映射为各维度的边际分布与联合配额，此两步各调用模型一次；第三步程序化主表采样，以种子化伪随机数生成器按分布参数批量生成属性主表，联合配额在该步直接参与采样决策，保证属性组合的语义有效性，此步为纯计算过程，无模型调用；第四步簇级画像生成，将主表人群聚类为约十个典型簇，逐簇生成画像模板后再批量实例化为个体描述，使画像文本在簇内保持一致、在簇间呈现差异。
+
+由此，千人规模的人群构建仅需十余次模型调用，调用复杂度从 O(N) 降至 O(10)；系统支持的人群规模上限为五千人。成本结构的变化具有方法论意义：它使"生成一万人群做一次预演"的单位成本低于真实调研的样本采购价格的百分之一量级，预演环节因此在经济上可行。
+
+### 4.3 可复现性设计
+
+作为研究工具，系统必须满足"同一输入必得同一输出"的约束，否则任何结论都无法被独立复核。实现机制包括三个层面：其一，主表采样采用种子化伪随机数生成器，同一随机种子必得同一样本，抽样方法与种子一并作为模拟批次的元数据保存；其二，人群、维度与提示词均留存版本快照，任何历史模拟批次可回溯至其生成时的全部上下文，包括当时的分布参数与取值知识；其三，每条作答记录标注生成它的模型来源，使结果审计可以落实到具体模型与提示词版本。三者共同构成从输入到输出的完整证据链，使得任何一个统计结论都可以被逐步还原到其产生条件。
+
+### 4.4 模拟作答机制
+
+模拟作答阶段处理两个已知的方法学风险。
+
+其一是大模型的位置偏差：模型在多选项任务中系统性地倾向选择首项或末项选项，若不加以控制，选项排列顺序将成为隐藏的混杂变量。系统在作答前对选项顺序进行随机化重排，并在解析阶段以同一份乱序副本完成选项字母到语义取值的映射，保证解析与呈现的一致性。该机制以极低的工程成本消除了一类系统性的统计偏差，对结果可信度有直接影响。
+
+其二是人格一致性：若作答提示词仅包含题目文本，模型输出将与人群设定脱钩，退化为一套"平均人"的作答。系统将个体的认知结构——信念、价值观、态度与行为脚本——渲染进作答提示词，使作答行为受稳定人格约束而非随机波动；同时，属性常量与情境变量的区分（第 3.2 节）进一步约束了作答的漂移空间。
+
+### 4.5 生命史与认知模块
+
+一般的人群模拟止步于属性标签（如"32 岁、青岛、产品经理、月收入九千"），并据此直接生成作答。本系统引入生命史模块，将态度视为经历的函数，建立从事件到作答的因果链。
+
+其生成流程为：由个体的终点状态（当前年龄、职业、地区等）反推出生年份；读取年代事件库建立时代语境，使不同世代的个体携带不同的历史底色；逐年重放数十年经历；对每一条态度变化标注其演化机制——确认偏误、认知失调或劝服——以及触发事件与触发年份，使态度不是静态快照而是可追溯的演化序列。
+
+生命史完成后，系统从中抽取认知结构，供作答阶段渲染使用。该模块带来两项能力。其一为归因能力：任何一条作答均可回溯至形成相关态度的具体经历，使"为什么这样答"成为可解释对象，这在传统调研中几乎不可能实现。其二为一致性校验能力：终点状态与起点属性是否吻合、岗位与学历是否矛盾、每条态度变化是否确有经历支撑，均可程序化检出，为人格质量提供了内建的质检环节。
+
+### 4.6 统计分析与报告生成
+
+深度分析报告遵循"先算统计、后成文"原则：逐题统计与分维度交叉统计由程序预先计算，模型仅负责将既有统计结果组织为有逻辑的叙述。该原则将模型的角色严格限定为"叙述者"而非"分析者"，杜绝了模型凭空生成洞察的路径，保证报告中的每一个数字均可追溯至原始作答数据。这一原则是对大模型幻觉问题的结构性防御：不是通过提示词约束降低幻觉概率，而是通过职责切分使幻觉无从进入统计环节。
+
+### 4.7 抽样与代表性检验
+
+系统实现了简单随机、分层、整群、系统四种抽样方法，覆盖调查抽样理论的标准方法集合，并以模拟批次元数据保存抽样方法与参数。
+
+抽样结果接受五层递进的代表性检验。第一层为单维度拟合检验，核对样本在各维度上的边际分布与目标分布的吻合程度；第二层为关键参数差异检验，核对均值、比例等关键统计量与总体参数的差距；第三层为维度关联结构检验，核对维度间相关关系是否在样本中得到保持；第四层为多维联合分布检验，核对高维联合分布的结构一致性；第五层为抽样稳定性检验，以不同随机种子重复抽样并评估结果的波动幅度。
+
+设置五层检验的依据是：仅检验边缘分布会遗漏"边缘正确而联合错误"的情形——这正是第 3.4 节相关结构问题的检验侧对应物。五层由浅入深、层层加严，共同构成样本代表性的完整证据链；任何一层不达标，即触发对生成或抽样环节的回溯检查。
+
+### 4.8 效度评估与校标
+
+在框架的偏离层，系统以总变差距离量化模拟分布与真实调查分布之间的差异。外部偏离的度量依赖校标基准库：系统持续积累"同一问卷在模拟与真实调查中的对照数据"，以支撑效度评估。校标数据的积累同时服务于闭环迭代——当外部偏离超出阈值时，系统依据偏离的层次定位问题来源：抽样偏离指向采样算法，作答偏离指向作答机制，外部偏离则指向维度定义或取值知识，实施针对性校准后重新生成。三层偏离因而不仅是评价指标，也是故障定位的索引结构。
+
+## 5 讨论：能力边界与方法论定位
+
+### 5.1 定位：预演而非替代
+
+需要明确的是，本系统不替代真实调研。其定位是在真实调查实施之前，以极低成本完成一轮可信的预演：检验问卷设计是否存在缺陷、估计结论的大致方向、评估更换问法或人群的敏感性。预演通过后，仍应以真实样本完成最终验证。系统的价值在于提高真实调研的一次通过率与设计质量，而非取代真实数据本身。这一定位同时界定了系统的输出语义：模拟结论应被理解为"方向性证据"而非"最终证据"，其证据等级低于任何具备合格抽样设计的真实调查。
+
+### 5.2 可信度的两重约束
+
+系统可信度的上限受两重约束。其一是校标基准库的丰富程度：对缺乏真实基准数据可比对的维度，效度无法量化，此时系统只能提供抽样偏离与作答偏离两层保证，外部偏离维度暂时缺失。其二是底层模型能力：能力不足的模型生成的生命史在因果合理性上显著退化，进而影响认知结构与作答质量；位置偏差与社会赞许偏差的抑制效果也与模型能力相关。两重约束均已纳入系统设计：基准库随使用持续扩充，模型管理层支持按任务类型路由至适当模型，并以提示词版本管理保障口径一致。
+
+### 5.3 与既有范式的比较
+
+与传统"AI 生成报告"类工具相比，本系统的根本区别不在功能数量，而在证据链的完整性：后者输出的分布数字无法回答可信度问题，前者则通过维度定义、分布先验、相关结构与三层偏离，为每个结论提供了从人群构造到结果输出的完整可追溯路径。与计算社会科学中的智能体模拟研究相比，本系统的差异在于将代表性构造与效度评估内化为系统的核心环节，而非研究者的事后分析工作；同时也将传统调查方法学的抽样与效度工具完整移植到生成式场景，使模拟调研可以被方法学共同体既有标准所审视。
+
+### 5.4 方法学意义与伦理考量
+
+从方法学角度看，本系统的意义在于为调研流程引入了一个此前不存在的环节。真实调研的成本结构决定了研究者只能对少数设计方案做实际检验；预演环节以近零成本扩大了可比较的设计空间，使问卷设计从经验驱动转向数据驱动的迭代过程。
+
+伦理层面，虚拟受访者不涉及真实个人数据的采集，天然规避了传统调研中的知情同意与隐私保护负担。但需要警惕两个风险：其一，模拟结果若被不当引用为真实调查结论，将造成误导，系统因此要求所有输出明确标注模拟属性与证据等级；其二，维度取值知识若源自有偏的历史数据，可能固化既有偏见，系统以版本化的知识管理与偏离监控提供纠偏通道。
+
+## 6 结论
+
+本文针对"模拟结果是否可信"这一制约大模型模拟调研走向严肃应用的基础问题，提出了生成式人群理论框架，并将其形式化为"维度 ×（分布，相关，偏离）"结构。维度定义比较的坐标，使相似性命题可检验；分布提供构成先验，相关约束联合结构，使人群在统计与语义两个层面成立；偏离以抽样、作答、外部三层度量构成反馈闭环，使生成过程可度量、可改进。
+
+基于该框架实现的数字人群模拟调研系统，以四步流水线将人群构建成本压缩两个数量级，以种子化采样与版本快照实现全链路可复现，以选项随机化与认知结构注入控制作答偏差，以统计先行的报告原则保证数字可溯源，并以四方法五层检验保障样本代表性。系统将模拟人群调研从主观判断转变为可计算指标体系，为调研预演这一缺失环节提供了工具化方案。
+
+后续工作包括三个方向：扩大校标基准库覆盖，以强化外部偏离度量的适用范围；引入更细粒度的作答对齐机制，提升作答文本与人格要素的对应精度；以及探索偏离驱动的维度定义自动优化，使闭环迭代在更大程度上自动化。
+
+## 参考文献
+
+1. Park, J. S., Popowski, L., Cai, C. J., Morris, M. R., Liang, P., & Bernstein, M. S. (2023). Generative Agents: Interactive Simulacra of Human Behavior. Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (UIST 2023).
+2. Argyle, L. P., Busby, E. C., Fulda, N., Gubler, J. R., Rytting, C., & Wingate, D. (2023). Out of One, Many: Using Language Models to Simulate Human Samples. Political Analysis, 31(3), 337–351.
+3. Horton, J. J. (2023). Large Language Models as Simulated Economic Agents: What Can We Learn from 200,000 Simulated Homo Sapiens? SSRN Working Paper No. 4416237.
+4. Aher, G., Arriaga, R. I., & Kalai, A. T. (2023). Using Large Language Models to Simulate Multiple Humans and Replicate Human Subject Studies. Proceedings of the 40th International Conference on Machine Learning (ICML 2023).
+5. Ziems, C., Held, W., Shaikh, O., Chen, J., Zhang, Z., & Yang, D. (2024). Can Large Language Models Transform Computational Social Science? Computational Linguistics, 50(1), 237–291.
+6. Simpson, E. H. (1951). The Interpretation of Interaction in Contingency Tables. Journal of the Royal Statistical Society: Series B, 13(2), 238–241.
+7. Levina, E., & Bickel, P. J. (2001). The Earth Mover's Distance is the Mallows Distance: Some Insights from Statistics. Proceedings of the 8th IEEE International Conference on Computer Vision.
+</script>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/katex/auto-render.min.js"></script>
+<script>
+// ============ 白天/夜间模式 ============
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var saved='light';
+  try{saved=localStorage.getItem('wt-theme')||'light'}catch(e){}
+  function apply(mode){
+    root.classList.toggle('light',mode==='light');
+    btn.setAttribute('aria-label',mode==='light'?'切换到夜间模式':'切换到白天模式');
+  }
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var mode=root.classList.contains('light')?'dark':'light';
+    apply(mode);
+    try{localStorage.setItem('wt-theme',mode)}catch(e){}
+  });
+})();
+
+// ============ Markdown 渲染 ============
+(function(){
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function inline(s){
+    s=esc(s);
+    s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+    s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return s;
+  }
+  function renderMarkdown(src){
+    var lines=src.replace(/\r\n?/g,'\n').split('\n');
+    var out=[];var i=0;
+    while(i<lines.length){
+      var line=lines[i];
+      if(!line.trim()){i++;continue}
+      var m=line.match(/^(#{1,4})\s+(.*)$/);
+      if(m){
+        var lv=m[1].length;
+        out.push('<h'+lv+'>'+inline(m[2])+'</h'+lv+'>');
+        i++;continue;
+      }
+      if(/^---+\s*$/.test(line)){out.push('<hr>');i++;continue}
+      if(/^\$\$.*\$\$\s*$/.test(line.trim())){out.push('<div class="math-block">'+esc(line.trim())+'</div>');i++;continue}
+      if(/^\|/.test(line)){
+        var rows=[];
+        while(i<lines.length&&/^\|/.test(lines[i])){rows.push(lines[i]);i++}
+        rows=rows.filter(function(r){return!/^\|[\s\-:|]+\|$/.test(r)});
+        if(!rows.length)continue;
+        var head=rows[0].split('|').slice(1,-1).map(function(c){return inline(c.trim())});
+        var body=rows.slice(1).map(function(r){
+          return '<tr>'+r.split('|').slice(1,-1).map(function(c){return '<td>'+inline(c.trim())+'</td>'}).join('')+'</tr>';
+        }).join('');
+        out.push('<div class="table-wrap"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>');
+        continue;
+      }
+      if(/^(\d+\.|-)\s+/.test(line)){
+        var ordered=/^\d+\.\s+/.test(line);
+        var items=[];
+        while(i<lines.length&&(ordered?/^\d+\.\s+/.test(lines[i]):/^-\s+/.test(lines[i]))){
+          items.push(lines[i].replace(/^(\d+\.|-)\s+/,''));
+          i++;
+        }
+        out.push('<'+(ordered?'ol':'ul')+'>'+items.map(function(x){return '<li>'+inline(x)+'</li>'}).join('')+'</'+(ordered?'ol':'ul')+'>');
+        continue;
+      }
+      var buf=[];
+      while(i<lines.length&&lines[i].trim()&&!/^(#{1,4}\s|---+\s*$|\||\d+\.\s|-\s|\$\$)/.test(lines[i])){
+        buf.push(lines[i].trim());i++;
+      }
+      if(buf.length){out.push('<p>'+inline(buf.join(' '))+'</p>')}
+      else{i++}
+    }
+    return out.join('\n');
+  }
+
+  var src=document.getElementById('mdSource').textContent;
+  var doc=document.getElementById('doc');
+  doc.innerHTML=renderMarkdown(src);
+
+  // 数学公式（行内 $...$ 与行间 $$...$$）
+  if(window.renderMathInElement){
+    renderMathInElement(doc,{
+      delimiters:[
+        {left:'$$',right:'$$',display:true},
+        {left:'$',right:'$',display:false}
+      ],
+      throwOnError:false
+    });
+  }
+
+  // 标题锚点 + 目录
+  var hs=doc.querySelectorAll('h2');
+  var tocHtml='';
+  hs.forEach(function(h,idx){
+    var id='sec-'+(idx+1);
+    h.id=id;
+    tocHtml+='<li><a href="#'+id+'">'+h.textContent+'</a></li>';
+  });
+  var toc=document.getElementById('toc');
+  if(tocHtml){toc.insertAdjacentHTML('beforeend','<ol>'+tocHtml+'</ol>')}
+  else{toc.style.display='none';document.querySelector('.wrap').style.gridTemplateColumns='1fr'}
+})();
+</script>
+</body>
+</html>

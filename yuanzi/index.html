@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目管理系统</title>
+<style>
+  :root{
+    --ink:#14161A;
+    --ink2:#5A6068;
+    --line:#DFDAD1;
+    --line2:#EDE9E2;
+    --accent:#A6472C;
+    --navy:#102E4A;
+    --paper:#FFFFFF;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#EFEEEA;overflow:hidden}
+  body{
+    font-family:"Microsoft YaHei","微软雅黑","PingFang SC","Hiragino Sans GB",sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1920px;height:1080px;position:relative;transform-origin:center center}
+
+  .slide{
+    position:absolute;inset:0;background:var(--paper);
+    padding:104px 132px 88px;
+    display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;
+    transition:opacity .42s ease, visibility .42s;
+  }
+  .slide.active{opacity:1;visibility:visible}
+
+  h2{
+    font-family:"STZhongsong","华文中宋","Songti SC","SimSun",serif;
+    font-size:64px;font-weight:600;line-height:1.22;letter-spacing:.012em;
+  }
+
+  .head{padding-bottom:30px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .body{flex:1 1 auto;padding-top:56px;display:flex;flex-direction:column;min-height:0}
+  .main{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;min-height:0}
+
+  .lede{font-size:30px;line-height:1.95;color:var(--ink2);max-width:1400px;text-wrap:pretty}
+  .lede b{font-weight:400;color:var(--ink)}
+
+  /* 对照表 */
+  .rows{width:100%}
+  .rows .hrow{
+    display:grid;grid-template-columns:520px 1fr;gap:64px;
+    padding-bottom:20px;border-bottom:2px solid var(--ink);
+  }
+  .rows .hrow span{font-size:24px;color:var(--ink2);letter-spacing:.05em}
+  .row{
+    display:grid;grid-template-columns:520px 1fr;gap:64px;
+    padding:32px 0;border-bottom:1px solid var(--line2);align-items:baseline;
+  }
+  .row:last-child{border-bottom:none}
+  .row .k{font-size:26px;color:var(--ink2);line-height:1.72}
+  .row .v{font-size:30px;line-height:1.68}
+
+  /* 编号项 */
+  .items{display:grid;grid-template-columns:1fr 1fr;gap:0 104px}
+  .item{display:grid;grid-template-columns:58px 1fr;gap:24px;padding:38px 0;border-bottom:1px solid var(--line2);align-items:baseline}
+  .item .n{
+    font-family:"STZhongsong","华文中宋","Songti SC",serif;
+    font-size:40px;color:var(--accent);line-height:1.5;
+  }
+  .item .t{font-size:29px;line-height:1.88;text-wrap:pretty}
+
+  /* 结论陈述 */
+  .conclusion{
+    flex:0 0 auto;margin-top:34px;padding-top:28px;
+    border-top:2px solid var(--navy);
+    font-size:30px;line-height:1.62;color:var(--navy);
+  }
+
+  /* 封面 */
+  .cover{justify-content:space-between;padding:180px 150px 96px}
+  .cover h1{
+    font-family:"STZhongsong","华文中宋","Songti SC","SimSun",serif;
+    font-size:136px;font-weight:600;letter-spacing:.08em;line-height:1.1;
+  }
+  .cover .rule{width:132px;height:3px;background:var(--accent);margin:52px 0 44px}
+  .cover .sub{font-size:34px;letter-spacing:.14em;color:var(--ink2)}
+  .cover .claim{margin-top:58px;font-size:32px;line-height:2;max-width:1200px}
+  .cover .foot{display:flex;gap:64px;padding-top:26px;border-top:1px solid var(--line);font-size:26px;color:var(--ink2);letter-spacing:.04em}
+
+  /* 目录树 */
+  .col2{display:grid;grid-template-columns:1fr 1fr;gap:0 96px;align-items:start}
+  .tree{
+    font-family:"Consolas","Courier New",monospace;
+    font-size:24px;line-height:1.95;white-space:pre;
+  }
+  .tree .g{color:#B5AFA4}
+  .tree .s{color:var(--accent)}
+  .col-r{padding-left:96px;border-left:1px solid var(--line2)}
+  .note{font-size:26px;line-height:1.98;color:var(--ink2);text-wrap:pretty}
+  .note + .note{margin-top:24px}
+  .note b{font-weight:400;color:var(--ink)}
+
+  /* 三段定义 */
+  .defs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 74px}
+  .def{padding-top:26px;border-top:2px solid var(--ink)}
+  .def .dt{font-family:"STZhongsong","华文中宋","Songti SC",serif;font-size:42px;font-weight:600;letter-spacing:.02em}
+  .def .dd{margin-top:18px;font-size:25px;line-height:1.88;color:var(--ink2);text-wrap:pretty}
+
+  /* 六格 */
+  .grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:60px 64px}
+  .cell{border-top:1px solid var(--line);padding-top:24px}
+  .cell .ct{font-size:30px;line-height:1.4}
+  .cell .cd{margin-top:12px;font-size:24px;line-height:1.8;color:var(--ink2);text-wrap:pretty}
+
+  .quote{
+    flex:0 0 auto;margin-top:34px;padding:10px 0 10px 38px;
+    border-left:3px solid var(--accent);
+    font-family:"STZhongsong","华文中宋","Songti SC",serif;
+    font-size:42px;line-height:1.55;
+  }
+
+  .closing{
+    flex:0 0 auto;margin-top:34px;padding-top:36px;border-top:2px solid var(--navy);
+    font-family:"STZhongsong","华文中宋","Songti SC",serif;
+    font-size:56px;line-height:1.55;letter-spacing:.01em;
+  }
+  .closing em{font-style:normal;color:var(--accent)}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 100px;align-items:start}
+  .blk .bh{font-family:"STZhongsong","华文中宋","Songti SC",serif;font-size:38px;font-weight:600;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+  .blk .bd{margin-top:26px;font-size:26px;line-height:2.05;color:var(--ink2);text-wrap:pretty}
+  .blk .bd b{font-weight:400;color:var(--ink)}
+
+  .diagram{display:flex;justify-content:center;width:100%}
+  svg text{font-family:"Microsoft YaHei","微软雅黑",sans-serif}
+
+  @media print{
+    html,body{background:#fff;overflow:visible;height:auto}
+    #viewport{position:static;display:block}
+    #stage{transform:none!important;width:1920px;height:auto}
+    .slide{position:relative;inset:auto;width:1920px;height:1080px;opacity:1;visibility:visible;page-break-after:always;break-after:page}
+  }
+  @page{size:1920px 1080px;margin:0}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+  <!-- 1 -->
+  <section class="slide cover active">
+    <div>
+      <h1>项目管理系统</h1>
+      <div class="rule"></div>
+      <div class="sub">文件管理 · 待办管理 · 上下文管理</div>
+      <div class="claim">原有文件管理模型能够约束结果，无法约束过程。<br>本系统将过程一并纳入文件。</div>
+    </div>
+    <div class="foot">
+      <span>本地运行</span><span>数据存于文件夹</span><span>不依赖网络</span><span>删除软件不丢数据</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="head"><h2>原有文件管理模型的失效</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="rows">
+          <div class="hrow"><span>原有假设</span><span>当前工作形态</span></div>
+          <div class="row"><div class="k">产物即文件</div><div class="v">产物为文件与决策依据的合成</div></div>
+          <div class="row"><div class="k">一次完成</div><div class="v">多轮往返，边询问边修改</div></div>
+          <div class="row"><div class="k">由本人接续</div><div class="v">由不同会话、不同模型或不同智能体接续</div></div>
+          <div class="row"><div class="k">上下文存于人脑</div><div class="v">上下文存于会话记录，随窗口关闭而散佚</div></div>
+        </div>
+      </div>
+      <div class="conclusion">文件管理可以约束结果，无法约束过程。</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="head"><h2>流失的不是文件，是上下文</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="items">
+          <div class="item"><div class="n">一</div><div class="t">项目中断后重新开启会话，需重述背景、目标与既有限制。</div></div>
+          <div class="item"><div class="n">二</div><div class="t">他人或另一智能体接手时，仅能读取目录内容，无法获知已否决的方案与既定口径。</div></div>
+          <div class="item"><div class="n">三</div><div class="t">会话中形成的结论与约束不进入项目本体，滞留于会话记录。</div></div>
+          <div class="item"><div class="n">四</div><div class="t">待办、文件与上下文分处三地，依赖人工在中间转运。</div></div>
+        </div>
+      </div>
+      <div class="conclusion">四项症状的共同成因：上下文缺少存放位置。</div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="head"><h2>一个项目，三样东西，一处存放</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="diagram">
+          <svg viewBox="0 0 1620 430" width="1620" height="430" role="img">
+            <rect x="1" y="1" width="458" height="94" fill="#FFFFFF" stroke="#DFDAD1" stroke-width="1.5"/>
+            <text x="230" y="60" font-size="30" fill="#14161A" text-anchor="middle">文件管理</text>
+            <rect x="1" y="168" width="458" height="94" fill="#FFFFFF" stroke="#DFDAD1" stroke-width="1.5"/>
+            <text x="230" y="227" font-size="30" fill="#14161A" text-anchor="middle">待办管理</text>
+            <rect x="1" y="335" width="458" height="94" fill="#FFFFFF" stroke="#DFDAD1" stroke-width="1.5"/>
+            <text x="230" y="394" font-size="30" fill="#14161A" text-anchor="middle">上下文管理</text>
+
+            <path d="M459 48 H610" stroke="#B5AFA4" stroke-width="1.5" fill="none"/>
+            <path d="M459 215 H610" stroke="#B5AFA4" stroke-width="1.5" fill="none"/>
+            <path d="M459 382 H610" stroke="#B5AFA4" stroke-width="1.5" fill="none"/>
+            <path d="M610 48 V382" stroke="#B5AFA4" stroke-width="1.5" fill="none"/>
+            <path d="M610 215 H686" stroke="#A6472C" stroke-width="2" fill="none"/>
+            <path d="M686 207 L702 215 L686 223 Z" fill="#A6472C"/>
+
+            <rect x="704" y="18" width="915" height="394" fill="#FCFBF8" stroke="#DFDAD1" stroke-width="1.5"/>
+            <text x="756" y="96" font-size="34" fill="#14161A" font-family="STZhongsong, 华文中宋, serif">项目目录</text>
+            <path d="M756 122 H1560" stroke="#DFDAD1" stroke-width="1"/>
+            <text x="756" y="176" font-size="26" fill="#14161A">1 - 准备中　　2 - 进行中　　3 - 等待中　　4 - 已完成</text>
+            <text x="756" y="230" font-size="26" fill="#14161A">.project.json　　　项目元数据：优先级、待办、会话、短链</text>
+            <text x="756" y="284" font-size="26" fill="#14161A">_日志.md　　　　　项目进展，逐条可追溯</text>
+            <text x="756" y="338" font-size="26" fill="#14161A">笔记.md　　　　　　项目笔记，Markdown 格式</text>
+            <text x="756" y="392" font-size="26" fill="#5A6068">项目文件本身</text>
+          </svg>
+        </div>
+      </div>
+      <div class="conclusion">项目状态、下一步动作与决策依据出现在同一处。</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="head"><h2>状态即目录</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="col2">
+          <div class="tree"><span class="g">&lt;工作区&gt;\</span>
+  1 - 准备中\
+  2 - 进行中\
+  3 - 等待中\
+  4 - 已完成\
+    └ 2611 - 项目 - 实验室项目报账\
+        ├ <span class="s">.project.json</span>
+        ├ <span class="s">_日志.md</span>
+        ├ <span class="s">笔记.md</span>
+        └ 项目文件
+  5 - 持续积累\
+  6 - 已归档\
+  .pms\</div>
+          <div class="col-r">
+            <div class="note">拖动卡片即移动目录，状态变更与文件位置同时完成，不存在两套需要同步记录的事实。</div>
+            <div class="note">元数据存于 <b>.project.json</b>，以临时文件加原子替换写入，中断不留半截内容。</div>
+            <div class="note">日志与笔记为 Markdown，可被任意编辑器读取，不依赖本系统解释。</div>
+            <div class="note">工作区可在设置中更换，只改变查看范围，不移动既有文件。</div>
+          </div>
+        </div>
+      </div>
+      <div class="conclusion">删除本系统，数据不丢失；备份即复制目录。</div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="head"><h2>过程的落点之一：进展日志</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="lede">每个项目持有一份 <b>_日志.md</b>，逐条记录时间、类型与正文。记录不追求完整叙述，追求可追溯：谁在何时因何推进了一步。</div>
+        <div class="rows" style="margin-top:52px">
+          <div class="row"><div class="k">日期与时间</div><div class="v">精确到分钟，按时间顺序追加，不覆盖既有记录</div></div>
+          <div class="row"><div class="k">记录类型</div><div class="v">人写记录与系统记录分层存放</div></div>
+          <div class="row"><div class="k">正文</div><div class="v">判断、结论与待确认事项，而非操作过程的复述</div></div>
+        </div>
+      </div>
+      <div class="conclusion">界面默认只呈现人写记录，系统记录折叠备查：判断不应被噪声淹没。</div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="head"><h2>过程的落点之二：对话归属</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="lede">对话本身仍发生在原有环境。系统登记三件事，不登记内容。</div>
+        <div class="defs" style="margin-top:64px">
+          <div class="def"><div class="dt">归属</div><div class="dd">该段对话属于哪一个项目，决定它出现在项目页与全局对话页的何处。</div></div>
+          <div class="def"><div class="dt">入口</div><div class="dd">对话地址或会话标识，点击即回到原处继续，无需重新交代背景。</div></div>
+          <div class="def"><div class="dt">摘要</div><div class="dd">一句话说明该段对话确定了什么，供检索与交接时判断是否需要重读。</div></div>
+        </div>
+      </div>
+      <div class="conclusion">系统不复制会话内容。会话记录属于会话，不属于项目；复制只会产生第二份会过期的真相。</div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="head"><h2>过程的落点之三：交接提示词</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="lede">由项目现状自动生成一段结构化文本，粘贴至任意智能体，接手方即可获得与项目一致的前提。</div>
+        <div class="grid6" style="margin-top:52px">
+          <div class="cell"><div class="ct">基本信息</div><div class="cd">名称、编码、分类、状态、优先级、目录位置、创建与更新时间、当前阻塞项</div></div>
+          <div class="cell"><div class="ct">待办</div><div class="cd">未完成项及其截止日、紧急程度与当前焦点，以及最近完成项</div></div>
+          <div class="cell"><div class="ct">最近进展</div><div class="cd">最近若干条人写记录，按时间倒序排列</div></div>
+          <div class="cell"><div class="ct">目录文件</div><div class="cd">文件相对路径与体积，超出列举数量时提示直接读取目录</div></div>
+          <div class="cell"><div class="ct">系统记录</div><div class="cd">状态变更与完成动作，标注为仅供参考</div></div>
+          <div class="cell"><div class="ct">工作方式</div><div class="cd">先读目录与日志再动手、一次只推进一件事、需决策处直接询问、不留临时文件</div></div>
+        </div>
+      </div>
+      <div class="quote">与目录实际内容不一致时，以目录为准。</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="head"><h2>记录成本必须低于遗忘成本</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="two">
+          <div class="blk">
+            <div class="bh">清单</div>
+            <div class="bd">
+              <b>按日期分组：</b>已逾期、今日、明日、本周、更晚、无日期。<br>
+              <b>按项目分组：</b>分组头显示完成进度。<br>
+              <b>自然语言录入：</b>「周日交货 !1 #2611」解析为截止日、紧急程度与所属项目，保存前预览解析结果。
+            </div>
+          </div>
+          <div class="blk">
+            <div class="bh">收集箱</div>
+            <div class="bd">
+              <b>不要求先确定归属：</b>记录先入箱，归类后置。<br>
+              <b>拖入项目即转为待办：</b>归属与内容一并写入该项目。<br>
+              <b>随时唤出：</b>快捷键打开，不打断当前操作。<br>
+              <b>可撤回：</b>归类错误退回收集箱，条目不丢失。
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="conclusion">待办不是独立应用，而是项目的字段；脱离项目的待办不携带上下文。</div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="head"><h2>工程选择及其理由</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="rows">
+          <div class="row"><div class="k">仅使用 Python 标准库</div><div class="v">不因依赖腐烂而失效，数年之后仍可直接运行</div></div>
+          <div class="row"><div class="k">仅监听本机回环地址</div><div class="v">单人本地工具，不暴露于局域网；写请求校验来源</div></div>
+          <div class="row"><div class="k">数据存于文件夹</div><div class="v">备份即复制目录，可被任何工具读取，与软件生命周期解耦</div></div>
+          <div class="row"><div class="k">登录启动与周期自检</div><div class="v">每三十分钟检测一次：未运行则拉起，运行中则静默退出</div></div>
+        </div>
+      </div>
+      <div class="conclusion">工具可以更换，数据必须长存。</div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="head"><h2>明确不做的四件事</h2></div>
+    <div class="body">
+      <div class="main">
+        <div class="rows">
+          <div class="row"><div class="k">不保存会话本体</div><div class="v">会话记录属于会话，不属于项目</div></div>
+          <div class="row"><div class="k">不做云端同步与多人协作</div><div class="v">定位为单人本地工具，同步交由既有网盘</div></div>
+          <div class="row"><div class="k">不做甘特图、里程碑与迭代</div><div class="v">状态仅四个目录；需要额外维护的结构终将被放弃</div></div>
+          <div class="row"><div class="k">不提供删除项目目录的接口</div><div class="v">删除属高风险操作，仅在文件管理器中执行</div></div>
+        </div>
+      </div>
+      <div class="closing">文件管理记录结果。<em>本系统记录过程。</em></div>
+    </div>
+  </section>
+
+</div></div>
+
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var index = 0;
+
+  function fit(){
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(n){
+    if (n < 0) n = 0;
+    if (n > slides.length - 1) n = slides.length - 1;
+    if (n === index && slides[index].classList.contains('active')) return;
+    slides[index].classList.remove('active');
+    index = n;
+    slides[index].classList.add('active');
+    try { localStorage.setItem('pms-deck', String(index)); } catch(e){}
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+
+  try {
+    var saved = parseInt(localStorage.getItem('pms-deck'), 10);
+    if (!isNaN(saved) && saved > 0 && saved < slides.length) show(saved);
+  } catch(e){}
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') {
+      e.preventDefault(); show(index + 1);
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault(); show(index - 1);
+    } else if (k === 'Home') { e.preventDefault(); show(0); }
+    else if (k === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+
+  var lock = 0;
+  window.addEventListener('wheel', function(e){
+    var now = Date.now();
+    if (now - lock < 640) return;
+    if (Math.abs(e.deltaY) < 18) return;
+    lock = now;
+    show(index + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: true });
+
+  var tx = 0;
+  window.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, { passive: true });
+  window.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60) show(index + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>

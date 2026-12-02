@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>frontend-slides · 数据驱动的网页幻灯片生成技能</title>
+<style>
+  :root {
+    --paper: #ffffff;
+    --paper-2: #fafaf9;
+    --ink: #16181c;
+    --ink-2: #545a62;
+    --ink-3: #999fa7;
+    --line: #e6e8ea;
+    --line-soft: #f1f2f3;
+    --accent: #b4761a;
+    --accent-tint: #fdf7ec;
+    --blue: #1e40af;
+    --blue-tint: #f2f4fb;
+    --serif: Georgia, "STZhongsong", "华文中宋", "Songti SC", serif;
+    --sans: "Microsoft YaHei", "微软雅黑", -apple-system, sans-serif;
+    --mono: Consolas, "SF Mono", monospace;
+    --max: 1180px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 32px; }
+
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .nav-in { max-width: var(--max); margin: 0 auto; padding: 0 32px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: var(--serif); font-size: 20px; font-weight: 700; }
+  .brand i { font-style: normal; color: var(--accent); }
+  .nav-links { display: flex; gap: 34px; }
+  .nav-links a { color: var(--ink-2); text-decoration: none; font-size: 15px; letter-spacing: .04em; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-ver { font-size: 13px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; }
+
+  .hero { padding: 92px 0 84px; border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 64px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: .2em; color: var(--accent); font-weight: 700; margin-bottom: 26px; }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  h1 { font-family: var(--serif); font-size: 54px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+  h1 .l2 { white-space: nowrap; }
+  .hero-def { margin-top: 26px; font-size: 17.5px; color: var(--ink-2); }
+  .hero-def b { color: var(--ink); }
+  .hero-meta { margin-top: 40px; display: flex; gap: 44px; flex-wrap: wrap; }
+  .hm { border-left: 2px solid var(--line); padding-left: 16px; }
+  .hm .v { font-family: var(--serif); font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .hm .k { font-size: 12.5px; color: var(--ink-3); letter-spacing: .08em; margin-top: 4px; }
+  .hero-fig { border: 1px solid var(--line); border-radius: 10px; background: var(--paper-2); padding: 22px; }
+  .hero-fig svg { width: 100%; height: auto; display: block; }
+  .fig-cap { font-size: 12.5px; color: var(--ink-3); margin-top: 14px; text-align: center; letter-spacing: .04em; }
+
+  section { padding: 86px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: baseline; gap: 20px; margin-bottom: 16px; }
+  .sec-no { font-family: var(--serif); font-size: 19px; color: var(--accent); font-weight: 700; letter-spacing: .1em; }
+  h2 { font-family: var(--serif); font-size: 37px; font-weight: 700; letter-spacing: -.01em; }
+  .sec-lead { font-size: 16.5px; color: var(--ink-2); max-width: 800px; margin-bottom: 44px; }
+
+  /* 对比 */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-bottom: 40px; }
+  .cmp { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .cmp svg { width: 100%; height: auto; display: block; }
+  .cmp-cap { padding: 16px 22px 18px; border-top: 1px solid var(--line); }
+  .cmp-cap h4 { font-size: 16px; margin-bottom: 5px; }
+  .cmp-cap h4 i { font-style: normal; color: var(--accent); }
+  .cmp-cap p { font-size: 13.5px; color: var(--ink-2); }
+  .pain-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 54px; border-top: 1px solid var(--line); }
+  .pain { display: flex; gap: 15px; padding: 17px 0; border-bottom: 1px solid var(--line-soft); }
+  .pain .no { flex: none; font-family: var(--serif); font-size: 16px; color: var(--accent); font-weight: 700; width: 24px; }
+  .pain h4 { font-size: 15.5px; margin-bottom: 3px; }
+  .pain p { font-size: 13.5px; color: var(--ink-2); }
+
+  /* 能/不能 */
+  .ab { display: grid; grid-template-columns: 1.15fr .85fr; gap: 44px; margin-bottom: 44px; }
+  .ab h3 { font-size: 20px; padding-bottom: 11px; border-bottom: 2px solid var(--ink); margin-bottom: 4px; }
+  .ab.neg h3 { border-bottom-color: var(--ink-3); }
+  .ab-item { display: flex; gap: 15px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); align-items: flex-start; }
+  .ab-item .mark { flex: none; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-top: 3px; }
+  .ab .pos .mark { background: var(--accent-tint); color: var(--accent); border: 1px solid var(--accent); }
+  .ab .neg .mark { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line); }
+  .ab-item h4 { font-size: 15.5px; margin-bottom: 2px; }
+  .ab-item p { font-size: 13.5px; color: var(--ink-2); }
+
+  /* 触发映射表 */
+  table.map { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  table.map th, table.map td { border: 1px solid var(--line); padding: 12px 16px; font-size: 14px; text-align: left; vertical-align: top; }
+  table.map th { background: var(--paper-2); font-weight: 700; font-size: 13.5px; letter-spacing: .04em; }
+  table.map td:first-child { color: var(--ink); }
+  table.map td:nth-child(2) { color: var(--accent); font-family: var(--mono); font-size: 13px; }
+  table.map td:last-child { color: var(--ink-2); }
+
+  /* 布局缩略图 */
+  .layouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 50px; }
+  .lcard { border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; transition: box-shadow .25s, transform .25s; }
+  .lcard:hover { box-shadow: 0 6px 20px rgba(22,24,28,.07); transform: translateY(-2px); }
+  .lcard svg { width: 100%; height: auto; display: block; padding: 16px 16px 8px; }
+  .lcap { padding: 11px 18px 16px; border-top: 1px solid var(--line-soft); }
+  .lcap h4 { font-size: 15.5px; margin-bottom: 3px; }
+  .lcap h4 code { font-family: var(--mono); font-size: 12px; color: var(--accent); background: var(--accent-tint); padding: 2px 7px; border-radius: 3px; margin-left: 8px; font-weight: 400; }
+  .lcap p { font-size: 13.5px; color: var(--ink-2); }
+
+  /* 双栏模块 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 44px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 28px 30px; }
+  .panel h3 { font-size: 18px; margin-bottom: 4px; }
+  .panel .sub { font-size: 12.5px; color: var(--ink-3); letter-spacing: .06em; margin-bottom: 20px; }
+  .panel p { font-size: 14px; color: var(--ink-2); margin-bottom: 14px; }
+  .panel p:last-child { margin-bottom: 0; }
+
+  /* 色板 */
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .sw { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .sw .chipbar { height: 34px; }
+  .sw .meta { padding: 8px 10px; }
+  .sw .meta b { display: block; font-size: 12.5px; }
+  .sw .meta span { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  pre.code { background: #16181c; color: #e6e8ea; border-radius: 6px; padding: 18px 20px; font-family: var(--mono); font-size: 12.5px; line-height: 1.75; overflow-x: auto; margin: 0; }
+  pre.code .k { color: #8fb3e8; }
+  pre.code .s { color: #d9a566; }
+  pre.code .c { color: #6d747c; }
+
+  /* 交互热区 */
+  .hotzone { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .hotzone svg { width: 100%; height: auto; display: block; }
+
+  /* 流程带 */
+  .flowband { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 46px; }
+  .fstep { padding: 26px 24px 28px; background: #fff; position: relative; }
+  .fstep + .fstep { border-left: 1px solid var(--line); }
+  .fstep .n { font-family: var(--serif); font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: .12em; margin-bottom: 8px; }
+  .fstep h4 { font-size: 16.5px; margin-bottom: 6px; }
+  .fstep p { font-size: 13.5px; color: var(--ink-2); }
+  .fstep code { font-family: var(--mono); font-size: 12px; color: var(--accent); display: block; margin-top: 10px; background: var(--accent-tint); padding: 6px 9px; border-radius: 4px; }
+
+  /* 错误码 */
+  table.err { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  table.err th, table.err td { border: 1px solid var(--line); padding: 10px 14px; font-size: 13.5px; text-align: left; }
+  table.err th { background: var(--paper-2); font-weight: 700; font-size: 13px; }
+  table.err td:first-child { font-family: var(--mono); font-size: 12.5px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+  table.err td:nth-child(2) { color: var(--ink); }
+  table.err td:last-child { color: var(--ink-2); }
+
+  /* 增强五项 */
+  .enh { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .encard { border: 1px solid var(--line); border-radius: 7px; padding: 18px 18px; background: #fff; transition: border-color .2s; }
+  .encard:hover { border-color: var(--accent); }
+  .encard .tag { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .04em; margin-bottom: 6px; }
+  .encard h4 { font-size: 14.5px; margin-bottom: 5px; }
+  .encard p { font-size: 12.8px; line-height: 1.65; color: var(--ink-2); }
+
+  /* 收束 */
+  .closing { border: 1px solid var(--ink); border-radius: 10px; padding: 42px 48px; background: var(--paper-2); }
+  .closing h3 { font-family: var(--serif); font-size: 26px; margin-bottom: 10px; }
+  .closing > p { font-size: 15.5px; color: var(--ink-2); max-width: 720px; margin-bottom: 30px; }
+  .closing svg { width: 100%; height: auto; display: block; }
+
+  footer { border-top: 1px solid var(--line); padding: 26px 0 32px; }
+  .foot-in { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-3); flex-wrap: wrap; gap: 12px; }
+  .foot-in code { font-family: var(--mono); font-size: 12.5px; }
+
+  .rv { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .compare, .pain-list, .ab, .duo { grid-template-columns: 1fr; gap: 0; }
+    .layouts { grid-template-columns: 1fr; }
+    .flowband { grid-template-columns: 1fr; }
+    .fstep + .fstep { border-left: none; border-top: 1px solid var(--line); }
+    h1 { font-size: 40px; }
+    h1 .l2 { white-space: normal; }
+    h2 { font-size: 28px; }
+    .enh { grid-template-columns: 1fr 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand">frontend<i>·</i>slides</div>
+    <div class="nav-links">
+      <a href="#problem">问题背景</a>
+      <a href="#scope">能力边界</a>
+      <a href="#render">渲染体系</a>
+      <a href="#engine">工程契约</a>
+    </div>
+    <div class="nav-ver">v1.0.2 · MIT</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">AGENT SKILL · 开源 · MIT 协议</div>
+        <h1>frontend-slides<br><span class="l2">数据驱动的网页幻灯片</span></h1>
+        <p class="hero-def">一个将<b>结构化数据</b>（Markdown / JSON / CSV）转换为<b>可交互网页幻灯片</b>的技能。它把内容与呈现分离：内容以数据描述，样式由主题令牌控制，渲染交由固定的版式引擎完成，最终产出自包含的单文件 HTML。</p>
+        <div class="hero-meta">
+          <div class="hm"><div class="v">3</div><div class="k">输入格式</div></div>
+          <div class="hm"><div class="v">3</div><div class="k">页面布局</div></div>
+          <div class="hm"><div class="v">4</div><div class="k">导航方式</div></div>
+          <div class="hm"><div class="v">10</div><div class="k">错误码</div></div>
+        </div>
+      </div>
+      <div class="hero-fig">
+        <svg viewBox="0 0 460 300" role="img" aria-labelledby="hero-fig-desc">
+          <title id="hero-fig-desc">幻灯片舞台示意：屏幕框、标题栏、页码与翻页进度</title>
+          <rect x="10" y="10" width="440" height="252" rx="8" fill="#ffffff" stroke="#16181c" stroke-width="1.4"/>
+          <line x1="10" y1="46" x2="450" y2="46" stroke="#e6e8ea" stroke-width="1"/>
+          <circle cx="32" cy="28" r="4" fill="#e6e8ea"/>
+          <circle cx="48" cy="28" r="4" fill="#e6e8ea"/>
+          <circle cx="64" cy="28" r="4" fill="#e6e8ea"/>
+          <rect x="86" y="20" width="150" height="16" rx="8" fill="#f1f2f3"/>
+          <text x="161" y="32" text-anchor="middle" font-size="10" fill="#999fa7" font-family="Consolas">output/deck.html</text>
+
+          <rect x="32" y="70" width="260" height="14" rx="2" fill="#16181c"/>
+          <rect x="32" y="94" width="176" height="10" rx="2" fill="#dfe2e5"/>
+          <line x1="32" y1="118" x2="292" y2="118" stroke="#b4761a" stroke-width="2.4"/>
+          <rect x="32" y="134" width="396" height="44" rx="4" fill="#fdf7ec" stroke="#b4761a" stroke-width="1"/>
+          <text x="44" y="161" font-size="12" fill="#8a5a10" font-family="Microsoft YaHei">内容区：由数据字段直接渲染，不手工排版</text>
+          <rect x="32" y="190" width="192" height="40" rx="4" fill="#ffffff" stroke="#e6e8ea" stroke-width="1.1"/>
+          <text x="46" y="214" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">两栏布局</text>
+          <rect x="236" y="190" width="192" height="40" rx="4" fill="#ffffff" stroke="#e6e8ea" stroke-width="1.1"/>
+          <text x="250" y="214" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">全屏布局</text>
+
+          <rect x="10" y="274" width="440" height="6" rx="3" fill="#f1f2f3"/>
+          <rect x="10" y="274" width="168" height="6" rx="3" fill="#b4761a"/>
+          <text x="10" y="296" font-size="11" fill="#999fa7" font-family="Microsoft YaHei">翻页进度</text>
+          <text x="450" y="296" text-anchor="end" font-size="11" fill="#999fa7" font-family="Consolas">03 / 08</text>
+        </svg>
+        <div class="fig-cap">渲染结果：固定舞台 + 单页切换 + 进度与页码</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 01 问题背景 ============ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">01</span><h2>问题背景：内容与呈现的耦合</h2></div>
+    <p class="sec-lead rv">当数据报告需要以演示形式呈现时，常规做法是逐页手工排版：复制内容、调整对齐、统一配色、重复导出。这一流程的每一页都是一次独立的手工操作，成本随页数线性增长，且结果不可复现——同一份内容两次制作，样式必然不同。</p>
+    <div class="compare rv">
+      <div class="cmp">
+        <svg viewBox="0 0 520 250" role="img" aria-labelledby="bad-desc">
+          <title id="bad-desc">反例：手工逐页排版的线性流程</title>
+          <rect x="18" y="26" width="150" height="34" rx="4" fill="#ffffff" stroke="#999fa7" stroke-width="1.1" stroke-dasharray="4,3"/>
+          <text x="93" y="48" text-anchor="middle" font-size="12" fill="#545a62" font-family="Microsoft YaHei">源数据</text>
+          <text x="196" y="48" font-size="12" fill="#999fa7" font-family="Microsoft YaHei">复制粘贴</text>
+          <rect x="270" y="26" width="90" height="34" rx="4" fill="#ffffff" stroke="#999fa7" stroke-width="1.1"/>
+          <text x="315" y="48" text-anchor="middle" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">第 1 页</text>
+          <rect x="372" y="26" width="90" height="34" rx="4" fill="#ffffff" stroke="#999fa7" stroke-width="1.1"/>
+          <text x="417" y="48" text-anchor="middle" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">第 2 页</text>
+          <rect x="372" y="74" width="90" height="34" rx="4" fill="#ffffff" stroke="#999fa7" stroke-width="1.1"/>
+          <text x="417" y="96" text-anchor="middle" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">第 3 页</text>
+          <rect x="270" y="74" width="90" height="34" rx="4" fill="#ffffff" stroke="#999fa7" stroke-width="1.1"/>
+          <text x="315" y="96" text-anchor="middle" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">第 N 页</text>
+          <text x="196" y="96" font-size="12" fill="#999fa7" font-family="Microsoft YaHei">逐页对齐</text>
+          <rect x="60" y="140" width="400" height="1" fill="#e6e8ea"/>
+          <text x="18" y="172" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 每页一次手工操作，成本随页数线性增长</text>
+          <text x="18" y="194" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 样式分散在各页，改一次主题需逐页重调</text>
+          <text x="18" y="216" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 结果不可复现，无法纳入版本管理</text>
+          <text x="18" y="238" font-size="11.5" fill="#999fa7" font-family="Microsoft YaHei">手工流程：内容与版式强耦合</text>
+        </svg>
+        <div class="cmp-cap"><h4>手工流程</h4><p>内容进入版式即被固化，重复劳动与不一致无法避免。</p></div>
+      </div>
+      <div class="cmp">
+        <svg viewBox="0 0 520 250" role="img" aria-labelledby="good-desc">
+          <title id="good-desc">正例：内容与呈现分离的单向流水线</title>
+          <rect x="18" y="26" width="118" height="34" rx="4" fill="#ffffff" stroke="#16181c" stroke-width="1.2"/>
+          <text x="77" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#16181c" font-family="Microsoft YaHei">源文件</text>
+          <rect x="18" y="70" width="118" height="56" rx="4" fill="#fafaf9" stroke="#e6e8ea" stroke-width="1"/>
+          <text x="30" y="90" font-size="11" fill="#545a62" font-family="Consolas">.md</text>
+          <text x="30" y="106" font-size="11" fill="#545a62" font-family="Consolas">.json</text>
+          <text x="66" y="106" font-size="11" fill="#545a62" font-family="Consolas">.csv</text>
+          <path d="M140,70 H172" fill="none" stroke="#b4761a" stroke-width="1.4"/>
+          <polygon points="172,66 180,70 172,74" fill="#b4761a"/>
+          <rect x="184" y="26" width="140" height="100" rx="4" fill="#ffffff" stroke="#16181c" stroke-width="1.4"/>
+          <text x="254" y="52" text-anchor="middle" font-size="12.5" font-weight="700" fill="#16181c" font-family="Microsoft YaHei">渲染引擎</text>
+          <line x1="198" y1="62" x2="310" y2="62" stroke="#e6e8ea" stroke-width="1"/>
+          <text x="198" y="82" font-size="10.5" fill="#545a62" font-family="Microsoft YaHei">· 数据校验</text>
+          <text x="198" y="98" font-size="10.5" fill="#545a62" font-family="Microsoft YaHei">· 版式选择</text>
+          <text x="198" y="114" font-size="10.5" fill="#545a62" font-family="Microsoft YaHei">· 主题注入</text>
+          <path d="M328,76 H360" fill="none" stroke="#b4761a" stroke-width="1.4"/>
+          <polygon points="360,72 368,76 360,80" fill="#b4761a"/>
+          <rect x="372" y="26" width="130" height="100" rx="4" fill="#b4761a"/>
+          <text x="437" y="58" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei">单文件 HTML</text>
+          <text x="437" y="80" text-anchor="middle" font-size="10.5" fill="#fdf7ec" font-family="Consolas">deck.html</text>
+          <text x="437" y="100" text-anchor="middle" font-size="10.5" fill="#fdf7ec" font-family="Microsoft YaHei">无外部依赖</text>
+          <rect x="60" y="146" width="400" height="1" fill="#e6e8ea"/>
+          <text x="18" y="176" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 一次描述，任意次重渲，结果完全一致</text>
+          <text x="18" y="198" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 主题集中于令牌，替换即整体换肤</text>
+          <text x="18" y="220" font-size="12" fill="#545a62" font-family="Microsoft YaHei">· 源文件可纳入版本管理，差异可审阅</text>
+          <text x="18" y="242" font-size="11.5" fill="#b4761a" font-family="Microsoft YaHei">本技能：内容与呈现单向分离</text>
+        </svg>
+        <div class="cmp-cap"><h4>本技能流程<i>（同一内容）</i></h4><p>内容以数据描述，版式由引擎固定，主题经令牌集中控制。</p></div>
+      </div>
+    </div>
+    <div class="pain-list rv">
+      <div class="pain"><div class="no">一</div><div><h4>重复劳动无法沉淀</h4><p>每一页版式都要重新调整，经验停留在个人手中，不形成可复用的规则。</p></div></div>
+      <div class="pain"><div class="no">二</div><div><h4>样式一致性无法保证</h4><p>多处修改各自为政，最终稿常出现字号、间距、配色不统一的多套标准。</p></div></div>
+      <div class="pain"><div class="no">三</div><div><h4>数据与呈现脱节</h4><p>数据更新后需人工回填至每一页，遗漏与错值难以自查。</p></div></div>
+      <div class="pain"><div class="no">四</div><div><h4>跨设备体验割裂</h4><p>固定尺寸的演示文件在移动端与投影场景下均需另行适配。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 能力边界 ============ -->
+<section id="scope">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">02</span><h2>能力边界</h2></div>
+    <p class="sec-lead rv">技能的能力边界由两部分构成：可交付的能力项，以及明确排除在外的限制项。前者定义适用范围，后者用于在需求超出边界时及时终止，而非勉强实现。</p>
+    <div class="ab rv">
+      <div class="pos">
+        <h3>可交付能力</h3>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>内容转幻灯片</h4><p>将 Markdown、JSON、CSV 等结构化数据渲染为分页的网页幻灯片，按标题层级自动分页。</p></div></div>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>主题化样式</h4><p>通过 CSS 变量与 config.json 调整主色、辅色、字体与背景，替换令牌即完成整体换肤。</p></div></div>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>交互增强</h4><p>键盘方向键与翻页键、左右半屏点击、触摸滑动、全屏模式（F 键），并提供翻页进度与页码指示。</p></div></div>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>图表嵌入</h4><p>可插入 ECharts、Chart.js 等图表库实例，图表数据由源文件绑定，随内容一同重渲。</p></div></div>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>代码高亮</h4><p>内置代码块语法高亮，覆盖常见语言，适合技术类演示。</p></div></div>
+        <div class="ab-item"><div class="mark">✓</div><div><h4>响应式适配</h4><p>按视口宽度调整字号与栏数，两栏布局在窄屏下自动折叠为单栏。</p></div></div>
+      </div>
+      <div class="neg">
+        <h3>明确排除</h3>
+        <div class="ab-item"><div class="mark">×</div><div><h4>复杂动画编排</h4><p>仅提供淡入与位移切换，不提供时间轴动画、逐元素入场序列与转场特效。</p></div></div>
+        <div class="ab-item"><div class="mark">×</div><div><h4>多人实时协作</h4><p>无协同编辑与评论能力，仅支持单机演示与源文件分发。</p></div></div>
+        <div class="ab-item"><div class="mark">×</div><div><h4>离线资源打包</h4><p>图表库默认经 CDN 引用；离线环境需自行下载资源并改写引用路径。</p></div></div>
+        <div class="ab-item"><div class="mark">×</div><div><h4>导出 PDF 与 PPTX</h4><p>仅输出 HTML。需要打印或归档时，使用浏览器打印功能另存为 PDF。</p></div></div>
+        <h3 style="font-size:20px;padding-bottom:11px;border-bottom:2px solid var(--ink);margin:30px 0 4px;">适用对象</h3>
+        <div class="ab-item"><div class="mark">·</div><div><h4>需快速产出演示的技术人员</h4><p>已有数据与文稿，希望不做版式工作而直接得到可放映的页面。</p></div></div>
+        <div class="ab-item"><div class="mark">·</div><div><h4>需以网页形式发布报告的分析师</h4><p>报告需定期更新，数据变动后重跑一次即可同步全部页面。</p></div></div>
+        <div class="ab-item"><div class="mark">·</div><div><h4>需自定义交互的讲师与培训师</h4><p>课程材料需嵌入图表与代码，并对翻页与配色有明确要求。</p></div></div>
+      </div>
+    </div>
+
+    <h3 class="rv" style="font-size:20px;padding-bottom:11px;border-bottom:2px solid var(--ink);margin-bottom:22px;">触发场景映射</h3>
+    <table class="map rv">
+      <thead><tr><th style="width:38%">用户表述</th><th style="width:24%">命中触发词</th><th>实际执行动作</th></tr></thead>
+      <tbody>
+        <tr><td>把这份数据做成网页版演示</td><td>网页幻灯片 / HTML slides</td><td>读取数据文件，生成分页幻灯片 HTML</td></tr>
+        <tr><td>要一个能点按钮切换的演示文稿</td><td>前端演示 / slide deck</td><td>生成带键盘与点击导航的幻灯片</td></tr>
+        <tr><td>用前端技术做幻灯片，要能改样式</td><td>frontend slides</td><td>生成可配置主题令牌的幻灯片模板</td></tr>
+        <tr><td>把 Markdown 文档变成网页展示</td><td>网页 PPT / 前端演示</td><td>解析 Markdown 层级，渲染为分页视图</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 03 渲染体系 ============ -->
+<section id="render">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">03</span><h2>渲染体系</h2></div>
+    <p class="sec-lead rv">渲染结果由三层决定：<b>数据结构</b>规定内容如何被描述，<b>页面布局</b>规定内容如何被组织，<b>主题令牌</b>规定内容如何被着色。三层彼此独立，修改任一层不影响其余两层。</p>
+
+    <div class="layouts">
+      <div class="lcard rv">
+        <svg viewBox="0 0 330 200" role="img" aria-labelledby="lay-std">
+          <title id="lay-std">标准布局缩略</title>
+          <rect x="10" y="10" width="310" height="180" rx="5" fill="#ffffff" stroke="#e6e8ea" stroke-width="1"/>
+          <rect x="26" y="26" width="150" height="12" rx="2" fill="#16181c"/>
+          <rect x="276" y="24" width="28" height="16" rx="8" fill="#fdf7ec" stroke="#b4761a" stroke-width="1"/>
+          <text x="290" y="36" text-anchor="middle" font-size="9" fill="#b4761a" font-family="Consolas">01</text>
+          <line x1="26" y1="52" x2="304" y2="52" stroke="#b4761a" stroke-width="2.2"/>
+          <rect x="26" y="66" width="240" height="9" rx="2" fill="#dfe2e5"/>
+          <rect x="26" y="84" width="278" height="9" rx="2" fill="#dfe2e5"/>
+          <rect x="26" y="102" width="200" height="9" rx="2" fill="#dfe2e5"/>
+          <rect x="26" y="126" width="278" height="38" rx="3" fill="#fafaf9" stroke="#f1f2f3" stroke-width="1"/>
+          <rect x="10" y="182" width="310" height="3" rx="1.5" fill="#f1f2f3"/>
+          <rect x="10" y="182" width="72" height="3" rx="1.5" fill="#b4761a"/>
+        </svg>
+        <div class="lcap"><h4>标准布局<code>standard</code></h4><p>单内容流。标题、分隔线、正文自上而下，适合要点陈述。</p></div>
+      </div>
+
+      <div class="lcard rv">
+        <svg viewBox="0 0 330 200" role="img" aria-labelledby="lay-two">
+          <title id="lay-two">两栏布局缩略</title>
+          <rect x="10" y="10" width="310" height="180" rx="5" fill="#ffffff" stroke="#e6e8ea" stroke-width="1"/>
+          <rect x="26" y="26" width="130" height="12" rx="2" fill="#16181c"/>
+          <rect x="276" y="24" width="28" height="16" rx="8" fill="#fdf7ec" stroke="#b4761a" stroke-width="1"/>
+          <text x="290" y="36" text-anchor="middle" font-size="9" fill="#b4761a" font-family="Consolas">02</text>
+          <line x1="26" y1="52" x2="304" y2="52" stroke="#b4761a" stroke-width="2.2"/>
+          <rect x="26" y="66" width="130" height="104" rx="3" fill="#f2f4fb"/>
+          <rect x="26" y="66" width="3" height="104" fill="#b4761a"/>
+          <rect x="38" y="78" width="96" height="8" rx="2" fill="#c7cbd1"/>
+          <rect x="38" y="94" width="106" height="8" rx="2" fill="#dfe2e5"/>
+          <rect x="38" y="110" width="86" height="8" rx="2" fill="#dfe2e5"/>
+          <rect x="172" y="66" width="132" height="104" rx="3" fill="#f2f4fb"/>
+          <rect x="172" y="66" width="3" height="104" fill="#b4761a"/>
+          <rect x="184" y="78" width="96" height="8" rx="2" fill="#c7cbd1"/>
+          <rect x="184" y="94" width="108" height="8" rx="2" fill="#dfe2e5"/>
+          <rect x="184" y="110" width="72" height="8" rx="2" fill="#dfe2e5"/>
+          <rect x="10" y="182" width="310" height="3" rx="1.5" fill="#f1f2f3"/>
+          <rect x="10" y="182" width="144" height="3" rx="1.5" fill="#b4761a"/>
+        </svg>
+        <div class="lcap"><h4>两栏布局<code>two-column</code></h4><p>内容按空行拆为两段，分别落入左右栏，窄屏自动折叠为单栏。</p></div>
+      </div>
+
+      <div class="lcard rv">
+        <svg viewBox="0 0 330 200" role="img" aria-labelledby="lay-full">
+          <title id="lay-full">全屏布局缩略</title>
+          <rect x="10" y="10" width="310" height="180" rx="5" fill="#16181c"/>
+          <rect x="70" y="62" width="190" height="14" rx="2" fill="#f1f2f3"/>
+          <rect x="100" y="88" width="130" height="10" rx="2" fill="#6d747c"/>
+          <rect x="124" y="110" width="82" height="10" rx="2" fill="#6d747c"/>
+          <rect x="146" y="140" width="38" height="16" rx="8" fill="#b4761a"/>
+          <rect x="10" y="182" width="310" height="3" rx="1.5" fill="#2b2e33"/>
+          <rect x="10" y="182" width="228" height="3" rx="1.5" fill="#b4761a"/>
+        </svg>
+        <div class="lcap"><h4>全屏布局<code>fullscreen</code></h4><p>居中大字，正文放大且居中。用于封面、章节过渡与单一论断。</p></div>
+      </div>
+    </div>
+
+    <div class="duo">
+      <div class="panel rv">
+        <h3>数据结构：一页的字段契约</h3>
+        <div class="sub">REQUIRED / OPTIONAL</div>
+        <p>每一页由六个字段描述，其中 <b>title</b> 与 <b>content</b> 为必填；缺失任一字段即抛出错误码，不自动补全。版式、备注、背景与对齐为可选项，各有默认值。</p>
+        <pre class="code">{
+  <span class="k">"title"</span>:   <span class="s">"第三季度经营分析"</span>,
+  <span class="k">"content"</span>: <span class="s">"收入环比增长 12%……"</span>,
+  <span class="k">"layout"</span>:  <span class="s">"standard"</span>,   <span class="c">// standard | two-column | fullscreen</span>
+  <span class="k">"align"</span>:   <span class="s">"left"</span>,       <span class="c">// left | center | right</span>
+  <span class="k">"notes"</span>:   <span class="s">"演示时口述的补充说明"</span>,
+  <span class="k">"background"</span>: <span class="s">"#fafaf9"</span>
+}</pre>
+      </div>
+      <div class="panel rv">
+        <h3>页面集合：一次输出的顶层</h3>
+        <div class="sub">DECK SCHEMA</div>
+        <p>顶层对象包含演示标题、作者、日期、主题与页面数组。<b>pages 必须为非空数组</b>，否则判定为无内容可渲；主题缺省时按默认令牌补全，不中断生成。</p>
+        <pre class="code">{
+  <span class="k">"title"</span>:  <span class="s">"季度经营分析"</span>,
+  <span class="k">"author"</span>: <span class="s">"数据组"</span>,
+  <span class="k">"date"</span>:   <span class="s">"2026-12-02"</span>,
+  <span class="k">"theme"</span>:  { <span class="c">/* 见下方令牌 */</span> },
+  <span class="k">"pages"</span>:  [ <span class="c">/* 至少一页 */</span> ]
+}</pre>
+        <p style="margin-top:14px;font-size:13px;color:var(--ink-3);">校验顺序：标题存在 → 页面数组非空 → 逐页字段完整 → 版式枚举合法 → 主题键值合法。任一步失败即中止并报出对应错误码。</p>
+      </div>
+    </div>
+
+    <div class="duo" style="grid-template-columns:.85fr 1.15fr;">
+      <div class="panel rv">
+        <h3>主题令牌：六个可替换的变量</h3>
+        <div class="sub">DESIGN TOKENS</div>
+        <p>全部视觉决策收敛为六个变量。修改令牌即整体换肤，无需触碰渲染代码与内容文件。</p>
+        <div class="swatches">
+          <div class="sw"><div class="chipbar" style="background:#2563eb"></div><div class="meta"><b>主色</b><span>#2563eb</span></div></div>
+          <div class="sw"><div class="chipbar" style="background:#1e40af"></div><div class="meta"><b>辅色</b><span>#1e40af</span></div></div>
+          <div class="sw"><div class="chipbar" style="background:#f59e0b"></div><div class="meta"><b>强调色</b><span>#f59e0b</span></div></div>
+          <div class="sw"><div class="chipbar" style="background:#ffffff;border-bottom:1px solid #e6e8ea"></div><div class="meta"><b>背景</b><span>#ffffff</span></div></div>
+          <div class="sw"><div class="chipbar" style="background:#1f2937"></div><div class="meta"><b>文字</b><span>#1f2937</span></div></div>
+          <div class="sw"><div class="chipbar" style="background:#e6e8ea"></div><div class="meta"><b>标题字体</b><span>system-ui</span></div></div>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);margin:0;">上图为默认令牌。任一项不可为空字符串；空值或缺省即回退默认。</p>
+      </div>
+      <div class="panel rv">
+        <h3>交互：四种导航方式并行</h3>
+        <div class="sub">NAVIGATION</div>
+        <div class="hotzone">
+          <svg viewBox="0 0 620 218" role="img" aria-labelledby="nav-desc">
+            <title id="nav-desc">导航热区：左右四分之一区域翻页，中部保留内容</title>
+            <rect x="10" y="10" width="600" height="176" rx="6" fill="#ffffff" stroke="#16181c" stroke-width="1.3"/>
+            <rect x="10" y="10" width="150" height="176" rx="6" fill="#f1f2f3"/>
+            <rect x="460" y="10" width="150" height="176" rx="6" fill="#fdf7ec"/>
+            <text x="85" y="92" text-anchor="middle" font-size="13" fill="#545a62" font-family="Microsoft YaHei">左四分之一</text>
+            <text x="85" y="114" text-anchor="middle" font-size="12" fill="#999fa7" font-family="Microsoft YaHei">上一页</text>
+            <text x="535" y="92" text-anchor="middle" font-size="13" fill="#b4761a" font-family="Microsoft YaHei">右四分之一</text>
+            <text x="535" y="114" text-anchor="middle" font-size="12" fill="#b4761a" font-family="Microsoft YaHei">下一页</text>
+            <text x="305" y="86" text-anchor="middle" font-size="13" fill="#16181c" font-family="Microsoft YaHei">中部区域</text>
+            <text x="305" y="108" text-anchor="middle" font-size="12" fill="#999fa7" font-family="Microsoft YaHei">不触发翻页，保留内容交互</text>
+            <line x1="160" y1="10" x2="160" y2="186" stroke="#e6e8ea" stroke-width="1" stroke-dasharray="4,4"/>
+            <line x1="460" y1="10" x2="460" y2="186" stroke="#e6e8ea" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="10" y="208" font-size="11.5" fill="#999fa7" font-family="Microsoft YaHei">键盘：← → ↑ ↓ PgUp PgDn 空格 Home End　·　触摸：横向滑动超过 50px</text>
+          </svg>
+        </div>
+        <p style="margin-top:16px;font-size:13.5px;">点击区域按视口宽度百分比划分，与内容本身位置无关；触摸滑动以 50px 位移为阈值，避免误触。四种方式互不冲突，可同时生效。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 工程契约 ============ -->
+<section id="engine">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">04</span><h2>工程契约</h2></div>
+    <p class="sec-lead rv">技能的核心内涵不止于「能生成 HTML」，而在于把生成过程变成可验证、可回溯、可中断的工程流程：四步标准流水线、十项错误码、五项增强机制，共同构成质量底线。</p>
+
+    <div class="flowband rv">
+      <div class="fstep">
+        <div class="n">步骤 一</div>
+        <h4>准备输入</h4>
+        <p>确认文件为 UTF-8 编码，命名含 slides 或 deck 关键词，便于批量识别。</p>
+        <code>data/slides.md</code>
+      </div>
+      <div class="fstep">
+        <div class="n">步骤 二</div>
+        <h4>单样本试运行</h4>
+        <p>先渲一页，核对页数、标题层级、代码高亮与图片链接四项。</p>
+        <code>--input a.md --output test.html</code>
+      </div>
+      <div class="fstep">
+        <div class="n">步骤 三</div>
+        <h4>批量执行</h4>
+        <p>确认无误后对全量数据执行，结果映射写入清单文件。</p>
+        <code>--input data/ --batch</code>
+      </div>
+      <div class="fstep">
+        <div class="n">步骤 四</div>
+        <h4>结果校验</h4>
+        <p>抽查输出条目：内容完整性、样式一致性、交互可用性、数据准确性。</p>
+        <code>manifest.json</code>
+      </div>
+    </div>
+
+    <div class="duo" style="grid-template-columns:1.15fr .85fr;">
+      <div class="rv">
+        <h3 style="font-size:20px;padding-bottom:11px;border-bottom:2px solid var(--ink);margin-bottom:6px;">错误码体系：失败必须可定位</h3>
+        <table class="err">
+          <thead><tr><th style="width:82px">错误码</th><th style="width:34%">含义</th><th>修正步骤</th></tr></thead>
+          <tbody>
+            <tr><td>E001</td><td>输入文件不存在</td><td>确认路径与文件名拼写</td></tr>
+            <tr><td>E002</td><td>文件格式不支持</td><td>转换为 .md / .json / .csv 后重试</td></tr>
+            <tr><td>E003</td><td>编码错误</td><td>三级 fallback 后用 UTF-8 另存</td></tr>
+            <tr><td>E004</td><td>资源加载失败</td><td>下载依赖库到本地并改写引用</td></tr>
+            <tr><td>E005</td><td>输出目录无权限</td><td>修改目录权限或更换输出路径</td></tr>
+            <tr><td>E006</td><td>批量执行中断</td><td>查 run.log 定位后修复重试</td></tr>
+            <tr><td>E007</td><td>输出目录不可写</td><td>检查磁盘空间与只读属性</td></tr>
+            <tr><td>E008</td><td>内容无法解析为 JSON</td><td>校验括号与引号闭合</td></tr>
+            <tr><td>E009</td><td>URL 格式无效</td><td>补全协议头与域名</td></tr>
+            <tr><td>E010</td><td>内部逻辑错误</td><td>开启 --verbose 输出完整栈</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel rv" style="margin-top:0;">
+        <h3>置信度门控：不编造内容</h3>
+        <div class="sub">PLACEHOLDER-FIRST</div>
+        <p>当输入不完整或存在歧义时，技能输出占位符而非推测值。所有占位符在交付前必须人工确认：</p>
+        <div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft);"><code style="flex:none;width:120px;font-family:var(--mono);font-size:12px;color:var(--accent);">[需核实:标题]</code><span style="font-size:13px;color:var(--ink-2);">缺少标题字段</span></div>
+        <div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft);"><code style="flex:none;width:120px;font-family:var(--mono);font-size:12px;color:var(--accent);">[需核实:字段类型]</code><span style="font-size:13px;color:var(--ink-2);">格式不一致，跳过该条</span></div>
+        <div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line-soft);"><code style="flex:none;width:120px;font-family:var(--mono);font-size:12px;color:var(--accent);">[需核实:图片资源]</code><span style="font-size:13px;color:var(--ink-2);">路径失效，保留原链接</span></div>
+        <div style="display:flex;gap:12px;padding:11px 0;"><code style="flex:none;width:120px;font-family:var(--mono);font-size:12px;color:var(--accent);">[需核实:文件编码]</code><span style="font-size:13px;color:var(--ink-2);">编码异常，建议转 UTF-8</span></div>
+        <div style="border:1px solid var(--accent);background:var(--accent-tint);border-radius:6px;padding:16px 18px;margin-top:18px;">
+          <h5 style="font-size:14.5px;color:var(--accent);margin-bottom:6px;">核心原则</h5>
+          <p style="margin:0;font-size:13.5px;color:var(--ink-2);">宁可输出占位符，不编造内容。占位符是待确认项，不是可忽略的警告。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="rv" style="font-size:20px;padding-bottom:11px;border-bottom:2px solid var(--ink);margin:52px 0 22px;">五项增强：相对常规实现的差异</h3>
+    <div class="enh rv">
+      <div class="encard"><div class="tag">01 / CLI</div><h4>完整命令行入口</h4><p>argparse 参数化控制，输入输出、主题、批量、预览均以参数声明，可脚本化调用。</p></div>
+      <div class="encard"><div class="tag">02 / SELFTEST</div><h4>自检契约</h4><p><code style="font-family:var(--mono);font-size:12px;">--selftest</code> 验证核心函数可导入与可执行，全部通过即判定功能正常。</p></div>
+      <div class="encard"><div class="tag">03 / ENCODING</div><h4>三级编码容错</h4><p>utf-8 → gbk → gb18030 依次回退，中文文件不会因编码判定失败而中断。</p></div>
+      <div class="encard"><div class="tag">04 / DRY-RUN</div><h4>写盘前预览</h4><p>默认不写盘，仅输出将要生成的内容摘要；显式加 <code style="font-family:var(--mono);font-size:12px;">--force</code> 才落盘。</p></div>
+      <div class="encard"><div class="tag">05 / FALLBACK</div><h4>异常降级保护</h4><p>每个函数独立 try-except，任何错误都有明确提示与错误码，不静默崩溃。</p></div>
+    </div>
+
+    <div class="closing rv" style="margin-top:52px;">
+      <h3>内容与呈现分离，是可靠生成的前提</h3>
+      <p>当一个演示文稿的内容可以完全由数据描述，它就从「一次性手工制品」变为「可重演的计算结果」——改一个字、换一套配色、调整页序，都只是重跑一次命令。</p>
+      <svg viewBox="0 0 1040 190" role="img" aria-labelledby="close-desc">
+        <title id="close-desc">判定分支：是否需要可复现、可批量、可换肤的演示</title>
+        <defs>
+          <marker id="ca" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 z" fill="#9ba1a8"/></marker>
+          <marker id="cb" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 z" fill="#b4761a"/></marker>
+        </defs>
+        <rect x="10" y="66" width="176" height="56" rx="5" fill="#ffffff" stroke="#16181c" stroke-width="1.3"/>
+        <text x="98" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16181c" font-family="Microsoft YaHei">演示内容是否有</text>
+        <text x="98" y="110" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16181c" font-family="Microsoft YaHei">结构化数据来源</text>
+
+        <path d="M186,94 H236" fill="none" stroke="#b4761a" stroke-width="1.4" marker-end="url(#cb)"/>
+        <text x="211" y="86" text-anchor="middle" font-size="11.5" fill="#b4761a" font-family="Microsoft YaHei">是</text>
+        <rect x="244" y="66" width="176" height="56" rx="5" fill="#ffffff" stroke="#16181c" stroke-width="1.3"/>
+        <text x="332" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16181c" font-family="Microsoft YaHei">是否需要批量生成</text>
+        <text x="332" y="110" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16181c" font-family="Microsoft YaHei">或反复重渲</text>
+
+        <path d="M420,94 H470" fill="none" stroke="#b4761a" stroke-width="1.4" marker-end="url(#cb)"/>
+        <text x="445" y="86" text-anchor="middle" font-size="11.5" fill="#b4761a" font-family="Microsoft YaHei">是</text>
+        <rect x="478" y="66" width="196" height="56" rx="5" fill="#b4761a"/>
+        <text x="576" y="90" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff" font-family="Microsoft YaHei">用本技能：</text>
+        <text x="576" y="110" text-anchor="middle" font-size="12" fill="#fdf7ec" font-family="Microsoft YaHei">数据入，HTML 出</text>
+
+        <path d="M186,94 V26 H320" fill="none" stroke="#9ba1a8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ca)"/>
+        <text x="204" y="18" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">否</text>
+        <rect x="328" y="6" width="196" height="40" rx="5" fill="#ffffff" stroke="#9ba1a8" stroke-width="1.1" stroke-dasharray="4,3"/>
+        <text x="426" y="31" text-anchor="middle" font-size="12.5" fill="#545a62" font-family="Microsoft YaHei">用常规演示软件即可</text>
+
+        <path d="M420,94 V154 H470" fill="none" stroke="#9ba1a8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ca)"/>
+        <text x="428" y="172" font-size="11.5" fill="#545a62" font-family="Microsoft YaHei">否</text>
+        <rect x="478" y="136" width="196" height="40" rx="5" fill="#ffffff" stroke="#9ba1a8" stroke-width="1.1" stroke-dasharray="4,3"/>
+        <text x="576" y="161" text-anchor="middle" font-size="12.5" fill="#545a62" font-family="Microsoft YaHei">手工排版，一次交付</text>
+
+        <line x1="700" y1="20" x2="700" y2="176" stroke="#e6e8ea" stroke-width="1"/>
+        <text x="716" y="52" font-size="12" fill="#545a62" font-family="Microsoft YaHei">本技能的边界由此确定：</text>
+        <text x="716" y="76" font-size="12" fill="#545a62" font-family="Microsoft YaHei">它解决「重复生成的一致性与成本」，</text>
+        <text x="716" y="100" font-size="12" fill="#545a62" font-family="Microsoft YaHei">不解决「一次性的创意排版」；</text>
+        <text x="716" y="124" font-size="12" fill="#545a62" font-family="Microsoft YaHei">需要复杂动画与协同编辑时，</text>
+        <text x="716" y="148" font-size="12" fill="#b4761a" font-family="Microsoft YaHei">应换用专门的演示工具。</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>frontend-slides · 数据驱动的网页幻灯片生成技能 · v1.0.2</div>
+    <div>许可：<code>MIT · Copyright (c) 2026 Lin Chen</code></div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kami · 好内容，值得好版面</title>
+<style>
+  :root {
+    --paper: #f5f4ed;
+    --paper-2: #efeee4;
+    --card: #fbfaf5;
+    --ink: #23211d;
+    --ink-2: #55514a;
+    --ink-3: #8d877c;
+    --line: #ddd9cc;
+    --line-soft: #e8e5da;
+    --accent: #1B365D;
+    --accent-tint: #e6eaf1;
+    --serif: Charter, "TsangerJinKai02", "Source Han Serif SC", "Songti SC", Georgia, serif;
+    --sans: "Microsoft YaHei", "微软雅黑", -apple-system, sans-serif;
+    --mono: "JetBrains Mono", Consolas, monospace;
+    --max: 1160px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.85; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 36px; }
+
+  nav { position: sticky; top: 0; z-index: 50; background: rgba(245,244,237,.93); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .nav-in { max-width: var(--max); margin: 0 auto; padding: 0 36px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { font-family: var(--serif); font-size: 21px; font-weight: 700; letter-spacing: .02em; }
+  .brand i { font-style: normal; color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--ink-2); text-decoration: none; font-size: 14.5px; letter-spacing: .03em; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-ver { font-family: var(--mono); font-size: 12px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 2px; padding: 3px 10px; }
+
+  .hero { padding: 100px 0 92px; border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: 1.06fr .94fr; gap: 66px; align-items: center; }
+  .eyebrow { font-family: var(--mono); font-size: 12.5px; letter-spacing: .22em; color: var(--accent); text-transform: uppercase; margin-bottom: 30px; }
+  .eyebrow::before { content: ""; display: inline-block; width: 26px; height: 1px; background: var(--accent); vertical-align: middle; margin-right: 14px; }
+  h1 { font-family: var(--serif); font-size: 76px; line-height: 1.1; font-weight: 700; letter-spacing: -.01em; }
+  h1 .sub { display: block; font-size: 35px; line-height: 1.4; margin-top: 20px; color: var(--accent); }
+  .hero-def { margin-top: 32px; font-size: 16.5px; color: var(--ink-2); max-width: 560px; }
+  .hero-def b { color: var(--ink); font-weight: 700; }
+  .hero-meta { margin-top: 44px; display: grid; grid-template-columns: repeat(4, auto); gap: 38px; justify-content: start; }
+  .hm .v { font-family: var(--serif); font-size: 33px; font-weight: 700; line-height: 1; color: var(--accent); }
+  .hm .k { font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin-top: 7px; }
+
+  /* 纸张示意 */
+  .paper-fig { position: relative; }
+  .paper-fig .sheet { background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 0 rgba(35,33,29,.04), 0 18px 40px -28px rgba(35,33,29,.34); padding: 34px 32px 30px; }
+  .paper-fig svg { width: 100%; height: auto; display: block; }
+  .paper-fig .tag { position: absolute; right: -8px; top: -14px; background: var(--accent); color: #f5f4ed; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; padding: 4px 10px; }
+
+  section { padding: 92px 0; }
+  section + section { border-top: 1px solid var(--line); }
+  .sec-head { margin-bottom: 18px; }
+  .sec-no { font-family: var(--mono); font-size: 12.5px; color: var(--accent); letter-spacing: .2em; display: block; margin-bottom: 12px; }
+  h2 { font-family: var(--serif); font-size: 38px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+  .sec-lead { font-size: 16px; color: var(--ink-2); max-width: 790px; margin-bottom: 46px; }
+
+  /* 对比 */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 44px; }
+  .cmp { background: var(--card); border: 1px solid var(--line); }
+  .cmp svg { width: 100%; height: auto; display: block; }
+  .cmp-cap { padding: 18px 22px 20px; border-top: 1px solid var(--line-soft); }
+  .cmp-cap h4 { font-family: var(--serif); font-size: 16.5px; margin-bottom: 5px; }
+  .cmp-cap h4 i { font-style: normal; color: var(--accent); }
+  .cmp-cap p { font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+
+  /* 设计原则 */
+  .principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 52px; border-top: 1px solid var(--line); }
+  .pr { display: grid; grid-template-columns: 34px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
+  .pr .n { font-family: var(--mono); font-size: 12.5px; color: var(--accent); padding-top: 3px; }
+  .pr h4 { font-family: var(--serif); font-size: 17px; margin-bottom: 4px; }
+  .pr p { font-size: 13.5px; color: var(--ink-2); line-height: 1.75; }
+
+  /* 色板 */
+  .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0 30px; }
+  .sw { border: 1px solid var(--line); background: var(--card); }
+  .sw .bar { height: 62px; }
+  .sw .meta { padding: 10px 12px 12px; border-top: 1px solid var(--line-soft); }
+  .sw .meta b { display: block; font-family: var(--serif); font-size: 14px; }
+  .sw .meta span { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  /* 模板网格 */
+  .tmpl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .tcard { background: var(--card); border: 1px solid var(--line); transition: border-color .25s, box-shadow .25s, transform .25s; }
+  .tcard:hover { border-color: var(--accent); box-shadow: 0 14px 30px -22px rgba(27,54,93,.5); transform: translateY(-2px); }
+  .tcard .thumb { padding: 22px 22px 16px; border-bottom: 1px solid var(--line-soft); background: #fdfcf8; }
+  .tcard .thumb svg { width: 100%; height: auto; display: block; }
+  .tcard .cap { padding: 14px 20px 18px; }
+  .tcard .cap h4 { font-family: var(--serif); font-size: 16.5px; margin-bottom: 3px; }
+  .tcard .cap h4 span { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: 8px; }
+  .tcard .cap p { font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+
+  /* 能力双栏 */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+  .panel { border-top: 2px solid var(--ink); padding-top: 20px; }
+  .panel h3 { font-family: var(--serif); font-size: 20px; margin-bottom: 5px; }
+  .panel .sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .1em; margin-bottom: 20px; }
+  .row { display: grid; grid-template-columns: 116px 1fr; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+  .row:last-child { border-bottom: none; }
+  .row b { font-family: var(--serif); font-size: 14.5px; color: var(--accent); }
+  .row span { font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+
+  /* 代码 */
+  pre.code { background: #23211d; color: #e6e2d8; padding: 20px 22px; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; overflow-x: auto; margin: 0; }
+  pre.code .c { color: #7d7669; }
+  pre.code .k { color: #a8bdd8; }
+  pre.code .s { color: #c9a877; }
+
+  /* 语言表 */
+  table.lang { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  table.lang th, table.lang td { border: 1px solid var(--line); padding: 11px 16px; font-size: 13.5px; text-align: left; }
+  table.lang th { background: var(--paper-2); font-family: var(--serif); font-weight: 700; font-size: 14px; }
+  table.lang td:first-child { font-family: var(--serif); font-weight: 700; }
+  table.lang td:nth-child(2) { color: var(--ink-2); }
+  table.lang td:last-child { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+
+  /* 触发词 */
+  .triggers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; }
+  .tg { padding: 12px 0; border-bottom: 1px solid var(--line-soft); display: flex; gap: 14px; align-items: baseline; }
+  .tg .lang { flex: none; font-family: var(--mono); font-size: 11px; color: var(--ink-3); width: 62px; }
+  .tg .say { font-family: var(--serif); font-size: 14.5px; color: var(--ink); }
+  .tg .say em { font-style: normal; color: var(--accent); }
+
+  /* 三部曲 */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); background: var(--card); }
+  .trio > div { padding: 30px 28px 32px; }
+  .trio > div + div { border-left: 1px solid var(--line); }
+  .trio .jp { font-family: var(--serif); font-size: 30px; color: var(--accent); line-height: 1; margin-bottom: 12px; }
+  .trio h4 { font-family: var(--serif); font-size: 17px; margin-bottom: 4px; }
+  .trio .en { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: .1em; margin-bottom: 12px; }
+  .trio p { font-size: 13.5px; color: var(--ink-2); line-height: 1.8; }
+  .trio .on { background: var(--accent); }
+  .trio .on .jp, .trio .on h4 { color: #f5f4ed; }
+  .trio .on .en { color: #b9c5d6; }
+  .trio .on p { color: #d8dce2; }
+
+  /* 收束 */
+  .closing { border: 1px solid var(--ink); background: var(--card); padding: 46px 50px; }
+  .closing h3 { font-family: var(--serif); font-size: 27px; line-height: 1.4; margin-bottom: 12px; }
+  .closing > p { font-size: 15px; color: var(--ink-2); max-width: 700px; margin-bottom: 32px; }
+  .closing svg { width: 100%; height: auto; display: block; }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 34px; }
+  .foot-in { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-3); flex-wrap: wrap; gap: 12px; }
+  .foot-in code { font-family: var(--mono); font-size: 12px; }
+
+  .rv { opacity: 0; transform: translateY(18px); transition: opacity .75s ease, transform .75s ease; }
+  .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 1000px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
+    .compare, .principles, .duo, .triggers { grid-template-columns: 1fr !important; gap: 0; }
+    .duo > .panel + .panel { margin-top: 34px; }
+    .tmpl { grid-template-columns: 1fr; }
+    .palette { grid-template-columns: 1fr 1fr; }
+    .trio { grid-template-columns: 1fr; }
+    .trio > div + div { border-left: none; border-top: 1px solid var(--line); }
+    h1 { font-size: 46px; }
+    h1 .sub { font-size: 24px; }
+    h2 { font-size: 28px; }
+    .nav-links { display: none; }
+    .hero-meta { grid-template-columns: repeat(2, auto); gap: 24px; }
+    .row { grid-template-columns: 96px 1fr; }
+    pre.code { font-size: 11.5px; }
+    .closing { padding: 32px 26px; }
+    .closing h3 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand">Kami<i>.</i></div>
+    <div class="nav-links">
+      <a href="#problem">为什么需要</a>
+      <a href="#system">设计系统</a>
+      <a href="#templates">模板体系</a>
+      <a href="#ability">能力构成</a>
+      <a href="#install">安装使用</a>
+    </div>
+    <div class="nav-ver">v1.x · MIT</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Quiet design system for documents</div>
+        <h1>Kami<span class="sub">好内容，值得好版面</span></h1>
+        <p class="hero-def">Kami（紙，かみ）在日文中意为「纸」。它为 AI Agent 提供<b>一整套排版规则与模板</b>，把对话里产出的文字直接变成可以交付的文档：PDF、PNG，以及可二次编辑的 PowerPoint。</p>
+        <div class="hero-meta">
+          <div class="hm"><div class="v">9</div><div class="k">文档模板</div></div>
+          <div class="hm"><div class="v">18</div><div class="k">原生图表</div></div>
+          <div class="hm"><div class="v">5</div><div class="k">支持语言</div></div>
+          <div class="hm"><div class="v">3</div><div class="k">输出格式</div></div>
+        </div>
+      </div>
+      <div class="paper-fig">
+        <div class="tag">SAMPLE</div>
+        <div class="sheet">
+          <svg viewBox="0 0 380 400" role="img" aria-labelledby="paper-desc">
+            <title id="paper-desc">Kami 排版页面示意：米色纸面、油墨蓝标题、衬线正文、注释与页码</title>
+            <rect x="0" y="0" width="380" height="400" fill="#fbfaf5"/>
+            <rect x="26" y="26" width="44" height="1.4" fill="#1B365D"/>
+            <text x="26" y="52" font-size="9" fill="#8d877c" font-family="Consolas" letter-spacing="2">KAMI · 一页纸</text>
+
+            <text x="26" y="104" font-size="27" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">好内容</text>
+            <text x="26" y="140" font-size="27" font-family="Charter, Georgia, serif" font-weight="700" fill="#1B365D">值得好版面</text>
+            <rect x="26" y="158" width="188" height="1" fill="#ddd9cc"/>
+
+            <rect x="26" y="182" width="326" height="6" rx="1" fill="#c9c4b7"/>
+            <rect x="26" y="198" width="312" height="6" rx="1" fill="#ddd9cc"/>
+            <rect x="26" y="214" width="326" height="6" rx="1" fill="#ddd9cc"/>
+            <rect x="26" y="230" width="246" height="6" rx="1" fill="#ddd9cc"/>
+
+            <rect x="26" y="262" width="158" height="94" fill="#efeee4"/>
+            <text x="105" y="296" text-anchor="middle" font-size="13" font-family="Charter, Georgia, serif" fill="#1B365D">9 种模板</text>
+            <text x="105" y="316" text-anchor="middle" font-size="9.5" fill="#8d877c" font-family="Microsoft YaHei">简历 · 信件 · 研报 · 幻灯片</text>
+            <text x="198" y="296" font-size="9.5" fill="#8d877c" font-family="Microsoft YaHei">18 种原生 SVG 图表</text>
+            <text x="198" y="314" font-size="9.5" fill="#8d877c" font-family="Microsoft YaHei">Mermaid 源码直出</text>
+            <text x="198" y="340" font-size="9.5" fill="#1B365D" font-family="Microsoft YaHei">米底 · 墨蓝 · 衬线</text>
+
+            <rect x="26" y="372" width="88" height="1" fill="#ddd9cc"/>
+            <text x="26" y="390" font-size="8.5" fill="#8d877c" font-family="Consolas">01 / 01</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 01 为什么需要 ============ -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">01 — 缘起</span><h2>为什么需要一套文档排版规则</h2></div>
+    <p class="sec-lead rv">作者在长期用 AI 写研究报告时遇到一个稳定的问题：产出的内容质量在提升，呈现质量却始终停留在「默认文档」的水平——灰扑扑的底色、层级不清的结构、老旧的格式，换一个对话就换一套排版。没有一份让人想读下去。</p>
+
+    <div class="compare rv">
+      <div class="cmp">
+        <svg viewBox="0 0 520 280" role="img" aria-labelledby="bad-desc">
+          <title id="bad-desc">反例：无排版规则的默认文档——层级扁平、彩色标题、行宽过长</title>
+          <rect x="0" y="0" width="520" height="280" fill="#ffffff"/>
+          <text x="30" y="42" font-size="17" font-weight="700" fill="#2b6cb0" font-family="Microsoft YaHei">第一部分 研究背景与问题提出</text>
+          <rect x="30" y="58" width="460" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="72" width="452" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="86" width="460" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="100" width="430" height="5" rx="1" fill="#e2e8f0"/>
+          <text x="30" y="130" font-size="13" font-weight="700" fill="#2b6cb0" font-family="Microsoft YaHei">1.1 现状分析</text>
+          <rect x="30" y="142" width="460" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="156" width="446" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="170" width="460" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="184" width="388" height="5" rx="1" fill="#e2e8f0"/>
+          <text x="30" y="214" font-size="13" font-weight="700" fill="#2b6cb0" font-family="Microsoft YaHei">1.2 研究目标</text>
+          <rect x="30" y="226" width="460" height="5" rx="1" fill="#e2e8f0"/>
+          <rect x="30" y="240" width="420" height="5" rx="1" fill="#e2e8f0"/>
+          <text x="30" y="268" font-size="11" fill="#a0aec0" font-family="Microsoft YaHei">字号无层级 · 行宽过长 · 无留白节奏 · 彩色标题</text>
+        </svg>
+        <div class="cmp-cap"><h4>默认输出</h4><p>字号层级不成立、行宽超出阅读舒适区、标题靠颜色而非结构区分。</p></div>
+      </div>
+      <div class="cmp">
+        <svg viewBox="0 0 520 280" role="img" aria-labelledby="good-desc">
+          <title id="good-desc">正例：Kami 排版——米色纸面、油墨蓝强调、衬线层级、充足留白</title>
+          <rect x="0" y="0" width="520" height="280" fill="#f5f4ed"/>
+          <rect x="30" y="26" width="34" height="1.2" fill="#1B365D"/>
+          <text x="30" y="48" font-size="8.5" fill="#8d877c" font-family="Consolas" letter-spacing="1.6">RESEARCH REPORT</text>
+          <text x="30" y="86" font-size="22" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">研究背景</text>
+          <text x="30" y="114" font-size="22" font-family="Charter, Georgia, serif" font-weight="700" fill="#1B365D">与问题提出</text>
+          <rect x="30" y="132" width="150" height="1" fill="#ddd9cc"/>
+          <rect x="30" y="154" width="330" height="5" rx="1" fill="#c9c4b7"/>
+          <rect x="30" y="168" width="316" height="5" rx="1" fill="#ddd9cc"/>
+          <rect x="30" y="182" width="330" height="5" rx="1" fill="#ddd9cc"/>
+          <rect x="30" y="196" width="232" height="5" rx="1" fill="#ddd9cc"/>
+          <rect x="30" y="222" width="2" height="30" fill="#1B365D"/>
+          <text x="44" y="234" font-size="10.5" fill="#55514a" font-family="Microsoft YaHei">字号层级与留白节奏承担结构，</text>
+          <text x="44" y="250" font-size="10.5" fill="#55514a" font-family="Microsoft YaHei">颜色只负责指出重点。</text>
+          <text x="30" y="272" font-size="8.5" fill="#8d877c" font-family="Consolas">KAMI · #f5f4ed · #1B365D · CHARTER</text>
+        </svg>
+        <div class="cmp-cap"><h4>Kami 输出<i>（同一内容）</i></h4><p>衬线标题分层、留白充足、单一油墨蓝强调，页面本身就是可信度。</p></div>
+      </div>
+    </div>
+
+    <div class="principles rv">
+      <div class="pr"><div class="n">01</div><div><h4>排版是可穷举的规则，不是审美直觉</h4><p>字号层级、行宽、段距、留白比例都能写成固定值。规则一旦确定，任意内容进入同一套规则，结果都可预期。</p></div></div>
+      <div class="pr"><div class="n">02</div><div><h4>Agent 需要一个可以遵守的约束</h4><p>大模型不擅长「好看」，但擅长遵守明确的数值契约。Kami 把设计决策前置为规范文档，让生成过程变成执行而非猜测。</p></div></div>
+      <div class="pr"><div class="n">03</div><div><h4>交付物应是文件，不是截图</h4><p>对话里生成的排版如果只能截图，就无法进入工作流。Kami 直接产出 PDF、PNG 与可编辑 PPTX。</p></div></div>
+      <div class="pr"><div class="n">04</div><div><h4>安静优于醒目</h4><p>米色纸面、单一强调色、无阴影无渐变。设计退到内容之后，读者记住的是论点而不是版式。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 设计系统 ============ -->
+<section id="system">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">02 — 设计系统</span><h2>一套克制的视觉语言</h2></div>
+    <p class="sec-lead rv">默认采用温暖的浅米色底、油墨蓝强调色与衬线字体。模板依靠字号层级与留白节奏区分标题、正文与标注，而不是依靠颜色或装饰。这些默认值都可以按品牌调整。</p>
+
+    <div class="palette rv">
+      <div class="sw"><div class="bar" style="background:#f5f4ed;border-bottom:1px solid #ddd9cc"></div><div class="meta"><b>纸面</b><span>#f5f4ed</span></div></div>
+      <div class="sw"><div class="bar" style="background:#1B365D"></div><div class="meta"><b>油墨蓝</b><span>#1B365D</span></div></div>
+      <div class="sw"><div class="bar" style="background:#55514a"></div><div class="meta"><b>正文灰</b><span>#55514a</span></div></div>
+      <div class="sw"><div class="bar" style="background:#8d877c"></div><div class="meta"><b>标注灰</b><span>#8d877c</span></div></div>
+    </div>
+
+    <div class="duo">
+      <div class="panel rv">
+        <h3>字体：全页只用一种</h3>
+        <div class="sub">SERIF FIRST</div>
+        <div class="row"><b>English</b><span>Charter。开源正文衬线体，行高与字重层次稳定。</span></div>
+        <div class="row"><b>简体中文</b><span>TsangerJinKai02（仓耳今楷）。楷体，标点比一个汉字窄，阅读节奏更接近手写。</span></div>
+        <div class="row"><b>繁體中文</b><span>Source Han Serif TC（思源宋体繁体版）。繁体标点需居中，PDF 与网页改用宋体。</span></div>
+        <div class="row"><b>日本語</b><span>YuMincho（游明朝），来自操作系统，不随技能分发。</span></div>
+        <div class="row"><b>한국어</b><span>Source Han Serif K（思源宋体韩文版）。</span></div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.75;">每份文档全页只用一种字体。可编辑 PPTX 与 Marp 幻灯片仍用仓耳今楷，PDF 与网页用思源宋体繁体版——这是标点宽度差异导致的必要区分。</p>
+      </div>
+      <div class="panel rv">
+        <h3>品牌偏好：一次配置，长期生效</h3>
+        <div class="sub">~/.config/kami/brand.md</div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:14px;">把个人偏好、品牌主色、默认习惯与写作语气写入一个配置文件，之后不必每次对话都向 AI 叮嘱一遍。文件顶部为 YAML 字段，正文为自由格式 Markdown。</p>
+        <pre class="code"><span class="c">--- 顶部 YAML 字段 ---</span>
+<span class="k">name</span>:    <span class="s">益国</span>
+<span class="k">title</span>:   <span class="s">职业教育研究者</span>
+<span class="k">color</span>:   <span class="s">#1B365D</span>   <span class="c"># 品牌主色</span>
+<span class="k">lang</span>:    <span class="s">zh-CN</span>
+<span class="k">paper</span>:   <span class="s">A4</span>
+<span class="k">tone</span>:    <span class="s">冷静、少形容词、先给结论</span></pre>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.75;">优先级：对话中的明确要求 &gt; 配置文件 &gt; 模板默认值。配置只是省去重复叮嘱，不会覆盖当场指令。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 模板体系 ============ -->
+<section id="templates">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">03 — 模板体系</span><h2>九种文档模板，一套落地页</h2></div>
+    <p class="sec-lead rv">每种模板都有中、英、韩三个语言版本，Kami 按你写作的语言自动选择对应版本。模板不是「主题皮肤」，而是各自完整的版式规则：页边距、字号阶梯、栏数与图表位置都在模板内定义。</p>
+
+    <div class="tmpl">
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-one">
+            <title id="t-one">一页纸模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="20" y="18" width="26" height="1.2" fill="#1B365D"/>
+            <text x="20" y="38" font-size="8" fill="#8d877c" font-family="Consolas">ONE-PAGER</text>
+            <text x="20" y="70" font-size="17" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">核心结论</text>
+            <text x="20" y="92" font-size="17" font-family="Charter, Georgia, serif" font-weight="700" fill="#1B365D">一页说清</text>
+            <rect x="20" y="104" width="110" height="1" fill="#ddd9cc"/>
+            <rect x="20" y="118" width="230" height="4" rx="1" fill="#c9c4b7"/>
+            <rect x="20" y="130" width="210" height="4" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="142" width="230" height="4" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="154" width="160" height="4" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="170" width="80" height="16" fill="#efeee4"/>
+            <text x="60" y="181" text-anchor="middle" font-size="7" fill="#55514a" font-family="Microsoft YaHei">关键数据</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>一页纸<span>ONE-PAGER</span></h4><p>把一件事压缩到单页：结论在前，支撑在后。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-long">
+            <title id="t-long">长文档模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="20" y="16" width="44" height="1.2" fill="#1B365D"/>
+            <text x="20" y="34" font-size="7.5" fill="#8d877c" font-family="Consolas">LONG DOC</text>
+            <text x="20" y="58" font-size="14" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">第一章</text>
+            <rect x="20" y="68" width="90" height="0.8" fill="#ddd9cc"/>
+            <rect x="20" y="78" width="200" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="88" width="190" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="98" width="200" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="112" width="2" height="26" fill="#1B365D"/>
+            <text x="30" y="124" font-size="7.5" fill="#55514a" font-family="Microsoft YaHei">引文块：单句强调</text>
+            <text x="30" y="136" font-size="7.5" fill="#8d877c" font-family="Microsoft YaHei">用于转折与结论</text>
+            <text x="20" y="160" font-size="11" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">1.1 小节</text>
+            <rect x="20" y="170" width="196" height="3.6" rx="1" fill="#e8e5da"/>
+            <rect x="20" y="180" width="160" height="3.6" rx="1" fill="#e8e5da"/>
+            <text x="284" y="188" text-anchor="end" font-size="7" fill="#8d877c" font-family="Consolas">03</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>长文档<span>LONG DOC</span></h4><p>章节层级、引文块、脚注与页码，适合研报与综述。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-letter">
+            <title id="t-letter">信件模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <text x="20" y="30" font-size="8" fill="#8d877c" font-family="Consolas">LETTER</text>
+            <text x="20" y="52" font-size="8.5" fill="#55514a" font-family="Microsoft YaHei">致：评审委员会</text>
+            <rect x="20" y="64" width="200" height="1" fill="#ddd9cc"/>
+            <rect x="20" y="78" width="230" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="90" width="220" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="102" width="230" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="114" width="180" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="126" width="230" height="3.6" rx="1" fill="#ddd9cc"/>
+            <rect x="20" y="138" width="196" height="3.6" rx="1" fill="#ddd9cc"/>
+            <text x="20" y="168" font-size="8.5" fill="#55514a" font-family="Microsoft YaHei">此致</text>
+            <text x="20" y="184" font-size="9" font-family="Charter, Georgia, serif" font-weight="700" fill="#1B365D">签名</text>
+            <line x1="58" y1="182" x2="120" y2="182" stroke="#ddd9cc" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="cap"><h4>信件<span>LETTER</span></h4><p>正式往来文书：抬头、正文、落款与签名线。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-resume">
+            <title id="t-resume">简历模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <text x="20" y="34" font-size="16" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">姓名</text>
+            <text x="20" y="50" font-size="8" fill="#1B365D" font-family="Microsoft YaHei">数据与工程 · 十年</text>
+            <rect x="20" y="60" width="100" height="1" fill="#ddd9cc"/>
+            <text x="20" y="78" font-size="8.5" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">经历</text>
+            <text x="20" y="94" font-size="7.5" fill="#55514a" font-family="Microsoft YaHei">甲公司　2020—至今</text>
+            <rect x="20" y="102" width="150" height="3" rx="1" fill="#e8e5da"/>
+            <rect x="20" y="110" width="130" height="3" rx="1" fill="#e8e5da"/>
+            <text x="20" y="128" font-size="7.5" fill="#55514a" font-family="Microsoft YaHei">乙公司　2016—2020</text>
+            <rect x="20" y="136" width="150" height="3" rx="1" fill="#e8e5da"/>
+            <text x="20" y="156" font-size="8.5" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">教育</text>
+            <rect x="20" y="164" width="120" height="3" rx="1" fill="#e8e5da"/>
+            <rect x="200" y="20" width="72" height="88" fill="#efeee4"/>
+            <text x="236" y="66" text-anchor="middle" font-size="7" fill="#8d877c" font-family="Microsoft YaHei">照片位</text>
+            <rect x="200" y="120" width="72" height="1" fill="#ddd9cc"/>
+            <text x="200" y="136" font-size="7" fill="#8d877c" font-family="Consolas">SKILLS</text>
+            <rect x="200" y="144" width="60" height="3" rx="1" fill="#e8e5da"/>
+            <rect x="200" y="152" width="48" height="3" rx="1" fill="#e8e5da"/>
+          </svg>
+        </div>
+        <div class="cap"><h4>简历<span>RESUME</span></h4><p>主栏叙事、侧栏索引，两页内的密度控制。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-slides">
+            <title id="t-slides">幻灯片模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#efeee4" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="30" y="24" width="240" height="135" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="46" y="44" width="24" height="1.2" fill="#1B365D"/>
+            <text x="46" y="68" font-size="13" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">一页一个论断</text>
+            <rect x="46" y="80" width="150" height="1" fill="#ddd9cc"/>
+            <rect x="46" y="94" width="200" height="4" rx="1" fill="#ddd9cc"/>
+            <rect x="46" y="106" width="180" height="4" rx="1" fill="#ddd9cc"/>
+            <rect x="46" y="118" width="200" height="4" rx="1" fill="#e8e5da"/>
+            <text x="252" y="152" text-anchor="end" font-size="7" fill="#8d877c" font-family="Consolas">03</text>
+            <text x="30" y="182" font-size="7.5" fill="#8d877c" font-family="Microsoft YaHei">HTML → WeasyPrint → PDF；可选 PPTX</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>幻灯片<span>SLIDES</span></h4><p>一页一论断。HTML 转 PDF，需要时可导出可编辑 PPTX。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-report">
+            <title id="t-report">研报模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="20" y="16" width="34" height="1.2" fill="#1B365D"/>
+            <text x="20" y="32" font-size="7" fill="#8d877c" font-family="Consolas">RESEARCH</text>
+            <text x="20" y="56" font-size="13" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">季度财报点评</text>
+            <rect x="20" y="66" width="120" height="0.8" fill="#ddd9cc"/>
+            <rect x="20" y="78" width="130" height="52" fill="#efeee4"/>
+            <polyline points="34,118 52,104 70,110 88,92 106,96 124,82 140,86" fill="none" stroke="#1B365D" stroke-width="1.4"/>
+            <circle cx="140" cy="86" r="2.4" fill="#1B365D"/>
+            <text x="20" y="142" font-size="6.5" fill="#8d877c" font-family="Microsoft YaHei">图 1　营收趋势</text>
+            <rect x="164" y="78" width="116" height="3.2" rx="1" fill="#ddd9cc"/>
+            <rect x="164" y="88" width="106" height="3.2" rx="1" fill="#ddd9cc"/>
+            <rect x="164" y="98" width="116" height="3.2" rx="1" fill="#ddd9cc"/>
+            <rect x="164" y="108" width="80" height="3.2" rx="1" fill="#ddd9cc"/>
+            <rect x="164" y="124" width="116" height="22" fill="#e6eaf1"/>
+            <text x="172" y="138" font-size="6.5" fill="#1B365D" font-family="Microsoft YaHei">结论：维持增持</text>
+            <text x="20" y="172" font-size="7" fill="#8d877c" font-family="Consolas">TABLE 1 · 关键指标</text>
+            <rect x="20" y="180" width="260" height="10" fill="#efeee4"/>
+          </svg>
+        </div>
+        <div class="cap"><h4>研报<span>RESEARCH</span></h4><p>论点、图表、结论条三件套，图表与正文咬合。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-port">
+            <title id="t-port">作品集模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <text x="20" y="30" font-size="7.5" fill="#8d877c" font-family="Consolas">PORTFOLIO</text>
+            <text x="20" y="54" font-size="14" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">作品集</text>
+            <rect x="20" y="62" width="260" height="1" fill="#ddd9cc"/>
+            <rect x="20" y="74" width="122" height="72" fill="#efeee4"/>
+            <text x="28" y="112" font-size="7" fill="#8d877c" font-family="Microsoft YaHei">项目一</text>
+            <rect x="152" y="74" width="128" height="72" fill="#e6eaf1"/>
+            <text x="160" y="112" font-size="7" fill="#1B365D" font-family="Microsoft YaHei">项目二</text>
+            <rect x="20" y="154" width="90" height="3" rx="1" fill="#ddd9cc"/>
+            <rect x="152" y="154" width="90" height="3" rx="1" fill="#ddd9cc"/>
+            <text x="20" y="176" font-size="7" fill="#8d877c" font-family="Microsoft YaHei">图版为主，文字只做索引</text>
+            <text x="282" y="192" text-anchor="end" font-size="7" fill="#8d877c" font-family="Consolas">07</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>作品集<span>PORTFOLIO</span></h4><p>图版主导的多页结构，文字退为索引与说明。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-log">
+            <title id="t-log">更新日志模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <text x="20" y="30" font-size="7.5" fill="#8d877c" font-family="Consolas">CHANGELOG</text>
+            <text x="20" y="54" font-size="14" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">v1.7.1</text>
+            <text x="20" y="70" font-size="7.5" fill="#1B365D" font-family="Consolas">2026-11-28</text>
+            <line x1="20" y1="82" x2="280" y2="82" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="20" y="88" width="34" height="13" fill="#e6eaf1"/>
+            <text x="37" y="97" text-anchor="middle" font-size="6.5" fill="#1B365D" font-family="Consolas">NEW</text>
+            <text x="62" y="98" font-size="8" fill="#55514a" font-family="Microsoft YaHei">新增批量导出的进度提示</text>
+            <rect x="20" y="108" width="34" height="13" fill="#efeee4"/>
+            <text x="37" y="117" text-anchor="middle" font-size="6.5" fill="#8d877c" font-family="Consolas">FIX</text>
+            <text x="62" y="118" font-size="8" fill="#55514a" font-family="Microsoft YaHei">修复长标题导致的溢出</text>
+            <rect x="20" y="128" width="34" height="13" fill="#efeee4"/>
+            <text x="37" y="137" text-anchor="middle" font-size="6.5" fill="#8d877c" font-family="Consolas">PERF</text>
+            <text x="62" y="138" font-size="8" fill="#55514a" font-family="Microsoft YaHei">渲染耗时下降两成</text>
+            <text x="20" y="170" font-size="7" fill="#8d877c" font-family="Microsoft YaHei">标签列对齐，条目只写一句话</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>更新日志<span>CHANGELOG</span></h4><p>版本号、日期与分类标签三列对齐，条目一句话。</p></div>
+      </div>
+
+      <div class="tcard rv">
+        <div class="thumb">
+          <svg viewBox="0 0 300 200" role="img" aria-labelledby="t-social">
+            <title id="t-social">社交卡片模板缩略</title>
+            <rect x="0" y="0" width="300" height="200" fill="#efeee4" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="60" y="14" width="84" height="112" fill="#1B365D"/>
+            <rect x="72" y="30" width="30" height="1.2" fill="#b9c5d6"/>
+            <text x="72" y="62" font-size="9" font-family="Charter, Georgia, serif" font-weight="700" fill="#f5f4ed">封面</text>
+            <text x="72" y="80" font-size="9" font-family="Charter, Georgia, serif" font-weight="700" fill="#f5f4ed">墨蓝底</text>
+            <rect x="72" y="102" width="52" height="3" rx="1" fill="#4a6285"/>
+            <rect x="156" y="14" width="84" height="112" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+            <rect x="168" y="30" width="30" height="1.2" fill="#1B365D"/>
+            <text x="168" y="62" font-size="9" font-family="Charter, Georgia, serif" font-weight="700" fill="#23211d">列表卡</text>
+            <text x="168" y="80" font-size="9" font-family="Charter, Georgia, serif" font-weight="700" fill="#1B365D">松绿底</text>
+            <rect x="168" y="100" width="60" height="3" rx="1" fill="#ddd9cc"/>
+            <rect x="168" y="110" width="48" height="3" rx="1" fill="#ddd9cc"/>
+            <text x="60" y="148" font-size="7.5" fill="#55514a" font-family="Microsoft YaHei">1242 × 1660　八种底色</text>
+            <text x="60" y="164" font-size="7.5" fill="#8d877c" font-family="Microsoft YaHei">一套图只用一种底色，原话一字不改</text>
+            <text x="60" y="182" font-size="7" fill="#8d877c" font-family="Microsoft YaHei">小红书与 X 的配图规格</text>
+          </svg>
+        </div>
+        <div class="cap"><h4>社交卡片<span>SOCIAL CARD</span></h4><p>1242×1660 单页海报，八种底色各带一个强调色。</p></div>
+      </div>
+    </div>
+
+    <div class="duo" style="margin-top:52px;">
+      <div class="panel rv">
+        <h3>九种模板的适用场景</h3>
+        <div class="sub">WHEN TO USE WHICH</div>
+        <div class="row"><b>一页纸</b><span>给决策者看的那一页：产品简介、项目立项、会议前置材料。</span></div>
+        <div class="row"><b>长文档</b><span>需要连续阅读与论证链的内容：研究报告、方法论综述、技术方案。</span></div>
+        <div class="row"><b>信件</b><span>正式往来：推荐信、邀请函、说明函。</span></div>
+        <div class="row"><b>简历</b><span>求职投递，控制在两页内。</span></div>
+        <div class="row"><b>幻灯片</b><span>现场演讲与投影，一页一论断。</span></div>
+        <div class="row"><b>研报</b><span>带图表的分析文本：财报点评、行业分析、数据复盘。</span></div>
+        <div class="row"><b>作品集</b><span>项目与作品的图版集合，跨页索引。</span></div>
+        <div class="row"><b>更新日志</b><span>版本发布说明，按版本分段。</span></div>
+        <div class="row"><b>社交卡片</b><span>社媒配图：小红书、X 的封面与正文卡。</span></div>
+      </div>
+      <div class="panel rv">
+        <h3>不止于文档：落地页与插图</h3>
+        <div class="sub">BEYOND DOCUMENTS</div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;">同一套排版规则也延伸到了两种非文档交付：官网落地页，以及 AI 绘图工具的提示词。</p>
+        <div class="row"><b>落地页</b><span>用同一套规则生成产品官网，可直接部署为多语言网站。已有 Pake、妙言、Mole 三个实际站点。</span></div>
+        <div class="row"><b>插图提示词</b><span>生成架构图、专利图时，把配色与线宽要求写成固定提示词，交给绘图模型执行。</span></div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:18px;margin-bottom:10px;">插图提示词的核心约束（原文照录）：</p>
+        <pre class="code" style="font-size:11.5px;line-height:1.75;"><span class="c">Redraw this as a clean editorial diagram.</span>
+<span class="k">Background</span>: warm parchment (#f5f4ed), never pure white.
+<span class="k">One accent only</span>, ink blue (#1B365D); everything else in
+warm gray with a yellow-brown undertone, no other colors.
+Thin single-line geometric strokes and simple flat icons.
+<span class="c">No gradients, no drop shadows, no 3D.</span>
+Labels in a serif typeface. Generous whitespace,
+calm and composed, like a figure in a well-typeset report.</pre>
+        <p style="font-size:12.5px;color:var(--ink-3);margin-top:12px;line-height:1.7;">这套提示词的关键不在「好看」，而在于把禁止项写清楚——不要渐变、不要投影、不要三维。约束越明确，产出越稳定。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 能力构成 ============ -->
+<section id="ability">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">04 — 能力构成</span><h2>图表、检查与输出</h2></div>
+    <p class="sec-lead rv">排版规则解决「看起来如何」，下面四组能力解决「做得对不对、能不能改」。它们共同决定交付物能否直接进入他人的工作流。</p>
+
+    <div class="duo" style="margin-bottom:44px;">
+      <div class="panel rv">
+        <h3>图表：原生 SVG，不依赖前端环境</h3>
+        <div class="sub">18 CHARTS · MERMAID → SVG</div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;">内置 18 种行内原生 SVG 图表，包括可单独成页的系统全景架构图。时序图、类图与实体关系图可直接写 Mermaid 源码，经 beautiful-mermaid 渲染为 SVG，再由重着色脚本映射为 Kami 配色并适配 WeasyPrint——期间不需要本地安装 Node 环境。</p>
+        <svg viewBox="0 0 460 172" role="img" aria-labelledby="chart-desc">
+          <title id="chart-desc">图表重着色流程：Mermaid 源码经渲染与重着色输出为 Kami 配色 SVG</title>
+          <rect x="4" y="34" width="118" height="56" rx="2" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+          <text x="63" y="58" text-anchor="middle" font-size="11.5" font-family="Microsoft YaHei" fill="#23211d">Mermaid 源码</text>
+          <text x="63" y="76" text-anchor="middle" font-size="10" font-family="Consolas" fill="#8d877c">sequence / class / er</text>
+          <path d="M126,62 H160" stroke="#1B365D" stroke-width="1.3"/>
+          <polygon points="160,58 170,62 160,66" fill="#1B365D"/>
+          <rect x="174" y="34" width="118" height="56" rx="2" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+          <text x="233" y="58" text-anchor="middle" font-size="11.5" font-family="Microsoft YaHei" fill="#23211d">渲染为 SVG</text>
+          <text x="233" y="76" text-anchor="middle" font-size="10" font-family="Consolas" fill="#8d877c">beautiful-mermaid</text>
+          <path d="M296,62 H330" stroke="#1B365D" stroke-width="1.3"/>
+          <polygon points="330,58 340,62 330,66" fill="#1B365D"/>
+          <rect x="344" y="34" width="112" height="56" rx="2" fill="#1B365D"/>
+          <text x="400" y="58" text-anchor="middle" font-size="11.5" font-family="Microsoft YaHei" fill="#f5f4ed">重着色输出</text>
+          <text x="400" y="76" text-anchor="middle" font-size="10" font-family="Consolas" fill="#b9c5d6">kami palette</text>
+          <text x="4" y="116" font-size="10.5" font-family="Microsoft YaHei" fill="#55514a">重着色脚本：skills/kami/scripts/mermaid_normalize.py</text>
+          <text x="4" y="136" font-size="10.5" font-family="Microsoft YaHei" fill="#8d877c">把任意主题的 Mermaid 输出统一到米底 + 墨蓝，并修正 WeasyPrint 不支持的特性</text>
+          <rect x="4" y="150" width="452" height="1" fill="#ddd9cc"/>
+          <text x="4" y="166" font-size="10" font-family="Consolas" fill="#8d877c">PDF · PNG · PPTX　同一份源码三处复用</text>
+        </svg>
+      </div>
+      <div class="panel rv">
+        <h3>检查：交付前的四道门</h3>
+        <div class="sub">VALIDATE BEFORE DELIVER</div>
+        <div class="row"><b>Schema 校验</b><span>JSON Schema 先行校验输入数据的完整性，缺字段在渲染前即被拦住。</span></div>
+        <div class="row"><b>覆盖率检测</b><span>核对源内容是否全部进入版面，防止关键段落因排版规则被静默丢弃。</span></div>
+        <div class="row"><b>结构化简报</b><span>记录受众、用途与交付要求，让排版选择有据可依，而非凭默认值。</span></div>
+        <div class="row"><b>逐页目检</b><span>把页面渲染成图片逐页复核：节奏是否均衡、有无孤行、版面是否失衡。</span></div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.75;">这四道门的共同前提是：排版错误必须能被自动发现，而不是靠人眼在成品里找。</p>
+      </div>
+    </div>
+
+    <div class="duo">
+      <div class="panel rv">
+        <h3>输出：多种格式，各有用途</h3>
+        <div class="sub">DELIVERY FORMATS</div>
+        <div class="row"><b>PDF</b><span>默认输出。由 WeasyPrint 把 HTML 转为 PDF，字体与分页在生成时即固定。</span></div>
+        <div class="row"><b>PNG</b><span>逐页位图，用于社媒发布与快速预览。</span></div>
+        <div class="row"><b>PPTX</b><span>需要时通过 python-pptx 导出可二次编辑的 PowerPoint，排版保留但可改字改图。</span></div>
+        <div class="row"><b>Marp</b><span>Markdown 优先的演示稿，走 templates/marp/ 方案，源码即演示。</span></div>
+        <div class="row"><b>落地页</b><span>可直接部署的多语言网站，与文档共用同一套规则。</span></div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.75;">白底打印版：默认是浅米色底，可切换为适配家用与办公打印机的白底版本，卡片与表格仍保留暖色底。</p>
+      </div>
+      <div class="panel rv">
+        <h3>MCP：不载入提示词也能调用</h3>
+        <div class="sub">LOCAL MCP SERVER</div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:16px;">内置一个零外部依赖的本地 MCP 服务器，提供环境自检、渲染、结构化检查与截图四类工具。任何兼容 MCP 的 Agent 无需加载完整技能提示词，即可直接调用渲染能力。</p>
+        <pre class="code"><span class="c"># 服务器入口</span>
+skills/kami/scripts/mcp_server.py
+
+<span class="c"># 提供的工具</span>
+<span class="k">env_check</span>      环境自检（字体、依赖、GTK）
+<span class="k">render</span>         渲染 HTML → PDF / PNG
+<span class="k">validate</span>       结构化检查（schema · 覆盖率）
+<span class="k">screenshot</span>     逐页截图，供目检</pre>
+        <div style="border-left:2px solid var(--accent);padding-left:16px;margin-top:18px;">
+          <p style="font-size:13px;color:var(--ink-2);line-height:1.75;">权限提示：该服务只应渲染你信任的本地 HTML。页面引用的本地文件与 HTTP、HTTPS 资源都会以 MCP 进程的权限加载。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 安装使用 ============ -->
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">05 — 安装与使用</span><h2>三种安装路径</h2></div>
+    <p class="sec-lead rv">按宿主选择安装方式。技能统一放在 <code style="font-family:var(--mono);font-size:14px;color:var(--accent);">~/.agents/skills</code> 共享目录，Claude Code 通过软链接读取，Codex、Cursor 等读取该目录的 Agent 都能用 <code style="font-family:var(--mono);font-size:14px;color:var(--accent);">/kami</code> 调用。</p>
+
+    <div class="duo" style="grid-template-columns:1fr 1fr;margin-bottom:40px;">
+      <div class="panel rv" style="border-top-color:var(--accent);">
+        <h3>路径一：通用 Agent 安装</h3>
+        <div class="sub">RECOMMENDED · CLAUDE CODE / CODEX / CURSOR</div>
+        <pre class="code">npx skills add tw93/kami -a claude-code codex cursor -g -y</pre>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-top:16px;">升级用 <code style="font-family:var(--mono);font-size:12.5px;color:var(--accent);">npx skills update -g -y</code>。也可以直接把下面这句话交给 Agent，由它自行完成安装：</p>
+        <div style="border-left:2px solid var(--accent);padding-left:16px;margin-top:10px;">
+          <p style="font-size:13.5px;color:var(--ink-2);font-family:var(--serif);">请阅读 https://kami.tw93.fun/llms.txt 为我安装 Kami</p>
+        </div>
+      </div>
+      <div class="panel rv">
+        <h3>路径二：宿主插件安装</h3>
+        <div class="sub">USE NATIVE UPGRADE · NAMESPACE /kami:kami</div>
+        <pre class="code"><span class="c"># Claude Code（升级：claude plugin update kami）</span>
+/plugin marketplace add tw93/kami
+/plugin install kami@kami
+
+<span class="c"># Codex（升级：codex plugin marketplace upgrade kami）</span>
+codex plugin marketplace add tw93/kami
+codex plugin add kami@kami</pre>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.75;">想用平台自带的升级命令时选这条路径。需要 Claude Code v2.1.142 或更高版本。</p>
+      </div>
+    </div>
+
+    <div class="duo" style="grid-template-columns:.78fr 1.22fr;margin-bottom:44px;">
+      <div class="panel rv">
+        <h3>路径三：Claude Desktop</h3>
+        <div class="sub">MANUAL ZIP</div>
+        <p style="font-size:13.5px;color:var(--ink-2);margin-bottom:14px;">从 GitHub Releases 下载正式打包的 <b>kami.zip</b>（不要下载仓库源代码 ZIP），打开 Customize &gt; Skills &gt;「+」&gt; Create skill 上传。升级时点卡片上的「...」选择 Replace 替换为最新包。</p>
+        <div class="row"><b>字体</b><span>大型中日韩字体不打进发布包，由 ensure-fonts.sh 补到用户字体目录。</span></div>
+        <div class="row"><b>Windows</b><span>推荐在 WSL（Ubuntu）中使用，辅助脚本均为 Bash；原生 Windows 跑 WeasyPrint 还需另装 GTK / Pango 运行库。</span></div>
+        <div class="row"><b>更新检查</b><span>每天最多检查一次，只在对话里提示一句，不上传文档与对话内容。</span></div>
+      </div>
+      <div class="panel rv">
+        <h3>使用：说人话就会触发</h3>
+        <div class="sub">NATURAL LANGUAGE · NO SLASH COMMAND NEEDED</div>
+        <div class="triggers">
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一份<em>一页纸</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我<em>排版一份长文档</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我写一封<em>正式信件</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一份<em>作品集</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一份<em>简历</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一套<em>演讲幻灯片</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一份<em>Markdown 风格的演示稿</em></span></div>
+          <div class="tg"><span class="lang">中文</span><span class="say">帮我做一个<em>产品落地页</em></span></div>
+          <div class="tg"><span class="lang">EN</span><span class="say">make a <em>one-pager</em> for my startup</span></div>
+          <div class="tg"><span class="lang">EN</span><span class="say">turn this research into a <em>long doc</em></span></div>
+          <div class="tg"><span class="lang">EN</span><span class="say">design a <em>slide deck</em> for my talk</span></div>
+          <div class="tg"><span class="lang">EN</span><span class="say">build a <em>landing page</em> for my app</span></div>
+        </div>
+        <p style="font-size:13px;color:var(--ink-3);margin-top:16px;line-height:1.75;">日文、韩文的提示词同样可用，措辞与本表格一一对应。</p>
+      </div>
+    </div>
+
+    <h3 class="rv" style="font-family:var(--serif);font-size:21px;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:22px;">语言支持程度</h3>
+    <table class="lang rv">
+      <thead><tr><th style="width:20%">语言</th><th style="width:34%">支持程度</th><th>默认字体</th></tr></thead>
+      <tbody>
+        <tr><td>English</td><td>完整支持</td><td>Charter</td></tr>
+        <tr><td>中文（简体）</td><td>完整支持</td><td>TsangerJinKai02（仓耳今楷）</td></tr>
+        <tr><td>中文（繁體）</td><td>完整支持</td><td>Source Han Serif TC（思源宋体繁体版）</td></tr>
+        <tr><td>日本語</td><td>字体回退与逐份检查</td><td>YuMincho（游明朝）</td></tr>
+        <tr><td>한국어</td><td>字体回退与逐份检查</td><td>Source Han Serif K（思源宋体韩文版）</td></tr>
+      </tbody>
+    </table>
+    <p class="rv" style="font-size:13px;color:var(--ink-3);margin-top:14px;line-height:1.75;max-width:820px;">仓耳今楷是楷体而非宋体，标点比一个汉字窄；繁体中文的标点需要居中。因此 PDF 与网页改用思源宋体繁体版，未安装时依次回退到 Noto Serif CJK TC、Songti TC 或新细明体；可编辑 PPTX 与 Marp 幻灯片仍用仓耳今楷。</p>
+  </div>
+</section>
+
+<!-- ============ 06 定位与收束 ============ -->
+<section>
+  <div class="wrap">
+    <div class="sec-head rv"><span class="sec-no">06 — 定位</span><h2>三部曲中负责交付的一环</h2></div>
+    <p class="sec-lead rv">Kami 不是一个孤立工具，而是三件套中的最后一环：写代码、规范习惯、把成果排得好看。三者分工明确，各自独立可用，也可串联成完整工作流。</p>
+
+    <div class="trio rv">
+      <div>
+        <div class="jp">書く</div>
+        <h4>Kaku</h4>
+        <div class="en">CODE</div>
+        <p>专注写代码。把需求转化为可实现、可维护的工程实现。</p>
+      </div>
+      <div>
+        <div class="jp">技</div>
+        <h4>Waza</h4>
+        <div class="en">PRACTICE</div>
+        <p>规范工程习惯。把散落的经验整理为可复用的方法论与操作准则。</p>
+      </div>
+      <div class="on">
+        <div class="jp">紙</div>
+        <h4>Kami</h4>
+        <div class="en">DELIVERY · 本页</div>
+        <p>负责交付。让技术成果既逻辑严谨，也排得好看，直接成为他人愿意读的文件。</p>
+      </div>
+    </div>
+
+    <div class="closing rv" style="margin-top:48px;">
+      <h3>排版是成果的最后一段路，<br>也是最容易被放弃的一段。</h3>
+      <p>内容做完、逻辑理顺，剩下的排版往往因为「反正只是格式」而被草率处理。Kami 的判断是：这一段的成本可以前置为规则，一旦写成规则，每次交付都不必重新决定。</p>
+      <svg viewBox="0 0 1040 176" role="img" aria-labelledby="close-desc">
+        <title id="close-desc">判定路径：按交付形态选择模板</title>
+        <defs>
+          <marker id="ka" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 z" fill="#8d877c"/></marker>
+        </defs>
+        <rect x="6" y="60" width="150" height="56" rx="2" fill="#fbfaf5" stroke="#23211d" stroke-width="1.3"/>
+        <text x="81" y="84" text-anchor="middle" font-size="12.5" font-family="Microsoft YaHei" font-weight="700" fill="#23211d">交付物要做成</text>
+        <text x="81" y="103" text-anchor="middle" font-size="12.5" font-family="Microsoft YaHei" font-weight="700" fill="#23211d">什么形态</text>
+
+        <path d="M156,88 H180 V30 H206" fill="none" stroke="#8d877c" stroke-width="1.2" marker-end="url(#ka)"/>
+        <path d="M156,88 H206" fill="none" stroke="#8d877c" stroke-width="1.2" marker-end="url(#ka)"/>
+        <path d="M156,88 H180 V146 H206" fill="none" stroke="#8d877c" stroke-width="1.2" marker-end="url(#ka)"/>
+
+        <g font-family="Microsoft YaHei">
+          <rect x="212" y="12" width="188" height="36" rx="2" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+          <text x="224" y="35" font-size="11.5" fill="#23211d">要给人读的文字</text>
+          <text x="412" y="35" font-size="11" fill="#8d877c">→ 一页纸 / 长文档 / 研报</text>
+
+          <rect x="212" y="70" width="188" height="36" rx="2" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+          <text x="224" y="93" font-size="11.5" fill="#23211d">要投到场上的图</text>
+          <text x="412" y="93" font-size="11" fill="#8d877c">→ 幻灯片 / 演示稿</text>
+
+          <rect x="212" y="128" width="188" height="36" rx="2" fill="#fbfaf5" stroke="#ddd9cc" stroke-width="1"/>
+          <text x="224" y="151" font-size="11.5" fill="#23211d">要投递的材料</text>
+          <text x="412" y="151" font-size="11" fill="#8d877c">→ 简历 / 作品集 / 信件</text>
+        </g>
+
+        <line x1="638" y1="12" x2="638" y2="164" stroke="#e8e5da" stroke-width="1"/>
+        <g font-family="Microsoft YaHei" font-size="11.5">
+          <text x="656" y="34" fill="#55514a">排版交给规则，内容交给判断。</text>
+          <text x="656" y="58" fill="#55514a">没把握时先要一页纸，</text>
+          <text x="656" y="82" fill="#55514a">它能最快暴露内容本身的问题——</text>
+          <text x="656" y="106" fill="#55514a">如果一页说不清，多半是还没想清。</text>
+          <text x="656" y="140" fill="#1B365D" font-weight="700">好内容，值得好版面。</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>Kami · 为 AI Agent 提供排版规则与模板 · 与 Kaku、Waza 合称三部曲</div>
+    <div>代码与模板：<code>MIT License</code>　·　字体授权见项目文档</div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.06 });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+</script>
+</body>
+</html>

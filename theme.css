@@ -1,0 +1,180 @@
+/* ============================================================
+   ATOM-Table 全局 Apple 风格皮肤（默认风格）
+   依据 ui-skills.com/skills/emilkowalski/apple-design：
+   - 视觉层按 Apple HIG 自补：#f5f5f7 底 / #0071e3 蓝 / 系统字体栈 /
+     大圆角毛玻璃面板 / 柔和层叠阴影 / 环境光斑
+   - 行为层：负字距大标题、弹簧曲线、按下即响应(:active)、
+     prefers-reduced-motion / reduced-transparency 兜底
+   本文件在各页内联样式之后加载，同名变量/选择器以这里为准。
+   ============================================================ */
+
+/* ---------- 设计 token ---------- */
+html{
+  /* 夜间（默认无 class 时）= Apple Dark */
+  --background:#111113;
+  --primary:#0a84ff;
+  --header:#98989d;
+  --heading:#f5f5f7;
+  --text:#c7c7cc;
+  --hairline:rgba(255,255,255,.12);
+  --blob-1:#0a84ff;
+  --blob-2:#5e5ce6;
+  --spring:cubic-bezier(.32,.72,0,1);
+  /* 字体全面切到系统栈（Apple 风格无衬线） */
+  --piazzolla:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --roboto-condensed:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --rock-salt:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --space-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Microsoft YaHei",monospace;
+}
+html.light{
+  /* 白天（默认）= Apple Light */
+  --background:#f5f5f7;
+  --primary:#0071e3;
+  --header:#6e6e73;
+  --heading:#1d1d1f;
+  --text:#424245;
+  --hairline:rgba(0,0,0,.09);
+  --blob-1:#0a84ff;
+  --blob-2:#bf5af2;
+}
+
+/* ---------- 基础 ---------- */
+html{background:var(--background)}
+body{
+  background:transparent;
+  cursor:auto;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+h1,h2{letter-spacing:-.02em}
+/* 关闭圆环光标（Apple 风格用系统光标） */
+.cursor{display:none!important}
+.card.light,.card.dark{cursor:auto}
+a,button,.card-link,.filter-btn,.theme-toggle{cursor:pointer}
+
+/* ---------- 环境光斑（让毛玻璃可见） ---------- */
+body::before,body::after{
+  content:"";position:fixed;z-index:-1;border-radius:50%;
+  filter:blur(90px);pointer-events:none;
+}
+body::before{width:46vw;height:46vw;top:-16vw;right:-10vw;background:var(--blob-1);opacity:.42}
+body::after{width:36vw;height:36vw;bottom:-14vw;left:-8vw;background:var(--blob-2);opacity:.30}
+html:not(.light) body::before{opacity:.22}
+html:not(.light) body::after{opacity:.16}
+@media (prefers-reduced-transparency:reduce){body::before,body::after{display:none}}
+
+/* ---------- 顶导航 → Apple 毛玻璃工具栏 ---------- */
+.topnav{
+  position:sticky;top:0;z-index:10;
+  padding:14px var(--gutter);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+}
+html.light .topnav{background:rgba(245,245,247,.62);box-shadow:inset 0 -1px 0 var(--hairline)}
+html:not(.light) .topnav{background:rgba(17,17,19,.55);box-shadow:inset 0 -1px 0 var(--hairline)}
+.topnav a{font-weight:600;letter-spacing:0;text-decoration:none;color:var(--primary);transition:opacity .2s}
+.topnav a:hover{color:var(--primary);opacity:.72;text-decoration:none}
+.topnav a:active{opacity:.45}
+.topnav .theme-toggle{color:var(--heading)}
+.topnav .theme-toggle:hover{color:var(--primary)}
+
+/* ---------- 卡片 → 毛玻璃面板（昼夜统一质感，去掉深浅交替） ---------- */
+.card.rounded{border-radius:20px}
+.card-link{
+  border:1px solid var(--hairline);
+  box-shadow:0 4px 14px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.5);
+  transition:box-shadow .3s var(--spring),transform .3s var(--spring),border-color .3s;
+}
+html:not(.light) .card-link{box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+html.light .card.light,html.light .card.dark{
+  --background:rgba(255,255,255,.72);
+  --primary:#0071e3;--header:#6e6e73;--heading:#1d1d1f;--text:#424245;
+  --separator:rgba(0,0,0,.09);--separator-transparent:#0000;
+}
+html:not(.light) .card.light,html:not(.light) .card.dark{
+  --background:rgba(44,44,46,.55);
+  --primary:#0a84ff;--header:#98989d;--heading:#f5f5f7;--text:#c7c7cc;
+  --separator:rgba(255,255,255,.12);--separator-transparent:#fff0;
+}
+.works-grid .card-link:hover{box-shadow:0 22px 44px -22px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+html.light .works-grid .card-link:hover{box-shadow:0 22px 44px -22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5)}
+.works-grid .card-link:active{transform:scale(.985)}
+
+/* ---------- 毛玻璃档案面板（详情页右列） ---------- */
+.apple-panel{
+  border-radius:22px;padding:6px 26px 22px;
+  background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--hairline);
+  box-shadow:0 20px 50px -20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.55);
+}
+html:not(.light) .apple-panel{
+  background:rgba(40,42,48,.55);
+  box-shadow:0 20px 50px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1);
+}
+@media (prefers-reduced-transparency:reduce){
+  .apple-panel{background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* ---------- 元信息胶囊 ---------- */
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;font-size:.8em;
+  background:rgba(255,255,255,.62);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid var(--hairline);color:var(--heading);font-family:var(--roboto-condensed);font-weight:600;
+}
+html:not(.light) .chip{background:rgba(44,44,46,.55)}
+.chip .k{color:var(--header);font-size:.85em;font-weight:500}
+
+/* ---------- 按钮 → Apple 药丸 ---------- */
+.action-btn{
+  border:1px solid var(--hairline);
+  font-family:var(--roboto-condensed);font-weight:600;font-size:.82em;
+  letter-spacing:0;text-transform:none;
+  transition:transform .25s var(--spring),background .2s,color .2s,border-color .2s,box-shadow .25s;
+}
+.action-btn:hover{transform:translateY(-2px);border-color:var(--primary);color:var(--primary)}
+.action-btn:active{transform:scale(.97)}
+.action-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 22px -8px rgba(0,113,227,.55)}
+.action-btn.primary:hover{color:#fff;filter:brightness(1.06)}
+.filter-btn{transition:color .2s,text-decoration-color .2s,opacity .2s}
+.filter-btn:active{opacity:.5}
+
+/* ---------- 手写体状态 → 干净强调色 ---------- */
+.handwritten{font-size:1.05em;font-weight:600}
+
+/* ---------- 详情页微调 ---------- */
+.detail h1{letter-spacing:-.02em}
+.side-label{transition:none}
+
+/* ---------- 打印 ---------- */
+@media print{
+  body::before,body::after{display:none}
+  .cursor{display:none!important}
+}
+
+/* ---------- 卡片 App 图标（squircle logo，配合 logos.js） ---------- */
+.app-icon{
+  flex:none;width:2.45em;height:2.45em;border-radius:26%;display:grid;place-items:center;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.18);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.app-icon svg{width:56%;height:56%;display:block}
+.card-link:hover .app-icon{transform:scale(1.08) rotate(-3deg)}
+
+/* ---------- 右上角「更新日志」logo 入口 ---------- */
+.topnav a.update-logo{
+  width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+  border-radius:26%;
+  background:linear-gradient(180deg,#64d2ff,#0a84ff);
+  color:#fff;font-size:1em;
+  text-decoration:none;letter-spacing:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 10px rgba(10,132,255,.30);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s;
+}
+.topnav a.update-logo:hover{color:#fff;opacity:1;text-decoration-color:#0000;transform:scale(1.1) rotate(-3deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 16px rgba(10,132,255,.40)}
+.topnav a.update-logo:active{transform:scale(.92)}
+.topnav a.update-logo svg{width:17px;height:17px;display:block}
+@media (prefers-reduced-motion:reduce){
+  .topnav a.update-logo{transition:none}
+  .topnav a.update-logo:hover,.topnav a.update-logo:active{transform:none}
+}

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>证鉴 · 工程教育认证自评报告智能审核系统</title>
+<style>
+:root{
+  --ink:#121316; --ink2:#40444A; --ink3:#83878E;
+  --line:#D6D6D0; --line2:#EAEAE4;
+  --red:#C0392B; --green:#2B6A48;
+  --s:.6;
+  --sans:"Noto Sans SC","Source Han Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#E7E7E2;-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:#E7E7E2}
+::-webkit-scrollbar-thumb{background:#C0C0BA;border:2px solid #E7E7E2}
+::-webkit-scrollbar-thumb:hover{background:#A4A49E}
+
+#deck{display:flex;flex-direction:column;align-items:center}
+.page{position:relative;width:100%;flex:none;
+  height:max(100vh, calc(1080px * var(--s) + 46px));
+  display:flex;align-items:center;justify-content:center;
+  scroll-snap-align:center;overflow:clip}
+.sheet{width:1920px;height:1080px;flex:none;background:#fff;
+  transform:scale(var(--s));transform-origin:center center;
+  overflow:hidden;position:relative;
+  padding:84px 118px 76px;display:flex;flex-direction:column;
+  box-shadow:0 1px 2px rgba(18,19,22,.05),0 14px 44px rgba(18,19,22,.05)}
+
+/* ══════ 页头 ══════ */
+.hd{display:grid;grid-template-columns:152px 1fr;align-items:start;
+  border-bottom:5px solid var(--ink);padding-bottom:28px;flex:none}
+.hd .n{font-size:96px;font-weight:900;line-height:.84;letter-spacing:-.03em;color:#D2D2CB}
+.hd h2{font-size:70px;font-weight:700;line-height:1.18;letter-spacing:-.026em}
+.hd .sub{margin-top:20px;font-size:34px;font-weight:300;line-height:1.5;color:var(--ink2)}
+
+.body{flex:1;display:flex;flex-direction:column;min-height:0;padding-top:46px}
+.s2 .body{justify-content:space-between}
+.red{color:var(--red)}
+b{font-weight:700}
+
+/* ══════ P01 封面 ══════ */
+.s1{padding:0}
+.s1 .in{padding:100px 126px 88px;display:flex;flex-direction:column;height:100%}
+.s1 .bar{width:140px;height:9px;background:var(--ink);flex:none}
+.s1 .mid{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.s1 h1{font-size:322px;font-weight:700;line-height:.9;letter-spacing:.005em;margin-left:-14px}
+.s1 .tag{margin-top:68px;font-size:56px;font-weight:300;line-height:1.44;color:var(--ink2)}
+.s1 .tag b{font-weight:700;color:var(--ink)}
+.s1 .foot{flex:none;border-top:1px solid var(--line);padding-top:36px;
+  display:grid;grid-template-columns:repeat(3,1fr)}
+.s1 .foot .c{padding-right:40px;display:flex;flex-direction:column}
+.s1 .foot .c + .c{border-left:1px solid var(--line);padding-left:46px}
+.s1 .foot .v{font-size:70px;font-weight:900;line-height:1;letter-spacing:-.035em;
+  display:flex;align-items:baseline;white-space:nowrap}
+.s1 .foot .v u{font-size:34px;font-weight:400;letter-spacing:0;text-decoration:none;
+  margin-left:9px;color:var(--ink2)}
+.s1 .foot .k{margin-top:16px;font-size:31px;font-weight:300;color:var(--ink2)}
+
+/* ══════ P02 数据 + 流程 ══════ */
+.s2 .nums{flex:none;display:grid;grid-template-columns:repeat(3,1fr)}
+.s2 .nums .c{padding-right:40px;display:flex;flex-direction:column}
+.s2 .nums .c + .c{border-left:1px solid var(--line);padding-left:46px}
+.s2 .nums .v{font-size:136px;font-weight:900;line-height:1;letter-spacing:-.045em;
+  display:flex;align-items:baseline;white-space:nowrap}
+.s2 .nums .v u{font-size:40px;font-weight:400;letter-spacing:0;text-decoration:none;
+  margin-left:8px;color:var(--ink2)}
+.s2 .nums .k{margin-top:24px;font-size:32px;font-weight:300;color:var(--ink2);line-height:1.45}
+.s2 .flow{flex:none;display:grid;grid-template-columns:repeat(5,1fr);
+  border-top:6px solid var(--ink);margin:0 -118px -76px;padding:0 118px 0;
+  background:#F5F5F0;min-height:0;align-content:start}
+.s2 .flow .st{padding:46px 34px 44px 0;position:relative}
+.s2 .flow .st::before{content:'';position:absolute;left:0;top:-6px;width:2px;height:26px;
+  background:var(--ink)}
+.s2 .flow .st:last-child::before{background:var(--red)}
+.s2 .flow .st .t{font-size:42px;font-weight:700;line-height:1.3}
+.s2 .flow .st .d{margin-top:16px;font-size:32px;font-weight:300;line-height:1.5;color:var(--ink2)}
+.s2 .flow .st:last-child .t{color:var(--red)}
+.s2 .flow .st:last-child .d{color:var(--red)}
+
+/* ══════ P03 三重困难 ══════ */
+.s3 .trio{flex:none;display:grid;grid-template-columns:repeat(3,1fr);min-height:0}
+.s3 .trio .c{padding:6px 46px 0 0;display:flex;flex-direction:column}
+.s3 .trio .c + .c{border-left:1px solid var(--line);padding-left:48px}
+.s3 .trio .n{font-size:31px;font-weight:700;color:var(--red);letter-spacing:.08em}
+.s3 .trio h3{margin-top:30px;font-size:54px;font-weight:700;line-height:1.22;letter-spacing:-.028em}
+.s3 .trio p{margin-top:30px;font-size:32px;font-weight:300;line-height:1.72;color:var(--ink2)}
+.s3 .verdict{flex:none;margin-top:auto;background:var(--ink);color:#fff;
+  padding:40px 48px;font-size:40px;font-weight:700;line-height:1.4;letter-spacing:-.015em}
+.s3 .verdict em{font-style:normal;color:#FF8E78}
+
+/* ══════ P04 五类不确定性 ══════ */
+.s4 .list{flex:1;display:grid;grid-template-rows:repeat(5,1fr);border-top:1px solid var(--line);min-height:0}
+.s4 .it{display:grid;grid-template-columns:96px 480px 1fr;align-items:center;
+  border-bottom:1px solid var(--line)}
+.s4 .it .n{font-size:36px;font-weight:700;color:var(--ink3)}
+.s4 .it .t{font-size:46px;font-weight:700;letter-spacing:-.022em}
+.s4 .it .d{font-size:33px;font-weight:300;line-height:1.5;color:var(--ink2);padding-right:20px}
+
+/* ══════ P05 转折（墨黑） ══════ */
+.s5{background:#111215;color:#fff;padding:0}
+.s5 .in{padding:104px 126px 92px;display:flex;flex-direction:column;height:100%}
+.s5 .bar{width:140px;height:9px;background:#FF7A5E;flex:none}
+.s5 h2{font-size:124px;font-weight:700;line-height:1.16;letter-spacing:-.035em;margin-top:auto}
+.s5 h2 em{font-style:normal;color:#FF7A5E}
+.s5 .four{flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:auto;
+  border-top:1px solid #3B3E44;padding-top:46px}
+.s5 .four .c{padding-right:36px}
+.s5 .four .c + .c{border-left:1px solid #3B3E44;padding-left:42px}
+.s5 .four .t{font-size:54px;font-weight:700;letter-spacing:-.02em}
+.s5 .four .d{margin-top:18px;font-size:31px;font-weight:300;line-height:1.5;color:#A6AAB1}
+
+/* ══════ P06 三元结构 ══════ */
+.s6 .tri{flex:none;display:grid;grid-template-columns:repeat(3,1fr);
+  border-bottom:1px solid var(--line);padding-bottom:44px}
+.s6 .tri .c{padding-right:44px}
+.s6 .tri .c + .c{border-left:1px solid var(--line);padding-left:48px}
+.s6 .tri .t{font-size:70px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.s6 .tri .d{margin-top:24px;font-size:33px;font-weight:300;line-height:1.6;color:var(--ink2)}
+.s6 .rel{flex:1;display:grid;grid-template-rows:repeat(3,1fr);min-height:0;margin-top:8px}
+.s6 .rel .r{display:grid;grid-template-columns:412px 210px 1fr;align-items:center;
+  border-bottom:1px solid var(--line2)}
+.s6 .rel .r:last-child{border-bottom:none}
+.s6 .rel .q{font-size:54px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.s6 .rel .q i{color:#B8B8B1;font-weight:300;padding:0 16px}
+.s6 .rel .b{font-size:44px;font-weight:900;color:var(--red);letter-spacing:.02em}
+.s6 .rel .a{font-size:38px;font-weight:300;color:var(--ink2)}
+
+/* ══════ P07 证据定位 ══════ */
+.s7 .wrap{flex:1;display:grid;grid-template-columns:1fr 650px;gap:72px;min-height:0}
+.s7 .doc{border:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.s7 .doc .hd2{padding:22px 32px;border-bottom:1px solid var(--line);
+  font-size:32px;font-weight:700;color:var(--ink2);flex:none}
+.s7 .doc .lines{flex:1;padding:16px 32px;display:flex;flex-direction:column;
+  justify-content:space-between;min-height:0}
+.s7 .doc .ln{display:grid;grid-template-columns:64px 1fr;position:relative}
+.s7 .doc .ln .no{font-size:27px;font-weight:400;color:#BFBFB8;padding-top:8px;letter-spacing:.03em}
+.s7 .doc .ln .tx{font-size:30px;font-weight:300;line-height:1.72;color:var(--ink2);text-align:justify}
+.s7 .doc .ln.on .tx{color:var(--ink);font-weight:400;padding-right:112px;
+  background:linear-gradient(transparent 68%,#FADFD8 68%)}
+.s7 .doc .ln .mk{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:27px;font-weight:700;
+  color:var(--red);letter-spacing:.04em;white-space:nowrap}
+.s7 .doc .ft{flex:none;border-top:1px dashed var(--line);padding:18px 32px;
+  font-size:28px;font-weight:400;color:var(--ink3)}
+.s7 .op{display:grid;grid-template-rows:repeat(4,1fr);min-height:0}
+.s7 .op .o{border-left:5px solid var(--line);padding-left:30px;
+  display:flex;flex-direction:column;justify-content:center}
+.s7 .op .o.ok{border-color:var(--green)}
+.s7 .op .o.no{border-color:var(--red)}
+.s7 .op .o .t{font-size:35px;font-weight:400;line-height:1.42}
+.s7 .op .o .t b{font-weight:900;margin-right:18px;font-size:30px;letter-spacing:.06em}
+.s7 .op .o.ok .t b{color:var(--green)}
+.s7 .op .o.no .t b{color:var(--red)}
+.s7 .op .o .f{margin-top:10px;font-size:28px;font-weight:400;color:var(--ink3);letter-spacing:.05em}
+
+/* ══════ P08 分离与契约 ══════ */
+.s8 .two{flex:1;display:grid;grid-template-columns:1fr 1fr;min-height:0}
+.s8 .col{display:flex;flex-direction:column;min-height:0}
+.s8 .col.l{padding-right:58px}
+.s8 .col.r{border-left:1px solid var(--line);padding-left:58px}
+.s8 .cap{font-size:34px;font-weight:700;letter-spacing:.04em;flex:none;
+  border-bottom:5px solid var(--ink);padding-bottom:22px}
+.s8 .zero{flex:1;display:grid;grid-template-rows:repeat(3,1fr);min-height:0}
+.s8 .zero .z{display:grid;grid-template-columns:1fr 172px;align-items:center;
+  border-bottom:1px solid var(--line)}
+.s8 .zero .z .t{font-size:44px;font-weight:700;line-height:1.2}
+.s8 .zero .z .t s{text-decoration:none;display:block;font-size:30px;font-weight:300;
+  color:var(--ink2);margin-top:12px;line-height:1.5}
+.s8 .zero .z .v{font-size:31px;font-weight:900;color:var(--green);text-align:right;letter-spacing:.04em}
+.s8 .chk{flex:1;display:grid;grid-template-rows:repeat(5,1fr);min-height:0}
+.s8 .chk .c{display:flex;align-items:center;border-bottom:1px solid var(--line);
+  font-size:32px;font-weight:300;color:var(--ink2)}
+.s8 .chk .c b{color:var(--ink);font-weight:700;margin-right:18px;font-size:34px;flex:none;width:150px}
+.s8 .say{flex:none;margin-top:44px;border-top:5px solid var(--ink);padding-top:30px;
+  font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.3}
+
+/* ══════ P09 六角色 ══════ */
+.s9 .chain{flex:1;display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(2,1fr);gap:1px;background:var(--line);min-height:0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.s9 .ag{background:#fff;padding:34px 40px 30px;display:flex;flex-direction:column}
+.s9 .ag:nth-child(3n+1){padding-left:0}
+.s9 .ag:nth-child(3n){padding-right:0}
+.s9 .ag .n{font-size:30px;font-weight:700;color:var(--ink3)}
+.s9 .ag .t{margin-top:14px;font-size:46px;font-weight:700;letter-spacing:-.028em;line-height:1.16}
+.s9 .ag .d{margin-top:18px;font-size:31px;font-weight:300;line-height:1.6;color:var(--ink2)}
+.s9 .ag .o{margin-top:auto;padding-top:18px;font-size:29px;font-weight:400;color:var(--ink3)}
+.s9 .ag.z .n{color:var(--green)}
+.s9 .ag.z .o{color:var(--green);font-weight:700}
+
+/* ══════ P10 实测 ══════ */
+.s10 .big{flex:none;display:grid;grid-template-columns:repeat(3,1fr);
+  border-bottom:1px solid var(--line);padding-bottom:46px}
+.s10 .big .c{padding-right:36px;display:flex;flex-direction:column}
+.s10 .big .c + .c{border-left:1px solid var(--line);padding-left:46px}
+.s10 .big .v{font-size:170px;font-weight:900;line-height:1;letter-spacing:-.055em;
+  display:flex;align-items:baseline;white-space:nowrap}
+.s10 .big .v u{font-size:56px;font-weight:400;letter-spacing:0;text-decoration:none;
+  margin-left:14px;padding-bottom:16px;color:var(--ink2)}
+.s10 .big .k{margin-top:22px;font-size:32px;font-weight:300;line-height:1.45;color:var(--ink2)}
+.s10 .bd{flex:1;display:grid;grid-template-columns:repeat(3,1fr);min-height:0;padding-top:52px}
+.s10 .bd .c{padding-right:44px;display:flex;flex-direction:column}
+.s10 .bd .c + .c{border-left:1px solid var(--line);padding-left:46px}
+.s10 .bd .c .h{font-size:38px;font-weight:700;line-height:1.3}
+.s10 .bd .c .h i{color:var(--red);padding-right:16px;font-weight:900}
+.s10 .bd .c .p{margin-top:22px;font-size:32px;font-weight:300;line-height:1.7;color:var(--ink2)}
+
+/* ══════ P11 四项实践 ══════ */
+.s11 .rows{flex:1;display:grid;grid-template-rows:repeat(4,1fr);min-height:0;
+  border-top:1px solid var(--line)}
+.s11 .r{display:grid;grid-template-columns:118px 366px 1fr;align-items:center;
+  border-bottom:1px solid var(--line)}
+.s11 .r .n{font-size:33px;font-weight:700;color:var(--red)}
+.s11 .r .t{font-size:50px;font-weight:700;letter-spacing:-.028em;line-height:1.14}
+.s11 .r .t s{text-decoration:none;display:block;font-size:29px;font-weight:300;
+  color:var(--ink3);margin-top:12px;letter-spacing:0}
+.s11 .r .d{font-size:31px;font-weight:300;line-height:1.68;color:var(--ink2)}
+.s11 .r .d b{font-weight:700;color:var(--ink)}
+.s11 .foot{flex:none;margin-top:40px;font-size:42px;font-weight:700;letter-spacing:-.02em}
+.s11 .foot em{font-style:normal;color:var(--red)}
+
+/* ══════ P12 结语 ══════ */
+.s12{padding:0}
+.s12 .in{padding:104px 126px 82px;display:flex;flex-direction:column;height:100%}
+.s12 h2{font-size:130px;font-weight:700;line-height:1.14;letter-spacing:-.04em}
+.s12 h2 em{font-style:normal;color:var(--red)}
+.s12 .three{flex:1;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;
+  min-height:0;padding-bottom:58px}
+.s12 .three .c{padding-right:44px}
+.s12 .three .c + .c{border-left:1px solid var(--line);padding-left:48px}
+.s12 .three .t{font-size:42px;font-weight:700;line-height:1.26;letter-spacing:-.02em}
+.s12 .three .d{margin-top:20px;font-size:32px;font-weight:300;line-height:1.6;color:var(--ink2)}
+.s12 .sig{flex:none;border-top:5px solid var(--ink);padding-top:28px;
+  display:flex;justify-content:space-between;align-items:baseline}
+.s12 .sig .l{font-size:36px;font-weight:700;letter-spacing:.16em}
+.s12 .sig .r{font-size:29px;font-weight:300;color:var(--ink3)}
+
+/* ══════ 控件 ══════ */
+#ui{position:fixed;right:26px;bottom:22px;z-index:60;display:flex;align-items:center;gap:4px;
+  opacity:0;transition:opacity .3s ease;user-select:none}
+#ui button{width:34px;height:34px;border:1px solid #C7C7C1;background:#fff;cursor:pointer;
+  color:var(--ink2);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;
+  font-family:var(--sans)}
+#ui button:hover{border-color:var(--ink);color:var(--ink)}
+#ui button.off{opacity:.25;cursor:default}
+#rail{position:fixed;right:30px;top:50%;transform:translateY(-50%);z-index:60;
+  display:flex;flex-direction:column;gap:10px;opacity:0;transition:opacity .3s ease}
+#rail a{display:block;width:14px;height:2px;background:rgba(18,19,22,.20);
+  cursor:pointer;transition:width .25s ease,background .25s ease}
+#rail a:hover{background:rgba(18,19,22,.5);width:20px}
+#rail a.on{background:var(--ink);width:26px}
+#prog{position:fixed;left:0;bottom:0;width:100%;height:2px;z-index:70}
+#prog i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 50%}
+
+@media (max-width:860px){
+  html{scroll-snap-type:none}
+  .page{height:calc(1080px * var(--s) + 26px)}
+  #rail{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+<!-- 01 封面 -->
+<div class="page"><section class="sheet s1">
+  <div class="in">
+    <div class="bar"></div>
+    <div class="mid">
+      <h1>证鉴</h1>
+      <div class="tag">工程教育认证自评报告<br><b>智能审核系统</b></div>
+    </div>
+    <div class="foot">
+      <div class="c"><div class="v">200,000<u>字</u></div><div class="k">单份自评报告</div></div>
+      <div class="c"><div class="v">2—3<u>天</u></div><div class="k">人工审核周期</div></div>
+      <div class="c"><div class="v">100<u>条</u></div><div class="k">标准可检验要点</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 02 现实问题 -->
+<div class="page"><section class="sheet s2">
+  <div class="hd">
+    <div class="n">01</div>
+    <div>
+      <h2>二十万字，两至三天</h2>
+      <div class="sub">单份报告覆盖七个模块，对照上百条要点，证据散落在附件里。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="nums">
+      <div class="c"><div class="v">200,000<u>字</u></div><div class="k">学生至持续改进，七个模块</div></div>
+      <div class="c"><div class="v">2—3<u>天</u></div><div class="k">一份报告的审核周期</div></div>
+      <div class="c"><div class="v">100<u>条</u></div><div class="k">须逐条对照的认证要点</div></div>
+    </div>
+    <div class="flow">
+      <div class="st"><div class="t">全文通读</div><div class="d">建立整体印象</div></div>
+      <div class="st"><div class="t">逐条对照</div><div class="d">要点与章节比对</div></div>
+      <div class="st"><div class="t">翻找附件</div><div class="d">核实证据是否存在</div></div>
+      <div class="st"><div class="t">撰写意见</div><div class="d">自然语言表述</div></div>
+      <div class="st"><div class="t">复核归档</div><div class="d">结论无法回溯</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 03 三重困难 -->
+<div class="page"><section class="sheet s3">
+  <div class="hd">
+    <div class="n">01</div>
+    <div>
+      <h2>周期只是表层</h2>
+      <div class="sub">同一份报告，不同专家结论不同；意见归档之后，无从复核。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="trio">
+      <div class="c">
+        <div class="n">第一</div>
+        <h3>判据<br>未结构化</h3>
+        <p>标准由上百条要点构成，报告由七个模块构成，两者之间没有预先建立的对应关系。每审一份报告，都要在头脑中重建一次对照表。</p>
+      </div>
+      <div class="c">
+        <div class="n">第二</div>
+        <h3>声称与<br>证据分离</h3>
+        <p>正文称已建立对应关系、已提交审议，支撑材料可能在附表、在附件、在会议纪要中，也可能并不存在。</p>
+      </div>
+      <div class="c">
+        <div class="n">第三</div>
+        <h3>结论<br>不可追溯</h3>
+        <p>意见以自然语言写成，不标注依据的原文位置。结论一旦归档，既难复核，也难交接，经验因此只沉淀在个人身上。</p>
+      </div>
+    </div>
+    <div class="verdict">问题不是生成一份意见，而是把审核判断改造成<em>可追溯、可复核的证据链计算</em>。</div>
+  </div>
+</section></div>
+
+<!-- 04 五类不确定性 -->
+<div class="page"><section class="sheet s4">
+  <div class="hd">
+    <div class="n">02</div>
+    <div>
+      <h2>模型能给意见，不能给证据</h2>
+      <div class="sub">把报告交给通用对话模型，能拿到一份看起来完整的答复；但这份答复进不了正式流程。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="list">
+      <div class="it"><div class="n">01</div><div class="t">结论不可定位</div><div class="d">指不出依据的是哪一段，引述的原文可能并不存在。</div></div>
+      <div class="it"><div class="n">02</div><div class="t">判断尺度不稳定</div><div class="d">同一份材料、同一个问题，两次运行的结论可能不同。</div></div>
+      <div class="it"><div class="n">03</div><div class="t">上下文存在边界</div><div class="d">二十万字须分块处理，跨模块的支撑关系在单块内不可见。</div></div>
+      <div class="it"><div class="n">04</div><div class="t">数据不可合规</div><div class="d">报告含姓名、学号、企业名称，无法整体上传至外部服务。</div></div>
+      <div class="it"><div class="n">05</div><div class="t">输出不可入流程</div><div class="d">自由文本无法汇总成清单，无法按模块导出为认证材料。</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 05 转折 -->
+<div class="page"><section class="sheet s5">
+  <div class="in">
+    <div class="bar"></div>
+    <h2>模型缺少的<br><em>不是智能</em>，而是约束。</h2>
+    <div class="four">
+      <div class="c"><div class="t">可定位</div><div class="d">结论指向原文确切字符</div></div>
+      <div class="c"><div class="t">可复现</div><div class="d">同类材料得到同类结论</div></div>
+      <div class="c"><div class="t">可校验</div><div class="d">引文可在原文回查</div></div>
+      <div class="c"><div class="t">可合规</div><div class="d">敏感信息不出本地</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 06 三元结构 -->
+<div class="page"><section class="sheet s6">
+  <div class="hd">
+    <div class="n">03</div>
+    <div>
+      <h2>把评价一段文字，换成核查三组关系</h2>
+      <div class="sub">整体判断被分解为三个可分别检验、可分别指位的环节。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="tri">
+      <div class="c"><div class="t">标准</div><div class="d">七个模块、上百条可检验要点，构成整套评价的坐标系。</div></div>
+      <div class="c"><div class="t">声称</div><div class="d">报告中的自我陈述，须归集到对应要点之下，未归集者不进入核查。</div></div>
+      <div class="c"><div class="t">证据</div><div class="d">制度文件、统计数据、档案记录与案例材料，类型与强度须与要点匹配。</div></div>
+    </div>
+    <div class="rel">
+      <div class="r"><div class="q">标准<i>→</i>声称</div><div class="b">不对齐</div><div class="a">专业有没有答到要点上</div></div>
+      <div class="r"><div class="q">声称<i>→</i>证据</div><div class="b">不闭合</div><div class="a">陈述有没有真实支撑</div></div>
+      <div class="r"><div class="q">证据<i>→</i>标准</div><div class="b">不适配</div><div class="a">材料能不能证明该条要求</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 07 证据定位 -->
+<div class="page"><section class="sheet s7">
+  <div class="hd">
+    <div class="n">03</div>
+    <div>
+      <h2>每条结论回到原句</h2>
+      <div class="sub">全文逐句编号，每个事实单元记录其在原文中的字符区间；结论强制挂载事实编号。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="wrap">
+      <div class="doc">
+        <div class="hd2">3.2 毕业要求对培养目标的支撑</div>
+        <div class="lines">
+          <div class="ln"><div class="no">0037</div><div class="tx">本专业依据认证标准十二条通用要求，结合行业需求与学校定位，制定了十二项毕业要求，并逐项分解为可考核的指标点。</div></div>
+          <div class="ln on"><div class="no">0038</div><div class="tx">各项毕业要求与培养目标之间建立了明确对应关系，目标一由毕业要求 1、2、6 共同支撑。</div><div class="mk">F-0231</div></div>
+          <div class="ln"><div class="no">0039</div><div class="tx">专业每四年依据行业趋势与毕业生反馈，对毕业要求进行一次系统修订，修订记录留存于教学委员会档案。</div></div>
+          <div class="ln"><div class="no">0040</div><div class="tx">本次修订于 2024 年 6 月完成，参与人员包括专业负责人、骨干教师与企业专家共十一人。</div></div>
+        </div>
+        <div class="ft">字符偏移 8412—8506　·　模块 3　·　事实单元 F-0231</div>
+      </div>
+      <div class="op">
+        <div class="o ok"><div class="t"><b>符合</b>对应关系已建立，附表可查</div><div class="f">依据 F-0231</div></div>
+        <div class="o no"><div class="t"><b>存疑</b>指标点分解的粒度未说明</div><div class="f">依据 F-0232</div></div>
+        <div class="o no"><div class="t"><b>缺失</b>修订记录未见对应附件</div><div class="f">依据 F-0233</div></div>
+        <div class="o ok"><div class="t"><b>符合</b>修订周期与参与人员可核</div><div class="f">依据 F-0234</div></div>
+      </div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 08 分离与契约 -->
+<div class="page"><section class="sheet s8">
+  <div class="hd">
+    <div class="n">03</div>
+    <div>
+      <h2>确定性归程序，概率性归模型</h2>
+      <div class="sub">前三个环节不产生模型调用；模型只承担语义映射与合规判断。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="two">
+      <div class="col l">
+        <div class="cap">零模型调用</div>
+        <div class="zero">
+          <div class="z"><div class="t">隐私保护<s>本地替换敏感字段，长度与排版不变</s></div><div class="v">零调用</div></div>
+          <div class="z"><div class="t">全文编号<s>逐句切分，建立全局定位坐标</s></div><div class="v">零调用</div></div>
+          <div class="z"><div class="t">模块拆分<s>按七个模块重组，校验区间连续</s></div><div class="v">零调用</div></div>
+        </div>
+      </div>
+      <div class="col r">
+        <div class="cap">输出契约</div>
+        <div class="chk">
+          <div class="c"><b>事实编号</b>须在事实单元中存在</div>
+          <div class="c"><b>摘录</b>须能在原文定位</div>
+          <div class="c"><b>结论等级</b>限符合、存疑、缺失</div>
+          <div class="c"><b>模块</b>须属七个模块之一</div>
+          <div class="c"><b>编号</b>非空且本次任务内唯一</div>
+        </div>
+      </div>
+    </div>
+    <div class="say">机器只出证据链，判断权始终在专家手上。</div>
+  </div>
+</section></div>
+
+<!-- 09 六角色 -->
+<div class="page"><section class="sheet s9">
+  <div class="hd">
+    <div class="n">04</div>
+    <div>
+      <h2>六个角色，一条流水线</h2>
+      <div class="sub">每一步的输出即下一步的输入，中间结果全部落库，中断可续跑。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="chain">
+      <div class="ag z"><div class="n">01 隐私保护</div><div class="t">本地脱敏</div><div class="d">识别并替换姓名、学号、单位等敏感字段，映射表留存本地，文本长度与排版不变。</div><div class="o">脱敏文本</div></div>
+      <div class="ag z"><div class="n">02 全文编号</div><div class="t">逐句建立坐标</div><div class="d">逐句切分，表格整体作一个单元，全文共用一条连续序列，编号即定位坐标。</div><div class="o">事实单元</div></div>
+      <div class="ag z"><div class="n">03 模块拆分</div><div class="t">按模块重组</div><div class="d">按七个模块重组原文，校验编号区间连续，只改变归属，不改变内容。</div><div class="o">分模块文本</div></div>
+      <div class="ag"><div class="n">04 对标梳理</div><div class="t">只映射，不评价</div><div class="d">逐要点建立标准与声称的映射，摘录原文并回查，不作合规判定。</div><div class="o">标准—声称映射表</div></div>
+      <div class="ag"><div class="n">05 辅助审核</div><div class="t">分级出意见</div><div class="d">生成模块意见，区分核心问题与一般问题，每条结论挂载事实编号。</div><div class="o">分级意见</div></div>
+      <div class="ag"><div class="n">06 差距分析</div><div class="t">汇总达成度</div><div class="d">按标准条目评估达成度与落差，输出可汇总的差距清单。</div><div class="o">差距清单</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 10 实测 -->
+<div class="page"><section class="sheet s10">
+  <div class="hd">
+    <div class="n">04</div>
+    <div>
+      <h2>十五分钟，三倍发现量</h2>
+      <div class="sub">两个专业的真实报告，均完成端到端验证。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="big">
+      <div class="c"><div class="v">15<u>分钟</u></div><div class="k">从上传到生成意见与差距清单</div></div>
+      <div class="c"><div class="v">3<u>倍以上</u></div><div class="k">问题发现数量，相较人工模式</div></div>
+      <div class="c"><div class="v">90<u>% 以上</u></div><div class="k">要点的明确核查率</div></div>
+    </div>
+    <div class="bd">
+      <div class="c"><div class="h"><i>01</i>压缩的是机械劳动</div><div class="p">检索、比对、编号与初筛由系统承担；结论定性与整改建议仍由专家完成。</div></div>
+      <div class="c"><div class="h"><i>02</i>样本为两个专业</div><div class="p">足以支撑端到端验证，不构成统计意义上的普遍结论，跨学科适用性待扩充。</div></div>
+      <div class="c"><div class="h"><i>03</i>待补不等于符合</div><div class="p">未能核查的要点标注为待补，不默认为通过；系统不作合规结论。</div></div>
+    </div>
+  </div>
+</section></div>
+
+<!-- 11 四项实践 -->
+<div class="page"><section class="sheet s11">
+  <div class="hd">
+    <div class="n">05</div>
+    <div>
+      <h2>把模型纳入工程流程</h2>
+      <div class="sub">模型不携带上一次会话的记忆；能被稳定继承的，只有写进文件的约束。</div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="rows">
+      <div class="r"><div class="n">其一</div><div class="t">规格先行<s>约束写入文件</s></div><div class="d">技术栈、目录约定、接口规范与既往缺陷全部写入项目说明；每次会话先读该文件再执行。<b>缺陷写回</b>：不问怎么修这一次，问缺了哪一条约束使它还能再犯。</div></div>
+      <div class="r"><div class="n">其二</div><div class="t">最小闭环<s>先贯通，后扩展</s></div><div class="d">先跑通上传、解析、产出一条带证据的意见这条最短链路；链路一通，数据模型即被验证，再按模块展开。先做界面，数据结构一改便须全部返工。</div></div>
+      <div class="r"><div class="n">其三</div><div class="t">契约校验<s>输出不得直接采信</s></div><div class="d">每个智能体定义统一结构化契约，做字段级校验；未通过则重试或切换端点，摘录另做原文回查。</div></div>
+      <div class="r"><div class="n">其四</div><div class="t">任务分离<s>程序与模型各司其职</s></div><div class="d">脱敏、编号、区间校验由程序完成；语义映射交由模型，并预设多端点回退与分步落库。</div></div>
+    </div>
+    <div class="foot">四项之中收益最高者，是<em>规格先行</em>。</div>
+  </div>
+</section></div>
+
+<!-- 12 结语 -->
+<div class="page"><section class="sheet s12">
+  <div class="in">
+    <h2>让每一句结论<br><em>都有据可依</em></h2>
+    <div class="three">
+      <div class="c"><div class="t">判断权与计算分离</div><div class="d">机器只出证据链，专业结论由专家作出，系统不作合规判定。</div></div>
+      <div class="c"><div class="t">门槛在约束</div><div class="d">规格、链路与校验，构成人机协作的三个支点。</div></div>
+      <div class="c"><div class="t">从熟悉的活切入</div><div class="d">先转移审核、检查与评价中的重复性劳动。</div></div>
+    </div>
+    <div class="sig"><div class="l">证 鉴</div><div class="r">工程教育认证自评报告智能审核系统　2026</div></div>
+  </div>
+</section></div>
+
+</div>
+
+<nav id="rail"></nav>
+<div id="ui">
+  <button id="prev">‹</button>
+  <button id="next">›</button>
+  <button id="fs">⛶</button>
+</div>
+<div id="prog"><i></i></div>
+
+<script>
+(function(){
+  var s = Math.min((window.innerWidth - 64) / 1920, (window.innerHeight - 64) / 1080);
+  document.documentElement.style.setProperty('--s', Math.max(.1, Math.min(3, s)).toFixed(4));
+})();
+</script>
+<script>
+(function(){
+  var pages = [].slice.call(document.querySelectorAll('.page'));
+  var root  = document.documentElement;
+  var N = pages.length, cur = 0, idleT = 0, rt = 0, lock = 0;
+  var ui = document.getElementById('ui'), tHide;
+  var bar = document.querySelector('#prog i');
+  var prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+
+  var rail = document.getElementById('rail'), dots = [];
+  for(var i = 0; i < N; i++){
+    var a = document.createElement('a');
+    a.href = '#' + (i + 1);
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      go(dots.indexOf(this));
+    });
+    rail.appendChild(a); dots.push(a);
+  }
+
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function fit(){
+    var s = Math.min((window.innerWidth - 64) / 1920, (window.innerHeight - 64) / 1080);
+    root.style.setProperty('--s', clamp(s, .1, 3).toFixed(4));
+  }
+  function centerOf(i){ var p = pages[i]; return p.offsetTop + p.offsetHeight / 2; }
+  function targetOf(i){ return Math.round(centerOf(i) - window.innerHeight / 2); }
+
+  function paint(){
+    for(var i = 0; i < N; i++) dots[i].classList.toggle('on', i === cur);
+    prevB.classList.toggle('off', cur === 0);
+    nextB.classList.toggle('off', cur === N - 1);
+  }
+  function go(i, jump){
+    i = clamp(i, 0, N - 1);
+    cur = i; paint();
+    lock = jump ? 0 : Date.now() + 2000;
+    window.scrollTo({ top: targetOf(i), behavior: jump ? 'auto' : 'smooth' });
+    if(history.replaceState) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function progress(){
+    var max = root.scrollHeight - window.innerHeight;
+    bar.style.transform = 'scaleX(' + clamp(max > 0 ? window.scrollY / max : 0, 0, 1).toFixed(4) + ')';
+  }
+  function nearest(){
+    var mid = window.scrollY + window.innerHeight / 2, best = 0, bd = 1e9;
+    for(var i = 0; i < N; i++){
+      var d = Math.abs(centerOf(i) - mid);
+      if(d < bd){ bd = d; best = i; }
+    }
+    return best;
+  }
+  function showUI(){
+    ui.style.opacity = 1; rail.style.opacity = 1;
+    clearTimeout(tHide);
+    tHide = setTimeout(function(){ ui.style.opacity = 0; rail.style.opacity = 0; }, 2800);
+  }
+
+  window.addEventListener('scroll', function(){
+    progress(); showUI();
+    clearTimeout(idleT);
+    idleT = setTimeout(function(){
+      if(Date.now() < lock) return;
+      var k = nearest();
+      if(k !== cur){ cur = k; paint(); if(history.replaceState) history.replaceState(null, '', '#' + (k + 1)); }
+    }, 130);
+  }, { passive: true });
+
+  window.addEventListener('resize', function(){
+    fit(); progress();
+    clearTimeout(rt);
+    rt = setTimeout(function(){ window.scrollTo({ top: targetOf(cur), behavior: 'auto' }); }, 150);
+  });
+
+  document.addEventListener('keydown', function(e){
+    var k = e.key; if(!k) return;
+    if(k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter'){
+      e.preventDefault(); go(cur + 1);
+    } else if(k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace'){
+      e.preventDefault(); go(cur - 1);
+    } else if(k === 'Home'){ e.preventDefault(); go(0); }
+    else if(k === 'End'){ e.preventDefault(); go(N - 1); }
+    else if(k === 'f' || k === 'F'){
+      if(!document.fullscreenElement){ (root.requestFullscreen || function(){}).call(root); }
+      else if(document.exitFullscreen){ document.exitFullscreen(); }
+    }
+  });
+
+  prevB.addEventListener('click', function(){ go(cur - 1); });
+  nextB.addEventListener('click', function(){ go(cur + 1); });
+  document.getElementById('fs').addEventListener('click', function(){
+    if(!document.fullscreenElement){ (root.requestFullscreen || function(){}).call(root); }
+    else if(document.exitFullscreen){ document.exitFullscreen(); }
+  });
+
+  var tx = 0, ty = 0, tt = 0;
+  window.addEventListener('touchstart', function(e){
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY; tt = Date.now();
+  }, { passive: true });
+  window.addEventListener('touchend', function(e){
+    var dx = e.changedTouches[0].clientX - tx;
+    var dy = e.changedTouches[0].clientY - ty;
+    if(Date.now() - tt < 900 && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4){
+      go(cur + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+
+  var boot = true;
+  setTimeout(function(){ boot = false; }, 700);
+  window.addEventListener('hashchange', function(){
+    if(boot) return;
+    var n = parseInt((location.hash || '').replace('#', ''), 10);
+    if(!isNaN(n) && n - 1 !== cur) go(n - 1);
+  });
+
+  document.addEventListener('mousemove', showUI);
+
+  fit(); paint();
+  var start = parseInt((location.hash || '').replace('#', ''), 10);
+  if(!isNaN(start) && start >= 1 && start <= N){ cur = start - 1; paint(); }
+  window.scrollTo({ top: targetOf(cur), behavior: 'auto' });
+  progress(); showUI();
+  tHide = setTimeout(function(){ ui.style.opacity = 0; rail.style.opacity = 0; }, 4200);
+})();
+</script>
+</body>
+</html>

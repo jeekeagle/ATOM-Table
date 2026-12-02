@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>证鉴 · 作品</title>
+<!--
+  证鉴 · 作品详情页 — 方向 A「Bauhaus Geometric」
+
+  assumptions:
+  1. 本页为站点通用「作品详情页」模板的白天态 demo；右上主题切换仅切换 data-theme
+     变量组，夜间配色已在 :root / [data-theme="dark"] 预留结构。
+  2. 「访问作品」与「返回列表」无真实跳转目标，demo 以 # 占位。
+  3. 字体在线引入 Poppins（展示/编号）与 Manrope（正文），中文正文落 Microsoft YaHei
+     系统兜底；等宽编号用 JetBrains Mono + 系统等宽兜底。
+
+  form 来自内容的哪里：内容的核心动作是「核查三组关系」——三组成对概念
+  （标准↔声称 / 声称↔证据 / 证据↔标准）天然对应圆 / 三角 / 方三种基本几何单元，
+  于是 hero 用三形构成开场，三张编号卡各以一形为签名；「四条底线」是四条并行
+  基准线，故压成一条被黑色规则线四等分的色块条带。
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F7F3EA;          /* 纸面 */
+    --paper:#FDFBF5;       /* 卡片 */
+    --ink:#141414;         /* 黑 */
+    --muted:#45423A;       /* 正文次级 */
+    --red:#E63946;
+    --yellow:#FFB703;
+    --blue:#0077B6;
+    --line:var(--ink);
+    --gridline:rgba(20,20,20,.07);
+    --foot-label:rgba(247,243,234,.62);
+    --shadow:var(--ink);
+  }
+  [data-theme="dark"]{
+    --bg:#121210;
+    --paper:#1C1B18;
+    --ink:#F2EFE6;
+    --muted:#B9B4A6;
+    --gridline:rgba(242,239,230,.08);
+    --foot-label:rgba(242,239,230,.62);
+    --shadow:#000;
+  }
+  [data-theme="dark"] .shape{ mix-blend-mode:normal; }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ -webkit-font-smoothing:antialiased; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Manrope','Poppins','Microsoft YaHei',sans-serif;
+    font-size:16px;
+    line-height:1.7;
+  }
+  .mono{ font-family:'JetBrains Mono',ui-monospace,'Courier New',monospace; }
+  .wrap{ max-width:1440px; margin:0 auto; padding:0 56px; }
+
+  /* ===== 顶部导航 ===== */
+  .nav{ border-bottom:2px solid var(--line); }
+  .nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-top:18px; padding-bottom:18px;
+  }
+  .nav-back{
+    color:var(--ink); text-decoration:none; font-size:15px; font-weight:600;
+    letter-spacing:.04em; border-bottom:2px solid transparent; padding-bottom:2px;
+  }
+  .nav-back:hover{ border-bottom-color:var(--red); }
+  .nav-right{ display:flex; align-items:center; gap:22px; }
+  .logo{ display:flex; align-items:flex-end; gap:6px; }
+  .lg-dot{ width:13px; height:13px; border-radius:50%; background:var(--red); }
+  .lg-tri{ width:13px; height:12px; background:var(--yellow);
+    clip-path:polygon(50% 0,0 100%,100% 100%); }
+  .lg-sq{ width:12px; height:12px; background:var(--blue); }
+  .theme-btn{
+    width:34px; height:34px; border:2px solid var(--ink); background:transparent;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+  }
+  .theme-icon{
+    width:15px; height:15px; border-radius:50%;
+    border:2px solid var(--ink);
+    background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);
+  }
+
+  /* ===== Hero：几何构成 + 大标题 ===== */
+  .hero{ border-bottom:2px solid var(--line); }
+  .hero .wrap{
+    display:grid; grid-template-columns:1.12fr .88fr; gap:56px;
+    align-items:center; padding-top:64px; padding-bottom:72px;
+  }
+  .tag{
+    display:inline-block; background:var(--ink); color:var(--bg);
+    font-size:13px; font-weight:700; letter-spacing:.4em;
+    padding:7px 10px 7px 16px;
+  }
+  .title{
+    font-family:'Poppins','Microsoft YaHei',sans-serif;
+    font-size:128px; line-height:1.04; font-weight:800;
+    letter-spacing:.02em; margin:26px 0 30px;
+  }
+  .title em{ font-style:normal; }
+  .title .t-dot{ color:var(--red); }
+  .lede{
+    max-width:560px; font-size:17px; line-height:1.95; color:var(--muted);
+  }
+  .lede strong{ color:var(--ink); font-weight:700; }
+
+  .hero-comp{
+    position:relative; height:412px;
+    background-image:
+      linear-gradient(var(--gridline) 1px,transparent 1px),
+      linear-gradient(90deg,var(--gridline) 1px,transparent 1px);
+    background-size:82px 82px; background-position:center;
+  }
+  .shape{ position:absolute; mix-blend-mode:multiply; }
+  [data-theme="dark"] .shape{ mix-blend-mode:normal; }
+  .comp-glyph{
+    position:absolute; top:2px; left:22px;
+    font-family:'JetBrains Mono',monospace; font-size:40px; font-weight:700;
+    color:var(--ink); line-height:1;
+  }
+  .comp-hline{ position:absolute; left:0; right:0; top:210px; height:2px; background:var(--ink); }
+  .comp-vline{ position:absolute; top:0; bottom:0; left:224px; width:2px; background:var(--ink); }
+  .comp-bar{ position:absolute; top:30px; left:352px; width:72px; height:10px; background:var(--ink); }
+  .comp-dot{ position:absolute; top:298px; left:64px; width:24px; height:24px; border-radius:50%; background:var(--ink); }
+  .s-circle{ width:190px; height:190px; border-radius:50%; background:var(--red); top:52px; left:32px; }
+  .s-tri{ width:186px; height:168px; background:var(--yellow);
+    clip-path:polygon(50% 0,0 100%,100% 100%); top:136px; left:166px; }
+  .s-square{ width:158px; height:158px; background:var(--blue); top:206px; left:286px; }
+
+  /* ===== 小节标题 ===== */
+  section{ border-bottom:2px solid var(--line); }
+  section .wrap{ padding-top:58px; padding-bottom:66px; }
+  .sec-head{ display:flex; align-items:center; gap:16px; }
+  .sec-mark{ width:15px; height:15px; background:var(--red); flex:none; }
+  .sec-head h2{
+    font-family:'Poppins','Microsoft YaHei',sans-serif;
+    font-size:25px; font-weight:700; letter-spacing:.03em; white-space:nowrap;
+  }
+  .sec-rule{ flex:1; height:2px; background:var(--ink); }
+  .sec-index{
+    font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700;
+    letter-spacing:.14em; color:var(--muted); white-space:nowrap;
+  }
+
+  /* ===== 核查方式 · 三组关系（卡片矩阵）===== */
+  .cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-top:40px; }
+  .card{
+    background:var(--paper); border:2px solid var(--ink);
+    box-shadow:8px 8px 0 var(--shadow);
+  }
+  .card-visual{
+    position:relative; height:152px; border-bottom:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card-shape{ width:98px; height:98px; mix-blend-mode:multiply; }
+  [data-theme="dark"] .card-shape{ mix-blend-mode:normal; }
+  .cs-circle{ border-radius:50%; background:var(--red); }
+  .cs-tri{ width:110px; height:98px; background:var(--yellow);
+    clip-path:polygon(50% 0,0 100%,100% 100%); }
+  .cs-square{ background:var(--blue); }
+  .card-no{
+    position:absolute; top:12px; right:12px;
+    font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700;
+    letter-spacing:.12em; color:var(--ink);
+    border:2px solid var(--ink); padding:4px 10px; background:var(--paper);
+  }
+  .card-body{ padding:22px 26px 28px; }
+  .card-body h3{ font-size:21px; font-weight:800; letter-spacing:.02em; }
+  .card-dash{ width:36px; height:6px; margin:14px 0 12px; }
+  .card-body p{ font-size:15px; color:var(--muted); line-height:1.8; }
+
+  /* ===== 四条底线（色块条带）===== */
+  .strip{
+    display:grid; grid-template-columns:repeat(4,1fr);
+    border:2px solid var(--ink); background:var(--paper);
+    box-shadow:8px 8px 0 var(--shadow); margin-top:40px;
+  }
+  .strip-cell{ padding:24px 26px 30px; }
+  .strip-cell + .strip-cell{ border-left:2px solid var(--ink); }
+  .strip-bar{ height:12px; margin-bottom:20px; }
+  .sb-1{ background:var(--red); }
+  .sb-2{ background:var(--yellow); }
+  .sb-3{ background:var(--blue); }
+  .sb-4{ background:var(--ink); }
+  .strip-cell h3{ font-size:18px; font-weight:800; letter-spacing:.06em; }
+  .strip-cell p{ font-size:15px; color:var(--muted); margin-top:10px; line-height:1.8; }
+
+  /* ===== 页脚：元信息 + 按钮 ===== */
+  .foot{ background:var(--ink); color:var(--bg); }
+  [data-theme="dark"] .foot{ background:#000; color:var(--ink); }
+  [data-theme="dark"] .foot{ border-top:2px solid var(--ink); }
+  .foot .wrap{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:40px; flex-wrap:wrap; padding-top:48px; padding-bottom:54px;
+  }
+  .meta{ display:flex; gap:72px; flex-wrap:wrap; }
+  .meta-label{
+    font-size:12px; font-weight:700; letter-spacing:.3em;
+    color:var(--foot-label);
+  }
+  .meta-value{ font-size:19px; font-weight:700; margin-top:10px; }
+  .actions{ display:flex; gap:18px; align-items:center; }
+  .btn{
+    font-family:inherit; font-size:16px; font-weight:700; letter-spacing:.06em;
+    padding:15px 34px; cursor:pointer; text-decoration:none;
+    display:inline-block; line-height:1;
+  }
+  .btn-primary{
+    background:var(--red); color:#141414; border:2px solid transparent;
+    box-shadow:4px 4px 0 var(--shadow); transition:transform .12s,box-shadow .12s;
+  }
+  [data-theme="dark"] .btn-primary{ box-shadow:4px 4px 0 var(--red); }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--shadow); }
+  [data-theme="dark"] .btn-primary:hover{ box-shadow:6px 6px 0 var(--red); }
+  .btn-secondary{
+    background:transparent; color:var(--bg); border:2px solid var(--bg);
+  }
+  [data-theme="dark"] .btn-secondary{ color:var(--ink); border-color:var(--ink); }
+  .btn-secondary:hover{ background:rgba(247,243,234,.12); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-back" href="#">&#8592; 返回作品列表</a>
+    <div class="nav-right">
+      <div class="logo" aria-hidden="true">
+        <span class="lg-dot"></span><span class="lg-tri"></span><span class="lg-sq"></span>
+      </div>
+      <button class="theme-btn" id="themeBtn" aria-label="切换白天/夜间主题">
+        <span class="theme-icon"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero：几何构成 -->
+  <section class="hero" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="hero-left">
+        <span class="tag">作品</span>
+        <h1 class="title">证鉴<span class="t-dot">。</span></h1>
+        <p class="lede">面向工程教育认证的<strong>自评报告审核系统</strong>。单份自评报告约二十万字、覆盖七个模块、须逐条对照上百条认证要点，人工审核需要两到三天，且结论难以复核。证鉴把「评价一段文字」换成<strong>「核查三组关系」</strong>，让每个判断都能分别检验。</p>
+      </div>
+      <div class="hero-comp" aria-hidden="true">
+        <span class="comp-glyph">&#8596;</span>
+        <span class="comp-hline"></span>
+        <span class="comp-vline"></span>
+        <span class="comp-bar"></span>
+        <span class="comp-dot"></span>
+        <span class="shape s-circle"></span>
+        <span class="shape s-tri"></span>
+        <span class="shape s-square"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核查方式 · 三组关系 -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-mark"></span>
+        <h2>核查方式 · 三组关系</h2>
+        <span class="sec-rule"></span>
+        <span class="sec-index mono">01&#8212;03</span>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="card-visual">
+            <span class="card-shape cs-circle"></span>
+            <span class="card-no">01</span>
+          </div>
+          <div class="card-body">
+            <h3>标准 &#8596; 声称</h3>
+            <div class="card-dash" style="background:var(--red);"></div>
+            <p>声称是否与认证标准对齐</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-visual">
+            <span class="card-shape cs-tri"></span>
+            <span class="card-no">02</span>
+          </div>
+          <div class="card-body">
+            <h3>声称 &#8596; 证据</h3>
+            <div class="card-dash" style="background:var(--yellow);"></div>
+            <p>声称是否有证据闭合支撑</p>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card-visual">
+            <span class="card-shape cs-square"></span>
+            <span class="card-no">03</span>
+          </div>
+          <div class="card-body">
+            <h3>证据 &#8596; 标准</h3>
+            <div class="card-dash" style="background:var(--blue);"></div>
+            <p>证据是否满足标准要求</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 四条底线 -->
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="sec-mark" style="background:var(--blue);"></span>
+        <h2>四条底线</h2>
+        <span class="sec-rule"></span>
+        <span class="sec-index mono">04</span>
+      </div>
+      <div class="strip">
+        <div class="strip-cell">
+          <div class="strip-bar sb-1"></div>
+          <h3>可定位</h3>
+          <p>结论指向原文确切字符</p>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-bar sb-2"></div>
+          <h3>可复现</h3>
+          <p>同类材料得到同类结论</p>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-bar sb-3"></div>
+          <h3>可校验</h3>
+          <p>引文可在原文中回查</p>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-bar sb-4"></div>
+          <h3>可合规</h3>
+          <p>敏感信息不出本地</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="meta">
+      <div>
+        <div class="meta-label">类别</div>
+        <div class="meta-value">智能审核系统</div>
+      </div>
+      <div>
+        <div class="meta-label">状态</div>
+        <div class="meta-value">已完成</div>
+      </div>
+      <div>
+        <div class="meta-label">年份</div>
+        <div class="meta-value mono">2026</div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn btn-primary" href="#">访问作品</a>
+      <a class="btn btn-secondary" href="#">返回列表</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('themeBtn').addEventListener('click', function(){
+    var root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? '' : 'dark';
+  });
+</script>
+</body>
+</html>

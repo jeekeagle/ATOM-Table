@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字人群模拟调研系统 · 系统介绍</title>
+<style>
+  :root{
+    --bg:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --sub:#6E6E73;
+    --accent:#0A5DC2; --accent-soft:#E8F0FB; --dark:#101418; --line:#E5E5EA;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;background:#0b0d10;overflow:hidden;font-family:var(--sans);}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+  .slide{position:absolute;inset:0;width:1920px;height:1080px;background:var(--bg);
+    display:none;overflow:hidden;}
+  .slide.active{display:block;}
+  /* ---------- 通用元件 ---------- */
+  .pad{padding:72px 96px;height:100%;display:flex;flex-direction:column;}
+  .kicker{font-size:20px;letter-spacing:.32em;color:var(--accent);font-weight:600;}
+  h1.slide-title{font-family:var(--serif);font-size:52px;font-weight:700;color:var(--ink);
+    line-height:1.25;margin-top:14px;}
+  .subtitle{font-size:23px;color:var(--sub);margin-top:12px;line-height:1.6;}
+  .pageno{position:absolute;right:56px;bottom:44px;font-size:18px;color:#9A9AA0;letter-spacing:.1em;}
+  .footline{position:absolute;left:96px;bottom:44px;font-size:17px;color:#9A9AA0;letter-spacing:.14em;}
+  .bento{display:grid;gap:22px;margin-top:44px;flex:1;min-height:0;}
+  .cell{background:var(--card);border-radius:20px;padding:34px 36px;
+    box-shadow:0 1px 3px rgba(0,0,0,.05);}
+  .cell h3{font-size:26px;color:var(--ink);font-weight:700;line-height:1.35;}
+  .cell p{font-size:19px;color:var(--sub);line-height:1.72;margin-top:12px;}
+  .cell .num{font-family:var(--serif);font-size:44px;font-weight:700;color:var(--accent);}
+  .cell .lab{font-size:16px;color:var(--sub);letter-spacing:.12em;margin-top:6px;}
+  .tag{display:inline-block;font-size:16px;padding:5px 14px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-weight:600;letter-spacing:.06em;}
+  .darkband{background:var(--dark);border-radius:20px;color:#E8EAED;display:flex;
+    align-items:center;gap:26px;padding:30px 40px;}
+  .darkband .lb{font-size:16px;letter-spacing:.22em;color:#6FB3FF;white-space:nowrap;font-weight:600;}
+  .darkband p{font-size:22px;line-height:1.55;font-weight:300;}
+  .darkband b{color:#fff;font-weight:600;}
+  ul.clean{list-style:none;}
+  ul.clean li{position:relative;padding-left:26px;font-size:20px;color:#3A3A3E;line-height:1.7;margin-bottom:12px;}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:13px;width:9px;height:9px;
+    border-radius:2px;background:var(--accent);}
+  .hairline{height:1px;background:var(--line);margin:26px 0;}
+  .formula{font-family:var(--serif);font-size:40px;color:var(--ink);letter-spacing:.02em;}
+  .formula .op{color:var(--accent);font-weight:700;}
+  /* ---------- 导航 ---------- */
+  #hud{position:fixed;right:22px;bottom:18px;color:#7a8088;font-size:14px;
+    font-family:ui-monospace,monospace;letter-spacing:.08em;z-index:99;user-select:none;}
+  #bar{position:fixed;left:0;top:0;height:3px;background:var(--accent);width:0;z-index:99;transition:width .25s;}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- ═══════════ 01 封面 ═══════════ -->
+<section class="slide active">
+  <div style="position:absolute;left:0;top:0;width:100%;height:8px;background:var(--accent);"></div>
+  <div style="position:absolute;right:-180px;top:-180px;width:640px;height:640px;border-radius:50%;
+       background:radial-gradient(circle at 35% 35%, #DCE9FA 0%, rgba(220,233,250,0) 68%);"></div>
+  <div style="padding:120px 120px 0;height:100%;display:flex;flex-direction:column;">
+    <div style="font-size:20px;letter-spacing:.4em;color:var(--sub);">系统介绍 · METHODOLOGY OVERVIEW</div>
+    <div style="font-family:var(--serif);font-size:96px;font-weight:800;color:var(--ink);
+         line-height:1.18;margin-top:56px;">数字人群模拟调研系统</div>
+    <div style="font-family:var(--serif);font-size:40px;color:var(--accent);font-weight:600;
+         margin-top:26px;">基于生成式人群框架的调研预演与效度评估平台</div>
+    <div style="font-size:23px;color:var(--sub);line-height:1.85;margin-top:40px;max-width:1050px;">
+      以大模型生成具有统计代表性的虚拟受访者，在真实调查实施之前完成问卷设计检验、
+      模拟作答、结果统计与可信度评估，使调研预演的成本与周期下降两个数量级。
+    </div>
+    <div style="margin-top:auto;margin-bottom:96px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;">
+      <div class="cell" style="padding:28px 32px;"><div class="num">34</div><div class="lab">业务数据表</div></div>
+      <div class="cell" style="padding:28px 32px;"><div class="num">89</div><div class="lab">接口端点</div></div>
+      <div class="cell" style="padding:28px 32px;"><div class="num">54</div><div class="lab">核心引擎模块</div></div>
+      <div class="cell" style="padding:28px 32px;"><div class="num">4</div><div class="lab">功能子系统</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 02 系统概览 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">01 · 系统定位</div>
+    <h1 class="slide-title">系统概览：一条单向的证据生产链</h1>
+    <div class="subtitle">四个子系统依次完成「人群构建 → 作答模拟 → 归因解释 → 资源管控」，构成闭环的证据生产流程。</div>
+    <div class="bento" style="grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">子系统一</div>
+        <h3 style="margin-top:16px;">数字人群管理</h3>
+        <p>依据维度分布与相关结构，程序化生成规模可至五千人的自洽虚拟人群，并支持版本快照与复现。</p>
+      </div>
+      <div class="cell">
+        <div class="tag">子系统二</div>
+        <h3 style="margin-top:16px;">调查问卷系统</h3>
+        <p>承载问卷设计、模拟作答与结果统计；内置题目缺陷检查与选项随机化机制。</p>
+      </div>
+      <div class="cell">
+        <div class="tag">子系统三</div>
+        <h3 style="margin-top:16px;">生命史与认知</h3>
+        <p>由生命经历反推态度成因，抽取信念、价值观与行为脚本，使作答具有可解释的一致性。</p>
+      </div>
+      <div class="cell">
+        <div class="tag">子系统四</div>
+        <h3 style="margin-top:16px;">大模型管理</h3>
+        <p>统一管理模型接入、调用路由与提示词版本，保障全链路成本与口径可控。</p>
+      </div>
+    </div>
+    <div class="darkband" style="margin-top:22px;">
+      <div class="lb">流程链</div>
+      <p><b>人群构建</b> → <b>模拟作答</b> → <b>统计检验</b> → <b>归因解释</b>，各环节产物均可回溯至上一环节的输入。</p>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">02 / 13</div>
+</section>
+
+<!-- ═══════════ 03 问题背景 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">02 · 问题背景</div>
+    <h1 class="slide-title">传统市场调研存在四项结构性成本</h1>
+    <div class="subtitle">四项成本相互叠加，导致大量本应开展的前期验证被跳过，问卷质量与假设方向只能依赖经验判断。</div>
+    <div class="bento" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;">
+      <div class="cell"><div class="tag">时间成本</div>
+        <h3 style="margin-top:14px;">调研周期 2–4 周</h3>
+        <p>从问卷定稿到回收有效样本通常需要两至四周；对具时效性的研究结论而言，周期本身即构成风险。</p></div>
+      <div class="cell"><div class="tag">经济成本</div>
+        <h3 style="margin-top:14px;">三百样本约 0.5–1 万元</h3>
+        <p>合格样本的市场采购价格高，且样本量与人群细分程度越高，边际成本上升越快。</p></div>
+      <div class="cell"><div class="tag">试错成本</div>
+        <h3 style="margin-top:14px;">设计缺陷滞后暴露</h3>
+        <p>缺少反向题、注意力检验题、选项重叠、量表粒度不当等缺陷，往往在数据回收后才被发现，只能重新投放。</p></div>
+      <div class="cell"><div class="tag">复用成本</div>
+        <h3 style="margin-top:14px;">结论不可回溯验证</h3>
+        <p>更换问法或更换细分人群的敏感性分析，需完整重复一轮投放，成本与周期无法复用。</p></div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">03 / 13</div>
+</section>
+
+<!-- ═══════════ 04 既有方案局限 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">03 · 既有方案局限</div>
+    <h1 class="slide-title">仅有「生成」而无「建模」的结果不具备可检验性</h1>
+    <div class="subtitle">现有 AI 问卷类产品将问题直接交由大模型生成分布或洞察，其输出无法回答可信度问题。</div>
+    <div class="bento" style="grid-template-columns:1.05fr 1fr;grid-template-rows:1fr;">
+      <div class="cell" style="display:flex;flex-direction:column;">
+        <div class="tag">典型路径</div>
+        <h3 style="margin-top:16px;">「问题进、结论出」的开环生成</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li>某偏好比例 60%——是模型推理所得，还是概率性编造，无法区分；</li>
+          <li>更换底层模型后结论是否稳定，无机制保证；</li>
+          <li>更换问法后结论是否显著变化，无量化度量；</li>
+          <li>生成人群与目标总体之间的分布差异，无从知晓。</li>
+        </ul>
+        <div style="margin-top:auto;background:#FBEFEF;border-radius:14px;padding:20px 26px;">
+          <p style="color:#B23B3B;font-size:21px;font-weight:600;">核心缺陷：只有「结论」，没有「证据」。</p>
+        </div>
+      </div>
+      <div class="cell" style="background:var(--dark);color:#E8EAED;display:flex;flex-direction:column;justify-content:center;">
+        <div style="font-size:16px;letter-spacing:.24em;color:#6FB3FF;font-weight:600;">本系统的基本命题</div>
+        <p style="font-family:var(--serif);font-size:34px;line-height:1.6;color:#fff;margin-top:24px;font-weight:600;">
+          「模拟人群与真实人群的相似程度」<br>能否被定义、被度量、<br>并被迭代改进？
+        </p>
+        <p style="font-size:20px;color:#9AA3AD;margin-top:26px;line-height:1.7;">
+          系统的全部设计均围绕该命题展开：先给出可比较的坐标，再给出可量化的偏差，最后给出可收敛的改进机制。</p>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">04 / 13</div>
+</section>
+
+<!-- ═══════════ 05 核心方法论 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">04 · 核心方法论</div>
+    <h1 class="slide-title">生成式人群框架：维度 ×（分布，相关，偏离）</h1>
+    <div class="subtitle">三个组成部分各自解决一个必要问题，共同构成对「生成式人群」的完整回答。</div>
+    <div style="margin-top:46px;background:var(--card);border-radius:20px;padding:44px 56px;
+         box-shadow:0 1px 3px rgba(0,0,0,.05);text-align:center;">
+      <div class="formula"><b>维度</b><span class="op"> &nbsp;×&nbsp; </span>( <b>分布</b>, <b>相关</b>, <b>偏离</b> )</div>
+      <div style="font-size:19px;color:var(--sub);margin-top:16px;letter-spacing:.06em;">
+        比较坐标 &nbsp;·&nbsp; 自洽个体 &nbsp;·&nbsp; 可计算偏差</div>
+    </div>
+    <div class="bento" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">第一层 · 维度</div>
+        <h3 style="margin-top:14px;">先定义「比较什么」</h3>
+        <p>任何相似性判断均以比较坐标的存在为前提。维度库是人群生成的地基，而非数据回收后的补充标签。</p></div>
+      <div class="cell">
+        <div class="tag">第二层 · 分布与相关</div>
+        <h3 style="margin-top:14px;">从标签集合到自洽个体</h3>
+        <p>分布约束各取值比例，相关结构排除逻辑上不成立的属性组合，使人群在统计与语义两个层面成立。</p></div>
+      <div class="cell">
+        <div class="tag">第三层 · 偏离</div>
+        <h3 style="margin-top:14px;">将开环生成变为闭环</h3>
+        <p>以三层偏离度量生成质量与作答质量，使系统具备自证与迭代改进能力。</p></div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">05 / 13</div>
+</section>
+
+<!-- ═══════════ 06 维度层 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">04.1 · 维度层</div>
+    <h1 class="slide-title">维度库先于人群存在，定义「像不像」的比较坐标</h1>
+    <div class="subtitle">「生成式」与「统计式」的本质分野：人群按维度分布构造而成，而非构造之后再行标注。</div>
+    <div class="bento" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">构成</div>
+        <h3 style="margin-top:16px;">维度—取值—知识 三级结构</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li>每个维度（职业、地区、收入等）下设若干离散取值；</li>
+          <li>每个取值携带目标分布权重与自然语言描述；</li>
+          <li>取值描述承载持续积累的研究知识，随使用迭代充实；</li>
+          <li>维度、取值与分布均具备版本快照，支持历史回溯。</li>
+        </ul>
+      </div>
+      <div class="cell" style="display:flex;flex-direction:column;">
+        <div class="tag">设计理由</div>
+        <h3 style="margin-top:16px;">坐标缺失则相似性命题不可验证</h3>
+        <p style="margin-top:16px;">若不先行圈定比较的方面，「与真实人群相似」即退化为无法证伪的陈述。维度库将这一命题转化为有限个可检验的统计对象。</p>
+        <div style="margin-top:auto;background:var(--accent-soft);border-radius:14px;padding:24px 28px;">
+          <p style="font-size:21px;color:var(--accent);font-weight:600;line-height:1.6;">
+            人群 = 按维度联合分布采样生成的实例集合，<br>标注是生成的输入，而非生成的输出。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">06 / 13</div>
+</section>
+
+<!-- ═══════════ 07 分布与相关 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">04.2 · 分布与相关层</div>
+    <h1 class="slide-title">相关结构使人群在语义层面成立，而非仅在统计层面成立</h1>
+    <div class="subtitle">仅按边缘分布独立采样，将产生逻辑上不存在的个体；维度的结构化关联是必要约束。</div>
+    <div class="bento" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;">
+      <div class="cell" style="display:flex;flex-direction:column;">
+        <div class="tag">反例 · 独立采样的失效</div>
+        <div style="margin-top:22px;background:#FBEFEF;border-radius:14px;padding:22px 28px;text-align:center;">
+          <p style="font-family:var(--serif);font-size:30px;color:#B23B3B;font-weight:700;">18 岁 · 已退休 · 硕士学历</p>
+          <p style="font-size:18px;color:#B23B3B;margin-top:10px;">边缘分布各自正确，组合结果不成立</p>
+        </div>
+        <p style="margin-top:22px;">当维度数量增加时，独立采样产生不合理组合的概率随组合空间指数上升，整体人群的语义有效性无法保障。</p>
+      </div>
+      <div class="cell" style="display:flex;flex-direction:column;">
+        <div class="tag">机制 · 相关结构内化</div>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li>维度间关联以结构化规则表达：学历—收入、城市层级—收入、年龄—生命周期阶段等；</li>
+          <li>关联关系在个体生成阶段即被满足，而非事后过滤；</li>
+          <li>每个数字人为职业、收入、年龄、消费习惯彼此匹配的自洽个体。</li>
+        </ul>
+        <div style="margin-top:auto;background:var(--accent-soft);border-radius:14px;padding:20px 26px;">
+          <p style="font-size:20px;color:var(--accent);font-weight:600;">这是从统计意义上的「像」走向语义意义上的「真」的关键环节。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">07 / 13</div>
+</section>
+
+<!-- ═══════════ 08 偏离层 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">04.3 · 偏离层</div>
+    <h1 class="slide-title">三层偏离度量将生成质量转化为可计算的指标</h1>
+    <div class="subtitle">偏离度量的存在使系统具备自证能力：可以生成，亦可以证明生成结果的质量并据以改进。</div>
+    <div class="bento" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">抽样偏离</div>
+        <h3 style="margin-top:16px;">生成质量的自校验</h3>
+        <div class="hairline"></div>
+        <p>度量实际采样分布与目标分布之间的差异，检验程序化采样环节是否忠实执行了设定的分布参数。</p></div>
+      <div class="cell">
+        <div class="tag">作答偏离</div>
+        <h3 style="margin-top:16px;">作答质量的校验</h3>
+        <div class="hairline"></div>
+        <p>识别作答过程中的系统性偏差，包括人格漂移与社会赞许偏差，防止作答行为偏离设定人格。</p></div>
+      <div class="cell" style="border:2px solid var(--accent);">
+        <div class="tag">外部偏离</div>
+        <h3 style="margin-top:16px;">与真实调查的效度对标</h3>
+        <div class="hairline"></div>
+        <p>以总变差距离（TVD）量化模拟结果与真实调查结果之间的差异；差异越小，模拟可信度越高。</p></div>
+    </div>
+    <div class="darkband" style="margin-top:22px;">
+      <div class="lb">闭环机制</div>
+      <p><b>有偏离度量，系统即可迭代改进；无偏离度量，系统只能生成而不能自证。</b>三层度量层层递进，构成效度证据链。</p>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">08 / 13</div>
+</section>
+
+<!-- ═══════════ 09 产品设计 I ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">05 · 产品设计要点（一）</div>
+    <h1 class="slide-title">成本、可复现性与位置偏差三项工程决策</h1>
+    <div class="subtitle">三项决策直接决定系统作为研究工具的可用性。</div>
+    <div class="bento" style="grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">决策一</div>
+        <h3 style="margin-top:16px;">四步流水线压缩调用成本</h3>
+        <div class="hairline"></div>
+        <ul class="clean" style="font-size:18px;">
+          <li style="font-size:18px;">约束解析 → 分布参数推导 → 程序化主表采样 → 簇级画像生成；</li>
+          <li style="font-size:18px;">前两步各调用模型一次，第三步为纯计算；</li>
+          <li style="font-size:18px;">人群聚类为十个典型簇，逐簇生成模板后批量实例化。</li>
+        </ul>
+        <div style="margin-top:auto;display:flex;gap:14px;">
+          <div style="background:var(--accent-soft);border-radius:12px;padding:14px 20px;flex:1;text-align:center;">
+            <p style="font-size:26px;color:var(--accent);font-weight:700;">O(10)</p><p style="font-size:15px;color:var(--sub);">千人规模调用次数</p></div>
+          <div style="background:var(--accent-soft);border-radius:12px;padding:14px 20px;flex:1;text-align:center;">
+            <p style="font-size:26px;color:var(--accent);font-weight:700;">5,000</p><p style="font-size:15px;color:var(--sub);">人群规模上限</p></div>
+        </div>
+      </div>
+      <div class="cell">
+        <div class="tag">决策二</div>
+        <h3 style="margin-top:16px;">全链路可复现</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li style="font-size:18px;">抽样采用种子化伪随机数生成器，同一种子必得同一样本；</li>
+          <li style="font-size:18px;">人群、维度、提示词均留存版本快照，历史状态可回溯；</li>
+          <li style="font-size:18px;">每条作答记录标注其模型来源，满足研究审计要求。</li>
+        </ul>
+        <p style="margin-top:auto;color:var(--accent);font-weight:600;font-size:19px;">同一输入必得同一输出，是研究工具的底线约束。</p>
+      </div>
+      <div class="cell">
+        <div class="tag">决策三</div>
+        <h3 style="margin-top:16px;">选项顺序随机化</h3>
+        <div class="hairline"></div>
+        <p>大模型存在位置偏好，倾向选择首项或末项选项。系统在作答前打乱选项顺序，解析时以同一乱序副本完成字母至取值的映射。</p>
+        <p style="margin-top:auto;color:var(--accent);font-weight:600;font-size:19px;">该细节直接决定统计结果是否可信。</p>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">09 / 13</div>
+</section>
+
+<!-- ═══════════ 10 产品设计 II ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">05 · 产品设计要点（二）</div>
+    <h1 class="slide-title">统计先行的报告生成与五层抽样代表性检验</h1>
+    <div class="subtitle">两项机制分别约束「结论的数字来源」与「样本的结构代表性」。</div>
+    <div class="bento" style="grid-template-columns:1fr 1.15fr;grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">机制一</div>
+        <h3 style="margin-top:16px;">先算统计，后成文</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li>逐题统计与分维度交叉统计由程序预先计算；</li>
+          <li>模型仅负责将既有统计结果组织为有逻辑的叙述；</li>
+          <li>报告中的每一个数字均可追溯至原始作答数据。</li>
+        </ul>
+        <div style="margin-top:auto;background:var(--accent-soft);border-radius:14px;padding:20px 26px;">
+          <p style="font-size:20px;color:var(--accent);font-weight:600;">杜绝模型凭空生成洞察，报告不引入任何无来源数字。</p>
+        </div>
+      </div>
+      <div class="cell">
+        <div class="tag">机制二</div>
+        <h3 style="margin-top:16px;">四种抽样方法 × 五层递进检验</h3>
+        <div style="margin-top:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="background:#F5F5F7;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:17px;font-weight:600;">简单随机</p></div>
+          <div style="background:#F5F5F7;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:17px;font-weight:600;">分层抽样</p></div>
+          <div style="background:#F5F5F7;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:17px;font-weight:600;">整群抽样</p></div>
+          <div style="background:#F5F5F7;border-radius:10px;padding:12px;text-align:center;"><p style="font-size:17px;font-weight:600;">系统抽样</p></div>
+        </div>
+        <div style="margin-top:18px;display:grid;gap:9px;">
+          <div style="display:flex;align-items:center;gap:12px;"><div style="min-width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;">1</div><p style="font-size:17px;color:#3A3A3E;">单维度拟合检验</p></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="min-width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;">2</div><p style="font-size:17px;color:#3A3A3E;">关键参数差异检验</p></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="min-width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;">3</div><p style="font-size:17px;color:#3A3A3E;">维度间关联结构检验</p></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="min-width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;">4</div><p style="font-size:17px;color:#3A3A3E;">多维联合分布检验</p></div>
+          <div style="display:flex;align-items:center;gap:12px;"><div style="min-width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px;">5</div><p style="font-size:17px;color:#3A3A3E;">抽样稳定性检验</p></div>
+        </div>
+        <p style="margin-top:16px;font-size:18px;color:var(--sub);">仅检验边缘分布将遗漏「边缘正确而联合错误」的情形，五层设计旨在层层加严。</p>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">10 / 13</div>
+</section>
+
+<!-- ═══════════ 11 生命史与认知 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">06 · 生命史与认知模块</div>
+    <h1 class="slide-title">由经历反推态度，使每条作答可归因、可校验</h1>
+    <div class="subtitle">一般人群模拟止步于属性标签；本系统将态度视为经历的函数，建立从事件到作答的完整因果链。</div>
+    <div class="bento" style="grid-template-columns:repeat(4,1fr);grid-template-rows:auto 1fr;">
+      <div class="cell" style="grid-column:span 4;display:flex;align-items:center;gap:0;padding:26px 36px;">
+        <div style="flex:1;text-align:center;"><div class="tag">①</div><p style="font-size:19px;margin-top:10px;color:var(--ink);font-weight:600;">由终点状态反推出生年份</p></div>
+        <div style="color:#C7C7CC;font-size:26px;">→</div>
+        <div style="flex:1;text-align:center;"><div class="tag">②</div><p style="font-size:19px;margin-top:10px;color:var(--ink);font-weight:600;">年代事件库建立时代语境</p></div>
+        <div style="color:#C7C7CC;font-size:26px;">→</div>
+        <div style="flex:1;text-align:center;"><div class="tag">③</div><p style="font-size:19px;margin-top:10px;color:var(--ink);font-weight:600;">逐年重放经历并标注态度演化</p></div>
+        <div style="color:#C7C7CC;font-size:26px;">→</div>
+        <div style="flex:1;text-align:center;"><div class="tag">④</div><p style="font-size:19px;margin-top:10px;color:var(--ink);font-weight:600;">抽取认知结构渲染进作答提示词</p></div>
+      </div>
+      <div class="cell">
+        <div class="tag">演化机制</div>
+        <h3 style="margin-top:14px;">态度变化有据可查</h3>
+        <p>每条态度变化标注其机制——确认偏误、认知失调、劝服——并附触发事件与触发年份。</p></div>
+      <div class="cell">
+        <div class="tag">认知结构</div>
+        <h3 style="margin-top:14px;">四类要素保持人格一致</h3>
+        <p>信念、价值观、态度与行为脚本被抽取并注入作答上下文，使作答一致而非随机。</p></div>
+      <div class="cell">
+        <div class="tag">归因能力</div>
+        <h3 style="margin-top:14px;">回答「为什么这样答」</h3>
+        <p>任何一条作答均可回溯至形成该态度的具体经历，实现作答的可解释性。</p></div>
+      <div class="cell">
+        <div class="tag">一致性校验</div>
+        <h3 style="margin-top:14px;">结构矛盾自动检出</h3>
+        <p>终点状态与起点属性是否吻合、岗位与学历是否矛盾、态度变化是否有经历支撑，均可程序化校验。</p></div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">11 / 13</div>
+</section>
+
+<!-- ═══════════ 12 边界 ═══════════ -->
+<section class="slide">
+  <div class="pad">
+    <div class="kicker">07 · 适用边界</div>
+    <h1 class="slide-title">系统定位于真实调研之前的低成本预演环节</h1>
+    <div class="subtitle">明确的能力边界是方法论严谨性的组成部分。</div>
+    <div class="bento" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr;">
+      <div class="cell">
+        <div class="tag">定位</div>
+        <h3 style="margin-top:16px;">预演而非替代</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li>在真实调查实施前，以极低成本完成问卷缺陷检查、结论方向估计与问法敏感性分析；</li>
+          <li>预演通过后，仍建议以真实样本完成最终验证；</li>
+          <li>系统的价值在于提高真实调研的一次通过率，而非取代真实数据。</li>
+        </ul>
+      </div>
+      <div class="cell">
+        <div class="tag">可信度上限的两重约束</div>
+        <h3 style="margin-top:16px;">效度依赖基准与底层模型</h3>
+        <div class="hairline"></div>
+        <ul class="clean">
+          <li><b>校标基准库</b>：缺乏真实基准数据可比对的维度，无法量化其效度；</li>
+          <li><b>底层模型能力</b>：能力不足的模型所生成的生命史，在因果合理性上显著退化。</li>
+        </ul>
+        <div style="margin-top:auto;background:#F5F5F7;border-radius:14px;padding:20px 26px;">
+          <p style="font-size:20px;color:#3A3A3E;line-height:1.6;">两重约束均已被纳入系统设计：基准库随使用持续扩充，模型管理层支持按任务路由至适当模型。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footline">数字人群模拟调研系统</div><div class="pageno">12 / 13</div>
+</section>
+
+<!-- ═══════════ 13 结论 ═══════════ -->
+<section class="slide" style="background:var(--dark);">
+  <div style="position:absolute;left:0;top:0;width:100%;height:8px;background:var(--accent);"></div>
+  <div style="padding:110px 130px 0;height:100%;display:flex;flex-direction:column;">
+    <div style="font-size:20px;letter-spacing:.36em;color:#6FB3FF;font-weight:600;">08 · 结论</div>
+    <p style="font-family:var(--serif);font-size:56px;color:#FFFFFF;font-weight:700;line-height:1.5;margin-top:52px;max-width:1560px;">
+      本系统将「模拟结果是否可信」<br>从主观判断转化为<span style="color:#6FB3FF;">可计算的指标</span>。</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:70px;">
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:30px 34px;">
+        <p style="font-size:16px;letter-spacing:.2em;color:#6FB3FF;font-weight:600;">维度</p>
+        <p style="font-size:22px;color:#E8EAED;margin-top:12px;line-height:1.6;">定义比较的坐标，使相似性命题可检验。</p></div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:30px 34px;">
+        <p style="font-size:16px;letter-spacing:.2em;color:#6FB3FF;font-weight:600;">分布与相关</p>
+        <p style="font-size:22px;color:#E8EAED;margin-top:12px;line-height:1.6;">使人群在统计与语义两个层面自洽。</p></div>
+      <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:30px 34px;">
+        <p style="font-size:16px;letter-spacing:.2em;color:#6FB3FF;font-weight:600;">偏离</p>
+        <p style="font-size:22px;color:#E8EAED;margin-top:12px;line-height:1.6;">将生成过程纳入可度量、可改进的闭环。</p></div>
+    </div>
+    <div style="margin-top:auto;margin-bottom:80px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <p style="font-size:20px;color:#8A939D;line-height:1.7;max-width:1100px;">
+        这是本系统与一般 AI 调研工具的根本区别：<br>证据链的完整性，而非报告的生成效率。</p>
+      <p style="font-size:18px;color:#6A737D;letter-spacing:.12em;">数字人群模拟调研系统</p>
+    </div>
+  </div>
+  <div class="pageno" style="color:#6A737D;">13 / 13</div>
+</section>
+
+</div>
+<div id="hud">1 / 13</div>
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const hud=document.getElementById('hud'),bar=document.getElementById('bar'),stage=document.getElementById('stage');
+  let cur=0;
+  function fit(){
+    const s=Math.min(innerWidth/1920,innerHeight/1080);
+    stage.style.transform=`translate(-50%,-50%) scale(${s})`;
+  }
+  function go(i){
+    cur=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    hud.textContent=(cur+1)+' / '+slides.length;
+    bar.style.width=((cur+1)/slides.length*100)+'%';
+  }
+  addEventListener('resize',fit);
+  addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1);}
+    if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1);}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);
+    if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  });
+  stage.addEventListener('click',e=>{
+    if(e.clientX>innerWidth/2)go(cur+1);else go(cur-1);
+  });
+  fit();go(0);
+</script>
+</body>
+</html>

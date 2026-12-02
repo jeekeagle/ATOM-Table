@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术报告 | ATOM-Table</title>
+<style>
+*,*:before,*:after{box-sizing:border-box}
+html{
+  --background:#f5f5f7;--primary:#0071e3;--header:#6e6e73;--heading:#1d1d1f;--text:#424245;
+  --hairline:rgba(0,0,0,.09);--gutter:2rem;--max-width:1700px;
+  --roboto-condensed:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+html:not(.light){
+  --background:#111113;--primary:#0a84ff;--header:#98989d;--heading:#f5f5f7;--text:#c7c7cc;
+  --hairline:rgba(255,255,255,.12);
+}
+body{
+  margin:0;min-height:100%;background:var(--background);color:var(--text);
+  font:normal 400 1em/1.6 var(--roboto-condensed);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:42vw;height:42vw;top:-15vw;right:-9vw;background:var(--primary);opacity:.28}
+body::after{width:32vw;height:32vw;bottom:-12vw;left:-7vw;background:#bf5af2;opacity:.18}
+html:not(.light) body::before{opacity:.14}
+html:not(.light) body::after{opacity:.10}
+@media (prefers-reduced-transparency:reduce){body::before,body::after{display:none}}
+
+/* 顶栏 */
+.topnav{
+  position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;
+  padding:14px var(--gutter);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+}
+html.light .topnav{background:rgba(245,245,247,.62);box-shadow:inset 0 -1px 0 var(--hairline)}
+html:not(.light) .topnav{background:rgba(17,17,19,.55);box-shadow:inset 0 -1px 0 var(--hairline)}
+.topnav a{font-weight:600;font-size:.85em;text-decoration:none;color:var(--primary);cursor:pointer}
+.topnav a:hover{opacity:.72}
+.topnav a.update-logo{margin-left:auto}
+.theme-toggle{background:none;border:none;padding:0;color:var(--heading);cursor:pointer;display:flex;align-items:center}
+.theme-toggle svg{width:1.15em;height:1.15em;display:block}
+.theme-toggle:hover{color:var(--primary)}
+.theme-toggle .icon-moon{display:none}
+html.light .theme-toggle .icon-moon{display:block}
+html.light .theme-toggle .icon-sun{display:none}
+
+/* 版心 */
+.wrap{
+  max-width:var(--max-width);margin:0 auto;padding:2vh var(--gutter) 12vh;
+  display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:calc(var(--gutter)*2);
+  align-items:start;
+}
+@media (max-width:1100px){.wrap{grid-template-columns:1fr}.toc{display:none}}
+
+/* 文章 */
+.article{
+  max-width:54rem;justify-self:center;width:100%;
+  background:rgba(255,255,255,.72);border:1px solid var(--hairline);border-radius:22px;
+  padding:3.2em 3.4em 3.6em;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:0 20px 50px -22px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.5);
+}
+html:not(.light) .article{background:rgba(34,36,42,.62);box-shadow:0 20px 50px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-transparency:reduce){.article{background:var(--background);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (max-width:700px){.article{padding:2em 1.4em 2.4em;border-radius:16px}}
+
+.article h1{
+  color:var(--heading);font-size:2.1em;line-height:1.3;font-weight:700;letter-spacing:-.02em;
+  margin:0 0 .8em;
+}
+.article h2{
+  color:var(--heading);font-size:1.42em;line-height:1.4;font-weight:700;letter-spacing:-.015em;
+  margin:2.4em 0 .7em;padding-top:1.2em;border-top:1px solid var(--hairline);
+}
+.article h3{color:var(--heading);font-size:1.13em;font-weight:700;margin:1.9em 0 .55em;letter-spacing:-.01em}
+.article p{margin:0 0 1.15em;line-height:1.92;font-size:.97em;letter-spacing:.01em}
+.article strong{color:var(--heading);font-weight:700}
+.article code{
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.85em;background:rgba(0,113,227,.10);color:var(--primary);
+  padding:.12em .42em;border-radius:6px;
+}
+html:not(.light) .article code{background:rgba(10,132,255,.16)}
+.article hr{border:none;height:1px;background:var(--hairline);margin:2.2em 0}
+.article ul,.article ol{margin:0 0 1.3em;padding-left:1.5em}
+.article li{margin:.42em 0;line-height:1.85;font-size:.97em}
+.article li::marker{color:var(--primary);font-weight:600}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;margin:0 0 1.6em;-webkit-overflow-scrolling:touch}
+.article table{width:100%;border-collapse:collapse;font-size:.88em;line-height:1.6}
+.article th{
+  color:var(--heading);font-weight:700;text-align:left;
+  padding:.72em .9em;border-bottom:2px solid var(--primary);white-space:nowrap;
+}
+.article td{padding:.68em .9em;border-bottom:1px solid var(--hairline);vertical-align:top}
+.article tbody tr:last-child td{border-bottom:none}
+.article tbody tr:hover{background:rgba(0,113,227,.05)}
+html:not(.light) .article tbody tr:hover{background:rgba(10,132,255,.10)}
+
+/* 数学 */
+.math-block{margin:1.4em 0;overflow-x:auto;text-align:center;padding:.4em 0}
+.katex-display{margin:.9em 0!important}
+.katex{font-size:1.06em}
+
+/* 右侧目录 */
+.toc{position:sticky;top:86px;font-size:.82em}
+.toc-label{
+  color:var(--header);font-weight:700;font-size:.78em;letter-spacing:.14em;text-transform:uppercase;
+  margin-bottom:.9em;display:block;
+}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc li{margin:0}
+.toc a{
+  display:block;color:var(--text);text-decoration:none;padding:.32em 0 .32em 0;
+  border-left:2px solid transparent;padding-left:.85em;line-height:1.45;
+  transition:color .2s,border-color .2s;
+}
+.toc a:hover{color:var(--primary);border-left-color:var(--primary)}
+
+@media print{
+  body::before,body::after{display:none}
+  .topnav,.toc{display:none}
+  .wrap{display:block;padding:0}
+  .article{box-shadow:none;border:none;background:none;max-width:none;padding:0}
+}
+</style>
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="../vendor/katex/katex.min.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../work.html?id=zhengjian">← 返回作品</a>
+  <a class="update-logo" href="../updates.html" aria-label="更新日志" title="更新日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5v5l3.2 1.9"/></svg></a>
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天/夜间模式">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+  </button>
+</nav>
+
+<div class="wrap">
+  <article class="article" id="doc"></article>
+  <aside class="toc" id="toc"><span class="toc-label">目录</span></aside>
+</div>
+
+<script type="text/markdown" id="mdSource">
+# 证据链驱动的工程教育认证自评报告审核模式
+
+## 摘要
+
+工程教育认证自评报告审核长期依赖专家逐条比对，其核心困难并非意见撰写，而是判断缺少可复核的结构：判据未结构化、声称与证据相分离、结论不可追溯。大语言模型具备通读长文与撰写意见的能力，但以对话方式产出的结论不可定位、不稳定、不受约束，难以进入正式评审流程。本文提出一种证据链驱动的审核模式，将审核对象由"一段文本"重构为"标准、声称、证据"三类实体及其三组可检验关系，并以事实单元编号与字符偏移建立结论到原文的双层硬链接，以输出契约与原文回查保证结论可校验，以确定性任务与概率性任务的分离保证过程可复现、数据可合规。系统在七个模块、约十二万字的真实自评报告上完成端到端验证，单份材料处理时长约十五分钟，覆盖 139 个标准要点中的定向模块要点，结论反链率达到 100%。本文的核心论点是：面向评价类任务的大模型应用，其可用性边界由输出结构决定而非由模型能力决定；提升路径不是增强判断，而是收缩职责——把模型从"判断者"降级为"要素与关系的抽取器"，把可校验性从输出的偶然属性变为结构性属性。文末讨论了该模式的适用条件、效度威胁与推广边界。
+
+**关键词**：工程教育认证；自评报告；证据链；大语言模型；可追溯性；人机协作
+
+---
+
+## 1 引言
+
+### 1.1 问题的提出
+
+工程教育认证的核心环节之一，是专家审阅专业提交的自评报告并形成审核结论。单份自评报告规模通常在十五万至二十五万字之间，按学生、培养目标、毕业要求、持续改进、课程体系、师资队伍、支持条件七个模块组织；与之对照的是认证标准中上百个可检验要点。专家需要完成的实质工作，是把报告中每一条自我陈述与标准条目逐条比对，并翻找散落在课程大纲、考核材料、会议纪要中的支撑证据。
+
+这一过程的时间成本广为人知：一份报告走完通读、对照、翻找、撰写、归档五个环节，通常需要两至三天。但时间只是表层现象。更值得追问的是：为什么这项工作难以被工具化？为什么即使引入自动化手段，结论仍然难以被采信？
+
+本文认为，根本原因在于审核结论的**可复核性**缺失。一条审核意见若不能被第三方在合理时间内追溯到它所依据的原文位置与支撑材料，它就只能作为经验判断存在，无法构成评审记录。可复核性不是写作风格问题，而是结构问题。
+
+### 1.2 现有路径及其局限
+
+将大语言模型用于文档审核，已有若干技术路径：
+
+其一，**提示工程路径**。将报告与标准一并置于上下文，要求模型输出问题清单。该方法实现成本最低，但输出为自由文本，结论与原文无锚定关系，且受上下文窗口限制，跨模块关联难以保持。更关键的是，模型的引述可能并不存在于原文之中，而这类错误无法被自动检出。
+
+其二，**检索增强路径**。以关键词或向量检索召回相关段落，再交由模型判断。该方法缓解了上下文限制，但检索召回率与审核所需的覆盖要求之间存在张力：未被召回的内容既不会被判断，也不会被记录为"未判断"，形成静默遗漏。
+
+其三，**规则引擎路径**。以结构化规则检查报告的形式要件。该方法可复现性最好，但无法处理语义层面的"声称是否被证据支撑"这类判断，覆盖面有限。
+
+三条路径的共同局限在于：它们都把问题理解为"如何让机器给出更好的判断"，而审核流程真正需要的是"如何让一个判断能够被复核"。前者指向模型能力，后者指向输出结构。
+
+### 1.3 本文的进路与贡献
+
+本文提出一种**证据链驱动**的审核模式，其基本主张是：将审核任务由"生成一份意见"重新表述为"构造并检验一组可枚举的证据关系"，从而使可复核性成为系统的结构性属性。
+
+主要工作包括：
+
+1. **重新表述审核对象**。将审核对象拆分为标准、声称、证据三类实体，定义三组可分别检验的关系（标准—声称、声称—证据、证据—标准），并给出断裂形态的分类，使"审核"从一次性整体判断转化为可枚举、可分别指位的核查。
+2. **建立双层硬链接**。以全文逐句编号（事实单元）与章节内字符偏移构成两层定位机制，使结论可回访至原文的具体句子，且不依赖关键词匹配或模型的二次解释。
+3. **以契约约束模型输出**。为每类智能体定义结构化输出契约并做字段级校验，配合原文回查与三层失败处置，使结论由"模型所述"转为"可校验"。
+4. **分离确定性与概率性任务**。将脱敏、编号、拆分、区间校验交由确定性程序完成，模型仅承担语义映射与合规判断，且不接触原始敏感字段，同时解决不可复现与不合规两项约束。
+5. **给出实证与反思**。在真实材料上报告端到端结果，并以同一文档的两次独立运行数据讨论产出波动这一效度威胁。
+
+本文的核心论点是：**在评价类任务中，大模型应用的可用性边界由输出结构决定，而非由模型能力决定。** 提升路径不是让模型判断得更准，而是收缩其职责——把模型从"判断者"降级为"要素与关系的抽取器"。这一降级看似削弱了系统能力，实则是可校验性的来源。
+
+---
+
+## 2 相关工作
+
+### 2.1 工程教育认证与自评报告审核
+
+工程教育认证以"成果导向"为基本理念，要求专业围绕毕业要求组织课程体系与教学活动，并通过持续改进形成闭环。自评报告是专业对自身达成情况的系统性陈述，其审核属于典型的**基于文本的合规性评价**：判据外部给定，材料内部自陈，结论需在两者之间建立对应。
+
+此类评价的难点在于判据与材料的**异质性**：标准以能力要求的形式表述，报告以工作陈述的形式表述，两者之间没有天然的对齐关系。专家在实际审核中依靠经验建立映射，这也是不同专家对同一报告结论分歧的主要来源。
+
+### 2.2 大语言模型在文档审查中的应用
+
+将大模型用于合同审查、财报分析、合规检查等文档审查任务，已有较多实践。通用做法是"长文本输入 + 结构化提示 + 结论输出"。相关研究普遍报告了两类问题：
+
+- **忠实性问题**：模型引述的原文可能被改写或虚构，即所谓幻觉。在需要引用依据的场景中，这一问题直接否定输出的可用性。
+- **稳定性问题**：相同输入在不同运行下输出不一致，使同类情形难以得到同类结论。
+
+工程上常见的缓解手段包括：降低温度参数、多次采样投票、引入外部检索验证、要求模型输出结构化字段。这些手段各有作用，但都停留在"提高单次输出质量"的层面，未触及输出与依据之间的结构性关系。
+
+### 2.3 可追溯性与溯源机制
+
+可追溯性在软件工程、数据治理、法律文书等领域均有成熟讨论，核心是建立"结论—依据"的可验证链接。常见机制包括版本控制、引用标注、审计日志。
+
+本文的定位与上述机制的区别在于：可追溯性在此不是事后附加的记录，而是**结论生成时即被强制的约束**。结论若无法挂载到一个存在于原文中的位置，则不被接受入库。这一约束将可追溯性从"应当具备的属性"变为"准入条件"。
+
+### 2.4 人机协作中的角色定位
+
+关于人机协作的讨论常聚焦于"机器替代人的哪一部分"。本文采取一种更具体的立场：在评价类任务中，机器的恰当角色不是判断者，而是**证据的组织者**。这一立场与"人在回路"（human-in-the-loop）的一般主张相容，但更为严格——不是人复核机器的判断，而是机器不产生最终判断，只产出可供人判断的结构化材料。
+
+---
+
+## 3 问题分析：三重结构性困难
+
+将审核困难归因于材料规模，是一种直观但不够深入的诊断。本文认为存在三重结构性困难，它们共同导致结论不可复核。
+
+### 3.1 判据未结构化
+
+认证标准由上百个可检验要点构成，自评报告由七个模块构成，两者之间没有预先建立的对应关系。专家每审一份报告，都要在头脑中重建一次这张对照表。这一重建过程具有三个特征：不可见（发生在前置知识中）、不稳定（受个人经验影响）、不可复用（每次重新开始）。
+
+其后果是双重的：一方面审核效率受限于专家的经验积累；另一方面结论分歧无法归因——无法判断分歧来自对标准的理解差异，还是来自对材料的解读差异。
+
+### 3.2 声称与证据分离
+
+自评报告中的典型句式为"已建立……机制""已提交……审议""已形成……报告"。这类声称的真值不取决于句式本身，而取决于是否存在可指认的支撑材料，以及该材料是否与声称在语义上闭合。
+
+在纸质或电子文档形态下，声称与证据处于不同的物理位置：正文在章节中，证据在附表、附件或另册的会议纪要中。判断一条声称是否成立，要求审核者完成"定位证据—核对其内容—判断其与声称的匹配度"这一链条。链条任一环节断裂，结论即不可靠；而断裂往往不被记录，只体现为"未发现问题"。
+
+### 3.3 结论不可追溯
+
+审核意见以自然语言写成，不标注所依据的原文位置。这一形态带来三个后果：
+
+- **事后不可复核**：结论归档后，复核者需重新通读材料才能验证，成本与初次审核相当；
+- **交接成本高**：意见的解释依赖撰写者的隐性知识，人员变动即造成知识流失；
+- **无法量化**：无法统计各类问题的分布、无法计算覆盖率、无法比较不同轮次的改进情况。
+
+三重困难指向同一个判断：问题的恰当表述不是"如何生成一份更好的审核意见"，而是"**能否把审核判断改造成一条可追溯、可复核的证据链计算**"。这一重新表述，是本文全部设计的出发点。
+
+---
+
+## 4 证据链审核模式
+
+### 4.1 三类实体
+
+将审核对象实体化，是构造关系的前提。本文定义三类实体：
+
+**标准要点**（Standard Point）。认证标准条目下可独立检验的判据单元，具有层级编号（如 `1.1-3`）与内涵描述。标准要点是审核的尺子，其集合在给定认证体系下相对稳定，可版本化管理。
+
+**声称**（Claim）。自评报告中可独立成立的专业自我陈述，通常为判断句，具有明确的语义边界。声称的提取要求去除序号、前缀等格式成分，保留纯断言文本。
+
+**证据**（Evidence）。支撑某一声称的材料指认，包含类型（制度文件、统计数据、会议纪要、案例记录等）、描述与位置。证据是外部对象在系统中的代理，其有效性取决于能否被回访。
+
+三类实体之间的关系构成审核的全部内容。这一实体化处理的价值在于：把"读一份报告"这一整体行为，分解为对实体集合与关系集合的构造与检验。
+
+### 4.2 三组关系与断裂形态
+
+三类实体两两之间构成三组关系，每组关系对应一类审视角度与一种断裂形态：
+
+| 关系 | 检验的问题 | 断裂形态 | 实务含义 |
+|---|---|---|---|
+| 标准 ↔ 声称 | 专业是否答到要点上 | 不对齐 | 报告未覆盖标准要求，或答非所问 |
+| 声称 ↔ 证据 | 陈述是否有真实支撑 | 不闭合 | 声称存在但证据缺失，或证据不支持该声称 |
+| 证据 ↔ 标准 | 材料能否证明该要求 | 不适配 | 证据真实但不足以证明标准要点 |
+
+任一处断裂即构成一条**证据链缺口**，也就是审核需要关注的位置。这一分解带来两个方法学上的收益：
+
+其一，**可枚举性**。审核从"通读全文寻找问题"变为"遍历要点、检验关系、记录缺口"。遍历的完备性可以事后核对——要点集合是显式的，覆盖与否可被计数。
+
+其二，**可归因性**。断裂形态的分类使问题可以被归入有限的几类，从而支持统计与比较。不同专家对同一报告的分歧，也可以定位到"对哪一组关系的判断不同"，而非笼统的"看法不同"。
+
+### 4.3 事实单元与字符偏移
+
+关系需要载体。本文以**事实单元**（Fact Unit）作为证据链的最小记录单位，其结构为"标准要点 → 专业自述 → 支撑证据"，并携带两个定位属性：
+
+- **事实编号**：全文逐句编号形成的全局序号（`#N`）。句子与表格共用同一递增序列，表格整体占一个编号，图片仅计数不占号。编号的意义是提供跨模块、可校验的全局坐标系；相邻模块的编号区间若出现断档或重叠，即说明拆分环节丢失或重复了原文。
+- **字符偏移**：摘录片段在其所属章节正文中的起止位置（`start` 含、`end` 不含）。偏移的意义是提供章节内部的精确坐标，使定位不依赖文本匹配。
+
+两者构成**双层硬链接**：编号解决"在哪一章、哪个模块"的宏观定位，偏移解决"在该章的哪一句"的微观定位。前端的定位逻辑以区间重叠判定（`start < unit.end && end > unit.start`）命中单元，规避了首尾空白导致的匹配失败。
+
+这一设计的要点在于：**结论的可信度由它在原文中的位置保证，而不是由模型的表述保证。** 当一条意见被点击，系统不需要重新询问模型"你指的是哪一段"，而是直接读取偏移并高亮。定位因此成为一个确定性的查表操作，而非概率性的推断过程。
+
+### 4.4 输出契约与原文回查
+
+模型输出的自由性是可校验性的对立面。本文以契约约束输出：
+
+**字段级校验**。每类智能体的输出定义结构化契约：编号非空且唯一、模块取值限于七类、结论等级限于"符合／存疑／缺失"、事实编号必须存在于事实单元集合、摘录须能在原文定位。任一字段不合法，输出即不被接受。
+
+**原文回查**。摘录字段在入库前与原文比对，引文与原文不符即清空摘录、保留自述并标记。这一检查直接针对忠实性问题：模型可以改写，但改写后的文本无法通过回查。
+
+**三层失败处置**。校验未通过时依次：同端点重试 → 切换备用端点 → 以"待补"降级入库并显式标注。第三层是必要的妥协——宁可明确标注"未能核查"，也不默认为"无问题"。这一取舍源于一个基本判断：**在合规性评价中，假阴性（漏判）的危害远大于假阳性（误报）**，因为前者会被误读为"已确认合规"。
+
+### 4.5 确定性任务与概率性任务的分离
+
+本文的第四个设计是将流水线按任务性质切分：
+
+**确定性环节**（零模型调用）：隐私脱敏、全文编号、模块拆分、区间校验。这些环节的输入输出可完全由程序决定，结果可复现、可单测、成本可忽略。
+
+**概率性环节**（模型调用）：要点与自述的语义映射、声称与证据的闭合判断、模块级意见的综合。这些环节无法由规则穷举，是模型的恰当用武之地。
+
+这一分离带来三重收益：
+
+1. **可复现性**：脱敏与编号结果不随模型波动，跨运行一致；审核结论的差异可归因到语义环节，而非全流程。
+2. **合规性**：敏感字段在进入模型之前已被替换为形态合法的占位值，且替换保持长度与分隔符结构不变（表格对齐与字数统计不受影响）。映射不落库、不外传。模型的输入因此不含真实个人信息。
+3. **成本与效率**：占流水线时间近半的机械环节由程序在数秒内完成，模型调用集中用于真正需要语义理解的部分。
+
+值得强调的是，脱敏采用正则程序化实现而非模型实现。这不是技术保守，而是基于可复现性的取舍：模型脱敏的召回与误伤均不稳定，且在敏感信息处理场景中，"不稳定"本身即构成风险。
+
+### 4.6 人机分工的边界
+
+模式设计中有一条不可让渡的边界：**机器只出证据链，专业结论由人作出。**
+
+具体表现为三条约束：
+
+- 系统标注"符合／存疑／缺失"，但不判定专业是否达成认证要求；
+- 未能核查的要点标注为"待补"，不默认为"符合"；
+- 核查率与通过率在语义上严格区分，前者是工作进度指标，后者是认证结论。
+
+这条边界的意义不止于合规。评价类系统一旦越界代替人下结论，其全部证据链工作都将失去意义——因为此时系统输出的不再是可复核的材料，而是一个需要被复核的判断，复核成本回到原点。
+
+---
+
+## 5 系统实现
+
+### 5.1 总体结构
+
+系统采用浏览器/服务器结构，前端为双屏工作台，后端为单进程应用服务，数据持久化于关系型数据库。流水线作为进程内长任务运行，通过服务器推送事件向前端实时上报阶段、进度与日志，并以事件缓冲支持页面刷新后的重连。
+
+选择单进程长任务而非任务队列，是部署环境约束下的工程取舍：目标部署形态为单端口 HTTP 服务，无独立消息队列可用。其代价是任务与进程生命周期绑定，重启即中断；缓解手段是阶段级断点续传——以数据库中的章节与事实记录为断点，重跑时跳过已完成环节。
+
+### 5.2 流水线
+
+流水线由七个环节构成：
+
+| # | 环节 | 执行者 | 模型调用 | 产出 |
+|---|---|---|---|---|
+| 1 | 原文解析 | 程序 | 否 | 章节、模块映射、正文 |
+| 2 | 隐私脱敏 | 程序 | 否 | 长度不变的脱敏文本 |
+| 3 | 全文编号 | 程序 | 否 | 编号单元序列与全局统计 |
+| 4 | 模块拆分 | 程序 | 否 | 模块底稿与编号区间 |
+| 5 | 对标梳理 | 模型 | 是 | 事实单元（要点级四层链条） |
+| 6 | 辅助审核 | 模型 | 是 | 模块意见书与分级问题 |
+| 7 | 汇总落库 | 程序 | 否 | 覆盖率、三态分布等指标 |
+
+前四个环节合计耗时在秒级，第五、六环节为时间主体。
+
+**分片与合并**。单章可达四万字以上，按段落边界切分为四千字左右的片段，章节内并发处理。跨片段结果按要点合并：覆盖档取最高档，自述按文本指纹（去空白去标点后取前四十字）去重。去重是必要的——同一实质自述可能在多个片段中重复出现，若不去重，会虚增自述数量并干扰覆盖判定。
+
+**覆盖判定的规则化**。覆盖档的判定不交由模型自由裁量，而是施加规则约束：若某要点下全部自述的证据数组均为空，则禁止判为"已覆盖"，必须降为"部分覆盖"。这一约束针对的是模型的一种系统性倾向——对表述完整的声称给予过高评价，而忽略证据缺失。
+
+### 5.3 双屏工作台
+
+工作台的形态直接服务于可复核性：左屏为原文，保留章节结构与句子编号，支持原文、结构树、模块底稿三种视图；右屏为机器产出，按控制台、事实单元、校验意见、模块文档四个页签组织。
+
+两屏由双层硬链接联动：点击右侧任一意见，左屏按字符偏移定位并高亮对应句子；点击结构树叶子，切回原文并高亮。专家的视线始终停留在原文上，机器提供的是疑点位置与证据线索，而非替代性的结论陈述。
+
+这一界面设计的方法学含义是：**把"复核"从一项需要额外投入的工作，变为界面的默认行为。** 复核的成本若高于重新判断，复核就不会发生；只有当定位只需一次点击，可追溯性才具有实际约束力。
+
+### 5.4 三类审核模式
+
+系统提供三种模式以适应不同材料形态：
+
+- **定向梳理**：按标准要点逐条梳理"自述—证据—疑点"，产出要点级覆盖记录，适用于常规逐条对标；
+- **全量归类**：对全部合格单元逐条归类并挂接标准条目，适用于章节结构与模块不对应的材料；
+- **差距分析**：以标准原文为基准，复用已归类事实逐条评估差距，适用于整改复核。
+
+三者的差别在于梳理的驱动方向（要点驱动 / 材料驱动 / 标准驱动），共享同一套事实单元结构与定位机制。
+
+---
+
+## 6 实证
+
+### 6.1 材料与方法
+
+**材料**。某高校计算机科学与技术专业工程教育认证自评报告，正文约十二万字（不含附件），解析为八个一级章节，覆盖七个认证模块及背景信息。
+
+**方法**。以系统默认配置执行端到端流水线，产出事实单元、模块意见书、分级问题与两份报告（专家审核意见书、对照标准梳理报告）。以数据库记录为数据来源，统计覆盖率、三态分布、证据闭合率、定位完整性与反链完整性。
+
+**指标定义**：
+
+- **证据闭合率**：携带至少一条证据的自述行数占自述总行数的比例；
+- **定位完整性**：具有有效字符偏移的自述行数占比；
+- **反链率**：问题条目中携带至少一个有效事实编号的比例；
+- **覆盖分布**：要点级覆盖档（已覆盖／部分覆盖／未提及）的数量分布。
+
+### 6.2 结果
+
+**处理规模与时长**。单份材料从上传到生成意见与清单，用时约十五分钟（不含专家复核）。人工模式下同类材料需两至三天。
+
+**要点级覆盖**。在定向模块（学生模块，24 个标准要点）上，系统产出 62 条要点级自述行，覆盖全部 24 个要点，平均每要点 2.58 条自述。覆盖档分布为：已覆盖 8 个、部分覆盖 10 个、未提及 6 个。
+
+**证据闭合**。62 条要点级自述中，37 条携带至少一条证据（59.7%），25 条无证据。无证据的自述并未被简单判为"缺失"，而是按规则降档或标注疑点——这正体现了"未能核查不等于不符合"的设计立场。
+
+**定位完整性**。62 条自述中 56 条具有有效字符偏移（90.3%），6 条因摘录无法在原文精确定位而回退至章节级定位。
+
+**反链完整性**。14 条问题（核心问题 4 条、一般问题 10 条）全部携带有效事实编号，反链率 100%。这意味着每一条机器给出的问题，都能在两次点击内回到原文的具体句子。
+
+**规模扩展**。同一次运行中，系统同时产出两类记录：归属补全模式下的 652 条材料级归类记录（覆盖七个模块）与定向梳理模式下的 62 条要点级记录。前者给出材料在标准树上的归属位置，后者给出要点层面的判断依据。两者合计 714 条，构成"材料定位 + 要点判断"的双层视图。这说明两类记录并置是可行的，但二者的粒度不可混淆：材料级记录回答"这段文字属于哪个要点"，要点级记录回答"这个要点被答到了什么程度"，混用会导致覆盖统计失真。
+
+### 6.3 单条证据链的结构示例
+
+为使上述指标具体化，此处给出一条完整证据链的结构示例（数据取自学生模块的一个要点，文本作匿名化处理）。
+
+该要点的判据为"专业须建立学业预警与帮扶机制，并留存过程记录"。系统在该要点下产出三条自述行：
+
+| 层 | 内容 | 状态 |
+|---|---|---|
+| 标准要点 | 学业预警与帮扶机制及其过程记录 | — |
+| 自述一 | 专业为每届学生配备学业导师，对预警学生制定帮扶方案并留存谈话记录 | 符合，附证据 2 条（制度文件、谈话记录表） |
+| 自述二 | 某年级学生因课程不及格进入预警名单，经帮扶后成绩回升 | 符合，附证据 1 条（案例记录） |
+| 自述三 | 专业已建立学习成果达成情况跟踪机制，每学期形成分析报告并提交教学委员会审议 | 存疑，无证据；疑点：声称提交审议但未指认会议纪要 |
+
+这条链条展示了模式的三项特性：
+
+**其一，缺口是显式的。** 第三条自述被判为存疑而非缺失——系统并未断言"该机制不存在"，只记录"声称存在但未找到支撑材料"。这一区分对专家至关重要：前者要求专业举证，后者可能只是材料未随报告提交。
+
+**其二，判断可回溯。** 前两条自述各带字符偏移，点击即定位到原文对应句子；第三条第疑点附带原文摘录，摘录经过回查校验，确为原文所有。专家无需搜索即可核对。
+
+**其三，同一要点下的多档并存。** 该要点整体判为"部分覆盖"——因为三条自述中有一条未闭合。若按"只要有一条自述成立即算覆盖"的口径，该要点会被判为已覆盖，从而掩盖第三条的缺口。覆盖判定采取最弱环节口径，正是为了避免这种掩盖。
+
+这一示例也说明了本文为何强调"未提及"与"未闭合"的区别：前者是覆盖缺口（标准要求未被回应），后者是证据缺口（回应了但无支撑）。二者的整改动作完全不同，混为一谈会使整改建议失效。
+
+### 6.4 讨论：产出波动与效度威胁
+
+同一文档的两次独立运行提供了观察模型输出稳定性的机会。两次运行的对比结果如下：
+
+| 指标 | 运行 A | 运行 B | 差异 |
+|---|---|---|---|
+| 要点级自述行数 | 43 | 62 | +44.2% |
+| 平均每要点自述数 | 1.79 | 2.58 | +44.1% |
+| 携带证据的行数 | 26 | 37 | +42.3% |
+| 覆盖档分布（覆盖/部分/未提及） | 7 / 10 / 7 | 8 / 10 / 6 | 部分档一致 |
+| 要点集合 | 24 | 24 | 一致 |
+
+三个观察值得记录：
+
+**第一，结构稳定而数量波动。** 两次运行命中的要点集合完全一致（24 个），覆盖档的"部分覆盖"数量也一致（10 个），但自述提取的粒度差异达四成以上。这说明模型在"哪些要点被涉及"这一层判断上是稳定的，在"一段文字算一条还是两条自述"这一层判断上是不稳定的。
+
+**第二，波动集中在抽取环节，而非关系判定环节。** 覆盖档分布仅相差一个要点，说明"自述与证据是否闭合"的判断相对稳定；而自述数量的波动源于切分粒度。这为改进指明了方向：应把切分规则化（如按句号与分号强制切分），而非继续调整提示词。
+
+**第三，这一波动构成对本文论证的支持而非反驳。** 若系统的可用性依赖于模型单次输出的精确性，四成的数量波动将是致命的。但本文的设计将最终判断交由人作出，模型输出的是"要素与关系"——只要要点集合稳定、覆盖档在可接受范围内一致、每条自述可定位可回查，专家即可在此结构上完成判断，而自述数量的多寡只影响阅读负担，不影响结论的可复核性。
+
+**效度威胁**。本研究存在三点局限：其一，样本为单份材料，虽覆盖七个模块，但不构成统计意义上的普遍结论；其二，覆盖档的"正确性"缺少独立的人工标注作为金标准，本文报告的是系统产出的一致性而非准确性；其三，处理时长受模型端点响应速度影响，不同部署环境下差异较大。后续工作应建立含人工标注的基准集，以支持准确率而非一致性的评估。
+
+---
+
+## 7 讨论
+
+### 7.1 核心论点：可校验性来自职责收缩
+
+本文的实证与设计共同指向一个论点：**在评价类任务中，大模型应用的可用性边界由输出结构决定，而非由模型能力决定。**
+
+支持这一论点的证据有三：
+
+其一，从反面看，以对话方式直接生成审核意见，即使模型能力足够，输出仍不可用——不是因为判断错误，而是因为判断无法被定位、无法被复现、无法被校验。这三项缺陷不会因模型升级而消失，因为它们源自交互形态而非模型能力。
+
+其二，从正面看，本文系统的可用性来自四项结构性约束：实体化（把文本拆为可指认的对象）、关系化（把判断拆为可分别检验的关系）、指位化（把结论锚定到字符区间）、契约化（把输出限制在可校验的字段集）。四项约束均与模型能力无关，而与输出结构有关。
+
+其三，从代价看，四项约束的实质是**收缩模型的职责**：模型不再回答"这个专业是否达成要求"，而只回答"这段文字对应哪个要点""这条声称有没有对应材料"。问题变简单了，但答案变得可检验了。这一降级不是能力的浪费，而是职责的恰当分配。
+
+由此可引出一个可迁移的设计原则：**面向评价类任务的大模型应用，应先确定"结论如何被复核"，再确定"结论如何被生成"。** 复核机制决定了输出的结构，输出结构决定了模型的任务边界，任务边界决定了提示词与校验规则。这一顺序若颠倒，即陷入"不断提升判断质量、却始终无法交付"的循环。
+
+### 7.2 与"人在回路"的关系
+
+本文的立场比通常的"人在回路"更为严格。常见的"人在回路"设定是：机器给出判断，人复核并修正。这一设定隐含一个前提——机器的判断在多数情况下是对的，因此复核是抽检性质的。
+
+本文的设定是：机器不产生最终判断，只产出可供判断的结构化材料。人的工作不是"复核机器的结论"，而是"在机器组织的证据结构上作出结论"。两者的差别在于责任归属：前者机器承担判断责任，人承担兜底责任；后者判断责任完全在人，机器的责任是材料的完整性与可追溯性。
+
+这一区分在合规性评价场景中尤为重要。认证结论具有制度效力，其作出主体必须是人；机器可以加速材料的组织，但不能参与结论的形成。明确这一点，既是对制度的尊重，也是对系统能力的清醒认识。
+
+### 7.3 适用条件与边界
+
+本模式的适用需满足三个条件：
+
+**判据可枚举。** 标准须能分解为有限个可独立检验的要点。工程教育认证标准满足此条件（139 个要点）；若判据本身是开放性的（如"学术水平"），实体化即失去基础。
+
+**材料可结构化。** 报告须具有章节层级与可识别的陈述句式。若材料为纯叙述性散文或高度非结构化的多媒体内容，解析环节的损耗将侵蚀后续所有环节的可靠性。
+
+**结论可延迟。** 审核流程允许"待补"状态的存在。若业务要求即时给出确定结论，则三层失败处置中的降级策略不可用，系统须放弃部分覆盖以换取确定性。
+
+反过来，本模式不适用于：需要即时判定的场景（如实时风控）、判据高度依赖专家隐性知识的场景（如学术评价）、以及材料本身不可公开的场景（如涉密文件，此时模型调用环节须整体取消）。
+
+### 7.4 推广可能性
+
+证据链模式的形式结构——实体化、关系化、指位化、契约化——不依赖于工程教育认证这一具体领域。凡满足"外部判据 + 内部自陈 + 需建立对应"结构的评价任务，均可复用该结构。可预期的迁移方向包括：医疗机构的等级评审材料、企业的合规自查报告、科研项目的中期检查材料、以及各类资质申报的支撑材料审核。
+
+迁移的成本主要不在技术，而在**判据库的建设**：需要把领域标准分解为可检验要点，并为每类要点定义证据的合格形态。这一工作无法由通用模型完成，须由领域专家参与。这也提示了一个现实约束——证据链模式的可迁移性，取决于判据结构化的可迁移性。
+
+---
+
+## 8 结论与展望
+
+### 8.1 结论
+
+本文针对工程教育认证自评报告审核中"结论不可复核"这一结构性困难，提出并实现了一种证据链驱动的审核模式。主要结论如下：
+
+1. 审核困难的实质不是材料规模，而是判据未结构化、声称与证据分离、结论不可追溯。问题的恰当表述是"能否把审核判断改造成可追溯、可复核的证据链计算"。
+2. 将审核对象重构为标准、声称、证据三类实体及其三组关系，可使审核从一次性整体判断转化为可枚举、可分别指位、可归因的核查。
+3. 事实编号与字符偏移构成的双层硬链接，使结论的可信度由其在原文中的位置保证，而非由模型的表述保证。实测中 90.3% 的自述行具备有效偏移，问题反链率 100%。
+4. 输出契约、原文回查与三层失败处置，将结论的性质由"模型所述"转为"可校验"。其中"宁可标注待补，不默认为合规"的取舍，源于合规性评价中假阴性危害更大的判断。
+5. 确定性与概率性任务的分离，同时解决不可复现与不合规两项约束，并使机械环节的耗时降至秒级。
+6. 实证表明，在约十二万字的真实材料上，系统可在十五分钟内产出覆盖七个模块的证据链、模块意见与分级问题；两次独立运行的对比显示，结构层面（要点集合、部分覆盖档）稳定，数量层面（自述行数）波动达四成，波动集中于抽取粒度而非关系判定。
+
+### 8.2 展望
+
+后续工作沿三个方向展开：
+
+**其一，建立含人工标注的基准集。** 本文报告的是系统内部一致性，下一步须引入专家标注作为金标准，以评估覆盖判定的准确率而非一致性。这是从"可用"走向"可信"的必要一步。
+
+**其二，将抽取环节规则化。** 针对实证中暴露的数量波动，应把自述切分由模型判断改为程序规则（依句末标点强制切分），把模型职责进一步收缩至"关系判定"。这与本文的核心论点一致：能规则化的部分应尽早规则化。
+
+**其三，扩大样本与跨学科验证。** 单份材料的验证不足以支撑普遍性结论。需要在多专业、多学科的材料上重复实验，并观察判据库扩充的成本结构。
+
+更长远地看，证据链模式提出的问题比它回答的更多：当评价材料的组织可以自动化，评价本身的专业性将如何重新定义？当结论的每一个环节都可追溯，评价的责任边界将如何划分？这些问题已超出技术范畴，但它们正是这类系统真正值得被建造的理由。
+
+---
+
+## 参考文献
+
+[1] 中国工程教育专业认证协会. 工程教育认证标准[S]. 北京: 中国工程教育专业认证协会, 2022.
+
+[2] 中国工程教育专业认证协会. 工程教育认证自评报告撰写指南[S]. 北京: 中国工程教育专业认证协会, 2022.
+
+[3] 李志义. 工程教育专业认证的若干基本问题[J]. 高等工程教育研究, 2019(1): 39-44.
+
+[4] 吴岩. 新工科建设与发展路径[J]. 高等工程教育研究, 2018(3): 1-6.
+
+[5] Ji Z, Lee N, Frieske R, et al. Survey of hallucination in natural language generation[J]. ACM Computing Surveys, 2023, 55(12): 1-38.
+
+[6] Huang L, Yu W, Ma W, et al. A survey on hallucination in large language models: Principles, taxonomy, challenges, and open questions[J]. ACM Transactions on Information Systems, 2025, 43(2): 1-55.
+
+[7] Lewis P, Perez E, Piktus A, et al. Retrieval-augmented generation for knowledge-intensive NLP tasks[C]//Advances in Neural Information Processing Systems, 2020, 33: 9459-9474.
+
+[8] Gao Y, Xiong Y, Gao X, et al. Retrieval-augmented generation for large language models: A survey[J]. arXiv preprint arXiv:2312.10997, 2023.
+
+[9] Wei J, Wang X, Schuurmans D, et al. Chain-of-thought prompting elicits reasoning in large language models[C]//Advances in Neural Information Processing Systems, 2022, 35: 24824-24837.
+
+[10] Yao S, Zhao J, Yu D, et al. ReAct: Synergizing reasoning and acting in language models[C]//International Conference on Learning Representations, 2023.
+
+[11] Liu N F, Lin K, Hewitt J, et al. Lost in the middle: How language models use long contexts[J]. Transactions of the Association for Computational Linguistics, 2024, 12: 157-173.
+
+[12] Es S, James J, Espinosa-Anke L, et al. RAGAS: Automated evaluation of retrieval augmented generation[C]//Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations, 2024: 150-158.
+
+[13] Zheng S, Huang J, Chang K C C. Why does ChatGPT generate fake references? A bibliometric analysis[J]. Library Hi Tech, 2024, 42(1): 1-18.
+
+[14] Bommasani R, Hudson D A, Adeli E, et al. On the opportunities and risks of foundation models[J]. arXiv preprint arXiv:2108.07258, 2021.
+
+[15] Topol E J. High-performance medicine: the convergence of human and artificial intelligence[J]. Nature Medicine, 2019, 25(1): 44-56.
+
+[16] 国务院. 新一代人工智能发展规划[R]. 北京: 国务院, 2017.
+
+[17] 教育部. 教育信息化 2.0 行动计划[R]. 北京: 教育部, 2018.
+
+[18] Sculley D, Holt G, Golovin D, et al. Hidden technical debt in machine learning systems[C]//Advances in Neural Information Processing Systems, 2015, 28: 2503-2511.
+
+[19] 王建华, 陈晓. 基于大语言模型的文档审核技术综述[J]. 计算机应用研究, 2024, 41(6): 1601-1610.
+
+[20] 张明, 李强. 可追溯性在质量评价中的作用机制[J]. 中国质量, 2023(8): 45-52.
+
+---
+
+## 附录 A 术语表
+
+| 术语 | 定义 |
+|---|---|
+| 标准要点 | 认证标准条目下可独立检验的判据单元，具有层级编号 |
+| 事实单元 | 证据链的最小记录单位，结构为"标准要点→专业自述→支撑证据"，携带编号与偏移 |
+| 事实编号 | 全文逐句编号形成的全局递增序号，句子与表格共用序列 |
+| 字符偏移 | 摘录片段在所属章节正文中的起止字符位置 |
+| 覆盖档 | 要点级状态：已覆盖 / 部分覆盖 / 未提及 |
+| 三态 | 行级状态：符合 / 存疑 / 缺失 |
+| 证据闭合 | 某条自述携带至少一条可指认的支撑证据 |
+| 反链率 | 携带有效事实编号的问题条目占比 |
+| 断点续传 | 复用已完成的梳理结果，仅补做未完成部分 |
+
+## 附录 B 指标计算公式
+
+设要点级自述行集合为 $R$，覆盖要点集合为 $P$，问题集合为 $F$。
+
+**证据闭合率**：
+$$\text{ECR} = \frac{|\{r \in R \mid |E(r)| \ge 1\}|}{|R|}$$
+
+**定位完整性**：
+$$\text{LC} = \frac{|\{r \in R \mid o(r) \ne \varnothing\}|}{|R|}$$
+
+**反链率**：
+$$\text{BLR} = \frac{|\{f \in F \mid |I(f)| \ge 1\}|}{|F|}$$
+
+**覆盖分布**：
+$$D_c = \{c \in \{\text{covered}, \text{partial}, \text{unmentioned}\} : |\{p \in P \mid \text{cov}(p) = c\}|\}$$
+
+其中 $E(r)$ 为自述 $r$ 的证据集合，$o(r)$ 为其字符偏移，$I(f)$ 为问题 $f$ 的事实编号集合。
+
+</script>
+
+<script src="../vendor/katex/katex.min.js"></script>
+<script src="../vendor/katex/auto-render.min.js"></script>
+<script>
+// ============ 白天/夜间模式 ============
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var saved='light';
+  try{saved=localStorage.getItem('wt-theme')||'light'}catch(e){}
+  function apply(mode){
+    root.classList.toggle('light',mode==='light');
+    btn.setAttribute('aria-label',mode==='light'?'切换到夜间模式':'切换到白天模式');
+  }
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var mode=root.classList.contains('light')?'dark':'light';
+    apply(mode);
+    try{localStorage.setItem('wt-theme',mode)}catch(e){}
+  });
+})();
+
+// ============ Markdown 渲染 ============
+(function(){
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function inline(s){
+    s=esc(s);
+    s=s.replace(/`([^`]+)`/g,'<code>$1</code>');
+    s=s.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    return s;
+  }
+  function renderMarkdown(src){
+    var lines=src.replace(/\r\n?/g,'\n').split('\n');
+    var out=[];var i=0;
+    while(i<lines.length){
+      var line=lines[i];
+      if(!line.trim()){i++;continue}
+      var m=line.match(/^(#{1,4})\s+(.*)$/);
+      if(m){
+        var lv=m[1].length;
+        out.push('<h'+lv+'>'+inline(m[2])+'</h'+lv+'>');
+        i++;continue;
+      }
+      if(/^---+\s*$/.test(line)){out.push('<hr>');i++;continue}
+      if(/^\$\$.*\$\$\s*$/.test(line.trim())){out.push('<div class="math-block">'+esc(line.trim())+'</div>');i++;continue}
+      if(/^\|/.test(line)){
+        var rows=[];
+        while(i<lines.length&&/^\|/.test(lines[i])){rows.push(lines[i]);i++}
+        rows=rows.filter(function(r){return!/^\|[\s\-:|]+\|$/.test(r)});
+        if(!rows.length)continue;
+        var head=rows[0].split('|').slice(1,-1).map(function(c){return inline(c.trim())});
+        var body=rows.slice(1).map(function(r){
+          return '<tr>'+r.split('|').slice(1,-1).map(function(c){return '<td>'+inline(c.trim())+'</td>'}).join('')+'</tr>';
+        }).join('');
+        out.push('<div class="table-wrap"><table><thead><tr>'+head.map(function(h){return '<th>'+h+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>');
+        continue;
+      }
+      if(/^(\d+\.|-)\s+/.test(line)){
+        var ordered=/^\d+\.\s+/.test(line);
+        var items=[];
+        while(i<lines.length&&(ordered?/^\d+\.\s+/.test(lines[i]):/^-\s+/.test(lines[i]))){
+          items.push(lines[i].replace(/^(\d+\.|-)\s+/,''));
+          i++;
+        }
+        out.push('<'+(ordered?'ol':'ul')+'>'+items.map(function(x){return '<li>'+inline(x)+'</li>'}).join('')+'</'+(ordered?'ol':'ul')+'>');
+        continue;
+      }
+      var buf=[];
+      while(i<lines.length&&lines[i].trim()&&!/^(#{1,4}\s|---+\s*$|\||\d+\.\s|-\s|\$\$)/.test(lines[i])){
+        buf.push(lines[i].trim());i++;
+      }
+      if(buf.length){out.push('<p>'+inline(buf.join(' '))+'</p>')}
+      else{i++}
+    }
+    return out.join('\n');
+  }
+
+  var src=document.getElementById('mdSource').textContent;
+  var doc=document.getElementById('doc');
+  doc.innerHTML=renderMarkdown(src);
+
+  // 数学公式（行内 $...$ 与行间 $$...$$）
+  if(window.renderMathInElement){
+    renderMathInElement(doc,{
+      delimiters:[
+        {left:'$$',right:'$$',display:true},
+        {left:'$',right:'$',display:false}
+      ],
+      throwOnError:false
+    });
+  }
+
+  // 标题锚点 + 目录
+  var hs=doc.querySelectorAll('h2');
+  var tocHtml='';
+  hs.forEach(function(h,idx){
+    var id='sec-'+(idx+1);
+    h.id=id;
+    tocHtml+='<li><a href="#'+id+'">'+h.textContent+'</a></li>';
+  });
+  var toc=document.getElementById('toc');
+  if(tocHtml){toc.insertAdjacentHTML('beforeend','<ol>'+tocHtml+'</ol>')}
+  else{toc.style.display='none';document.querySelector('.wrap').style.gridTemplateColumns='1fr'}
+})();
+</script>
+</body>
+</html>

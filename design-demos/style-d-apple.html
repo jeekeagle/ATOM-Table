@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>证鉴 · Apple Style Demo</title>
+<!--
+  方向 D · Apple Style（参照 ui-skills.com/skills/emilkowalski/apple-design）
+  assumptions：该技能无配色 token，视觉层按 Apple HIG 自补——#f5f5f7 底/#0071e3 蓝/
+  系统字体栈（-apple-system + PingFang SC）/ 20px 大圆角 / 柔和层叠阴影；行为层照搬技能规范。
+  form 来自内容的哪里：证鉴「核查三组关系」的逐一检验动作 → 毛玻璃面板中三行可点压的关系行，
+  每行按下时 1:1 跟随缩放（:active 0.98），行内 ↔ 符号即检验动作本身。
+-->
+<style>
+:root{
+  --bg:#f5f5f7;--panel:rgba(255,255,255,.62);--panel-solid:#ffffff;
+  --text:#1d1d1f;--text-2:#6e6e73;--hairline:rgba(0,0,0,.09);
+  --accent:#0071e3;--accent-press:#0062c4;
+  --blue-blob:#0a84ff;--purple-blob:#bf5af2;--peach-blob:#ff9f0a;
+  --shadow:0 20px 50px -20px rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.06);
+  --top-edge:rgba(255,255,255,.6);
+  --spring:cubic-bezier(.32,.72,0,1);
+}
+html.dark{
+  --bg:#0d0d0f;--panel:rgba(40,42,48,.55);--panel-solid:#28282c;
+  --text:#f5f5f7;--text-2:#98989d;--hairline:rgba(255,255,255,.12);
+  --accent:#0a84ff;--accent-press:#409cff;
+  --blue-blob:#0a84ff;--purple-blob:#5e5ce6;--peach-blob:#ff9f0a;
+  --shadow:0 20px 50px -18px rgba(0,0,0,.7),0 4px 14px rgba(0,0,0,.4);
+  --top-edge:rgba(255,255,255,.14);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-optical-sizing:auto;letter-spacing:0;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  transition:background .4s ease,color .4s ease;
+}
+/* ===== 环境光（让毛玻璃可见） ===== */
+.ambient{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.blob.b1{width:46vw;height:46vw;background:var(--blue-blob);top:-18vw;right:-10vw}
+.blob.b2{width:34vw;height:34vw;background:var(--purple-blob);bottom:-14vw;left:-8vw;opacity:.35}
+.blob.b3{width:22vw;height:22vw;background:var(--peach-blob);bottom:6vh;right:18vw;opacity:.28}
+@media (prefers-reduced-transparency:reduce){.blob{display:none}}
+
+/* ===== 悬浮工具栏（毛玻璃，内容从下滚过） ===== */
+.toolbar{
+  position:sticky;top:0;z-index:10;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 28px;
+  background:var(--panel);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--hairline);
+  box-shadow:inset 0 1px 0 var(--top-edge);
+}
+@media (prefers-reduced-transparency:reduce){.toolbar{background:var(--panel-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.toolbar a{color:var(--accent);text-decoration:none;font-size:15px;font-weight:500;transition:opacity .2s}
+.toolbar a:hover{opacity:.7}
+.toolbar a:active{opacity:.45}
+.theme-btn{
+  width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--panel-solid);color:var(--text);
+  box-shadow:0 1px 4px rgba(0,0,0,.12);display:grid;place-items:center;
+  transition:transform .3s var(--spring),box-shadow .3s;
+}
+.theme-btn:hover{transform:scale(1.08)}
+.theme-btn:active{transform:scale(.92)}
+.theme-btn svg{width:17px;height:17px}
+html.dark .icon-moon{display:none}
+html:not(.dark) .icon-sun{display:none}
+
+/* ===== 主区：单屏两栏 ===== */
+.stage{
+  max-width:1240px;margin:0 auto;padding:0 40px;
+  min-height:calc(100vh - 63px);
+  display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center;
+}
+@media (max-width:1000px){.stage{grid-template-columns:1fr;padding:40px 24px;gap:36px}}
+
+/* 左列 */
+.eyebrow{
+  font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--text-2);margin-bottom:14px;
+}
+h1{
+  margin:0 0 20px;
+  font-size:clamp(44px,5.5vw,68px);font-weight:700;line-height:1.05;
+  letter-spacing:-.02em;
+}
+.lead{font-size:17px;line-height:1.65;color:var(--text-2);max-width:34em;margin:0 0 26px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;font-size:13px;
+  background:var(--panel);
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  border:1px solid var(--hairline);color:var(--text);
+}
+.chip .k{color:var(--text-2);font-size:12px}
+.actions{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 26px;border-radius:999px;border:none;cursor:pointer;
+  font-size:16px;font-weight:600;letter-spacing:-.01em;text-decoration:none;
+  transition:transform .25s var(--spring),background .2s,box-shadow .25s;
+}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 22px -8px rgba(0,113,227,.6)}
+.btn-primary:hover{background:var(--accent-press);transform:translateY(-2px);box-shadow:0 14px 28px -8px rgba(0,113,227,.65)}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:var(--panel);color:var(--accent);border:1px solid var(--hairline);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.btn-ghost:hover{transform:translateY(-2px)}
+.btn-ghost:active{transform:scale(.97)}
+
+/* 右列：毛玻璃档案面板 */
+.panel{
+  border-radius:22px;padding:8px 26px 22px;
+  background:var(--panel);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--hairline);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--top-edge);
+}
+@media (prefers-reduced-transparency:reduce){.panel{background:var(--panel-solid);backdrop-filter:none;-webkit-backdrop-filter:none}}
+.panel-title{
+  font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-2);padding:18px 4px 10px;
+}
+.rel{
+  display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;
+  padding:14px 10px;border-radius:14px;cursor:default;
+  transition:background .25s var(--spring),transform .25s var(--spring);
+}
+.rel:hover{background:rgba(255,255,255,.5)}
+html.dark .rel:hover{background:rgba(255,255,255,.07)}
+.rel:active{transform:scale(.98)}
+.rel .no{
+  font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;color:var(--accent);font-weight:600;
+}
+.rel .rt{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.rel .rt .arrow{color:var(--accent);font-weight:500;padding:0 2px}
+.rel .rd{grid-column:2;font-size:13.5px;color:var(--text-2);line-height:1.5}
+.rel + .rel{border-top:1px solid var(--hairline);border-top-color:var(--hairline)}
+.rel:not(:first-of-type){border-radius:0 0 14px 14px}
+.bottoms{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-top:18px;padding-top:16px;border-top:1px solid var(--hairline);
+}
+.bl{
+  border-radius:14px;padding:13px 16px;background:var(--panel-solid);
+  border:1px solid var(--hairline);
+  transition:transform .25s var(--spring),box-shadow .25s;
+}
+.bl:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(0,0,0,.25)}
+.bl:active{transform:scale(.98)}
+.bl .bt{font-size:14.5px;font-weight:600;letter-spacing:-.01em;margin-bottom:3px}
+.bl .bt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:2px}
+.bl .bd{font-size:12.5px;color:var(--text-2);line-height:1.45}
+
+/* 入场：从当前值弹簧就位，可被打断 */
+.reveal{opacity:0;transform:translateY(18px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .5s ease,transform .7s var(--spring)}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="ambient"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<nav class="toolbar">
+  <a href="works.html">← 返回作品列表</a>
+  <button class="theme-btn" id="themeToggle" type="button" aria-label="切换深浅模式">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+  </button>
+</nav>
+
+<main class="stage">
+  <section>
+    <p class="eyebrow reveal">作品</p>
+    <h1 class="reveal">证鉴</h1>
+    <p class="lead reveal">面向工程教育认证的自评报告审核系统。单份自评报告约二十万字、覆盖七个模块、须逐条对照上百条认证要点，人工审核需要两到三天，且结论难以复核。证鉴把「评价一段文字」换成「核查三组关系」，让每个判断都能分别检验。</p>
+    <div class="meta reveal">
+      <span class="chip"><span class="k">类别</span>智能审核系统</span>
+      <span class="chip"><span class="k">状态</span>已完成</span>
+      <span class="chip"><span class="k">年份</span>2026</span>
+    </div>
+    <div class="actions reveal">
+      <a class="btn btn-primary" href="zhengjian/">访问作品
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="works.html">返回列表</a>
+    </div>
+  </section>
+
+  <section class="panel reveal">
+    <p class="panel-title">核查方式 · 三组关系</p>
+    <div class="rel"><span class="no">01</span><span class="rt">标准 <span class="arrow">↔</span> 声称</span><span class="rd">声称是否与认证标准对齐</span></div>
+    <div class="rel"><span class="no">02</span><span class="rt">声称 <span class="arrow">↔</span> 证据</span><span class="rd">声称是否有证据闭合支撑</span></div>
+    <div class="rel"><span class="no">03</span><span class="rt">证据 <span class="arrow">↔</span> 标准</span><span class="rd">证据是否满足标准要求</span></div>
+    <div class="bottoms">
+      <div class="bl"><div class="bt">可定位</div><div class="bd">结论指向原文确切字符</div></div>
+      <div class="bl"><div class="bt">可复现</div><div class="bd">同类材料得到同类结论</div></div>
+      <div class="bl"><div class="bt">可校验</div><div class="bd">引文可在原文中回查</div></div>
+      <div class="bl"><div class="bt">可合规</div><div class="bd">敏感信息不出本地</div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  function apply(dark){ root.classList.toggle('dark',dark); }
+  apply(false);
+  btn.addEventListener('click',function(){ apply(!root.classList.contains('dark')); });
+  // 入场弹簧：错峰就位（CSS transition 从当前值出发，天然可打断）
+  document.querySelectorAll('.reveal').forEach(function(el,i){
+    setTimeout(function(){ el.classList.add('in'); }, 80+i*70);
+  });
+})();
+</script>
+</body>
+</html>
