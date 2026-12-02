@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理前沿 · 产品说明</title>
+<style>
+  :root{
+    --sky-300:#7DD3FC;
+    --sky-400:#38BDF8;
+    --sky-500:#0EA5E9;
+    --sky-600:#0284C7;
+    --teal-900:#0A4A57;
+    --teal-700:#0E7490;
+
+    --ink:#0F172A;
+    --ink-2:#1E293B;
+    --body:#334155;
+    --muted:#64748B;
+    --faint:#94A3B8;
+
+    --line:#E2E8F0;
+    --line-2:#EDF2F7;
+    --wash:#F8FAFC;
+    --wash-2:#F1F5F9;
+
+    --c-pink:#EC4899;
+    --c-purple:#A855F7;
+    --c-green:#10B981;
+    --c-orange:#F97316;
+    --c-indigo:#6366F1;
+
+    --sans:"Inter","Inter var",-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,"SF Mono",Consolas,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:#fff;
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  p,li,dd{text-wrap:pretty}
+  h1,h2,h3{text-wrap:balance}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:#BAE6FD;color:#082F49}
+
+  .layout{
+    display:grid;
+    grid-template-columns:250px minmax(0,1fr);
+    min-height:100vh;
+  }
+
+  /* ---------- 左栏 ---------- */
+  .rail{
+    position:sticky;
+    top:0;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    border-right:1px solid var(--line);
+    background:linear-gradient(180deg,#FCFDFE 0%,#F8FAFC 100%);
+    padding:26px 0 0;
+  }
+  .rail-brand{
+    padding:0 22px 22px;
+    border-bottom:1px solid var(--line);
+  }
+  .rail-brand .mark{
+    display:flex;align-items:center;gap:9px;
+    font-size:15.5px;font-weight:600;letter-spacing:.02em;
+  }
+  .rail-brand .mark i{
+    width:11px;height:11px;border-radius:2px;display:block;
+    background:linear-gradient(135deg,var(--teal-700),var(--sky-400));
+  }
+  .rail-brand .kind{
+    margin-top:7px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--faint);
+  }
+  .rail-nav{padding:20px 12px;overflow-y:auto;flex:1}
+  .rail-nav .group{
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--faint);
+    padding:0 10px;
+    margin:0 0 9px;
+  }
+  .rail-nav a{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    padding:7px 10px;
+    border-radius:3px;
+    font-size:13.5px;
+    color:var(--muted);
+    transition:background .15s ease,color .15s ease;
+  }
+  .rail-nav a b{
+    font-family:var(--mono);
+    font-size:10.5px;
+    font-weight:400;
+    color:var(--faint);
+    letter-spacing:.02em;
+  }
+  .rail-nav a:hover{background:var(--wash-2);color:var(--ink)}
+  .rail-nav a:hover b{color:var(--sky-600)}
+  .rail-nav a.is-current{
+    background:#EFF9FF;
+    color:var(--sky-600);
+    font-weight:500;
+  }
+  .rail-nav a.is-current b{color:var(--sky-500)}
+  .rail-foot{
+    border-top:1px solid var(--line);
+    padding:16px 22px 22px;
+    margin:0;
+    font-family:var(--mono);
+    font-size:10.5px;
+    line-height:1.9;
+    color:var(--faint);
+    letter-spacing:.03em;
+  }
+  .rail-foot div{display:flex;justify-content:space-between;gap:10px}
+  .rail-foot dt,.rail-foot dd{margin:0}
+  .rail-foot dd{color:var(--muted)}
+
+  /* ---------- 主区 ---------- */
+  .stage{min-width:0}
+
+  /* Hero */
+  .hero{
+    position:relative;
+    overflow:hidden;
+    color:#fff;
+    background:
+      radial-gradient(130% 150% at 90% -20%, rgba(255,255,255,.30) 0%, rgba(255,255,255,0) 52%),
+      linear-gradient(118deg, #08414C 0%, #0E7490 32%, #0EA5E9 68%, #38BDF8 100%);
+  }
+  .hero::after{
+    content:"";
+    position:absolute;inset:0;
+    pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,.075) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size:88px 88px, 88px 88px;
+    mask-image:linear-gradient(to right, rgba(0,0,0,.9), rgba(0,0,0,.1) 78%);
+    -webkit-mask-image:linear-gradient(to right, rgba(0,0,0,.9), rgba(0,0,0,.1) 78%);
+  }
+  .hero-inner{
+    position:relative;z-index:1;
+    max-width:1180px;
+    padding:56px 56px 0;
+  }
+  .crumb{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.62);
+  }
+  .crumb em{font-style:normal;color:rgba(255,255,255,.34)}
+  .hero h1{
+    margin:22px 0 0;
+    font-size:58px;
+    line-height:1.06;
+    font-weight:600;
+    letter-spacing:-.025em;
+    color:#fff;
+  }
+  .hero .latin{
+    margin:14px 0 0;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    color:var(--sky-300);
+  }
+  .hero .sub{
+    margin:20px 0 0;
+    font-size:19px;
+    line-height:1.7;
+    font-weight:400;
+    color:rgba(255,255,255,.94);
+  }
+  .hero .lede{
+    margin:14px 0 0;
+    max-width:62ch;
+    font-size:14.5px;
+    line-height:1.95;
+    color:rgba(255,255,255,.76);
+  }
+  .hero-spec{
+    position:relative;z-index:1;
+    max-width:1180px;
+    margin-top:44px;
+    padding:0 56px;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid rgba(255,255,255,.22);
+  }
+  .hero-spec div{
+    padding:16px 0 20px;
+    border-right:1px solid rgba(255,255,255,.14);
+  }
+  .hero-spec div:last-child{border-right:0}
+  .hero-spec div:not(:first-child){padding-left:22px}
+  .hero-spec dt{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.5);
+    margin:0 0 5px;
+  }
+  .hero-spec dd{
+    margin:0;
+    font-family:var(--mono);
+    font-size:13px;
+    color:#fff;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.01em;
+  }
+
+  /* 三栏正文 */
+  .grid{
+    max-width:1180px;
+    padding:0 56px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 196px;
+    gap:0 64px;
+  }
+  .doc{padding:0 0 96px;min-width:0}
+
+  /* 章节头 */
+  section{scroll-margin-top:28px}
+  .sec{padding-top:60px}
+  .sec-head{
+    display:flex;align-items:baseline;gap:14px;
+    border-top:1px solid var(--ink);
+    padding-top:14px;
+  }
+  .sec-head .no{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    color:var(--sky-600);
+    font-weight:500;
+  }
+  .sec-head h2{
+    margin:0;
+    font-size:25px;
+    line-height:1.4;
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .sec-head .en{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--faint);
+    white-space:nowrap;
+  }
+  .sec > p{
+    margin:16px 0 0;
+    max-width:66ch;
+    color:var(--body);
+    font-size:14.5px;
+    line-height:1.95;
+  }
+  .sec > p.note{
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.85;
+  }
+  strong{font-weight:600;color:var(--ink)}
+  code{
+    font-family:var(--mono);
+    font-size:.88em;
+    background:var(--wash-2);
+    border:1px solid var(--line-2);
+    border-radius:2px;
+    padding:1px 5px;
+    color:var(--ink-2);
+    white-space:nowrap;
+  }
+
+  /* 指标网格 */
+  .metrics{
+    margin-top:30px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .metric{
+    background:#fff;
+    padding:20px 20px 18px;
+  }
+  .metric dt{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--faint);
+    margin:0 0 10px;
+  }
+  .metric dd{margin:0}
+  .metric .num{
+    font-family:var(--mono);
+    font-size:30px;
+    line-height:1.1;
+    font-weight:500;
+    letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;
+    color:var(--ink);
+  }
+  .metric .num small{
+    font-size:12px;
+    font-weight:400;
+    letter-spacing:.06em;
+    color:var(--muted);
+    margin-left:6px;
+  }
+  .metric .cap{
+    margin-top:8px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    line-height:1.85;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .metric .cap b{color:var(--sky-600);font-weight:500}
+
+  /* 表格 */
+  .tbl-wrap{margin-top:26px;border-top:1px solid var(--line)}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  thead th{
+    text-align:left;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--faint);
+    font-weight:400;
+    padding:10px 14px 10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:13px 14px 13px 0;
+    border-bottom:1px solid var(--line-2);
+    color:var(--body);
+    vertical-align:top;
+    line-height:1.75;
+  }
+  tbody tr:last-child td{border-bottom:1px solid var(--line)}
+  td.k{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink);
+    white-space:nowrap;
+    letter-spacing:.01em;
+  }
+  td.k s{text-decoration:none;color:var(--sky-600)}
+  td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+  td .dim{color:var(--muted);font-size:12.5px}
+
+  /* 规格代码块 */
+  .spec-block{
+    margin-top:26px;
+    border:1px solid var(--line);
+    background:#FCFDFE;
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:2.1;
+    padding:16px 20px;
+    color:var(--ink-2);
+    overflow-x:auto;
+  }
+  .spec-block .lbl{
+    display:block;
+    font-size:10.5px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--faint);
+    margin-bottom:8px;
+  }
+  .spec-block .row{display:grid;grid-template-columns:104px 1fr;gap:14px}
+  .spec-block .row i{font-style:normal;color:var(--faint)}
+  .spec-block .row b{font-weight:400;color:var(--ink)}
+
+  /* 流水线 */
+  .pipe{list-style:none;margin:28px 0 0;padding:0;counter-reset:step}
+  .pipe li{
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr);
+    gap:0 20px;
+    padding:20px 0 22px;
+    border-bottom:1px solid var(--line-2);
+  }
+  .pipe li:first-child{border-top:1px solid var(--line)}
+  .pipe .idx{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--sky-600);
+    padding-top:3px;
+    letter-spacing:.06em;
+  }
+  .pipe h3{
+    margin:0;
+    font-size:15.5px;
+    font-weight:600;
+    letter-spacing:.01em;
+  }
+  .pipe p{
+    margin:8px 0 0;
+    font-size:13.8px;
+    line-height:1.9;
+    color:var(--body);
+    max-width:64ch;
+  }
+  .pipe .meta{
+    margin-top:11px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 14px;
+    font-family:var(--mono);
+    font-size:10.5px;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+  .pipe .meta span::before{content:"▪";color:var(--sky-400);margin-right:6px}
+  .sub-tables{
+    margin-top:16px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:22px;
+  }
+  .sub-tables table{font-size:12.5px}
+  .sub-tables thead th{padding:8px 10px 8px 0;font-size:10px}
+  .sub-tables tbody td{padding:9px 10px 9px 0}
+  .sub-tables caption{
+    caption-side:top;
+    text-align:left;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--faint);
+    padding-bottom:4px;
+  }
+
+  /* 分类 */
+  .spectrum{
+    margin-top:26px;
+    display:flex;
+    height:3px;
+  }
+  .spectrum i{flex:1}
+  .cats{
+    margin-top:2px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border-top:1px solid var(--line);
+  }
+  .cat{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:15px 0 15px;
+    border-bottom:1px solid var(--line-2);
+  }
+  .cat:nth-child(odd){padding-right:24px}
+  .cat:nth-child(even){padding-left:24px;border-left:1px solid var(--line-2)}
+  .cat .sw{
+    width:9px;height:9px;
+    border-radius:2px;
+    flex:none;
+  }
+  .cat .no{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--faint);
+    width:16px;
+    flex:none;
+  }
+  .cat .nm{font-size:14px;color:var(--ink-2);letter-spacing:.01em}
+  .cat .en{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:#CBD5E1;
+  }
+
+  /* 质量控制 */
+  .qc{display:grid;gap:0;margin-top:26px;border-top:1px solid var(--line)}
+  .qc-row{
+    display:grid;
+    grid-template-columns:184px minmax(0,1fr);
+    gap:24px;
+    padding:16px 0;
+    border-bottom:1px solid var(--line-2);
+  }
+  .qc-row dt{
+    font-size:13.5px;
+    font-weight:600;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+  .qc-row dt span{
+    display:block;
+    font-family:var(--mono);
+    font-size:10.5px;
+    font-weight:400;
+    letter-spacing:.12em;
+    color:var(--faint);
+    margin-top:4px;
+    text-transform:uppercase;
+  }
+  .qc-row dd{
+    margin:0;
+    max-width:62ch;
+    font-size:13.8px;
+    line-height:1.9;
+    color:var(--body);
+  }
+
+  /* 阅读端 */
+  .cols2{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:36px;
+    margin-top:30px;
+  }
+  .col h3{
+    margin:0;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--faint);
+    font-weight:400;
+    padding-bottom:9px;
+    border-bottom:1px solid var(--line);
+  }
+  .col ul{list-style:none;margin:0;padding:0}
+  .col li{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line-2);
+    font-size:13.8px;
+    color:var(--ink-2);
+  }
+  .col li code{
+    background:none;border:0;padding:0;
+    font-size:11px;
+    color:var(--sky-600);
+    width:54px;
+    flex:none;
+  }
+  .col li em{
+    font-style:normal;
+    margin-left:auto;
+    font-size:12px;
+    color:var(--muted);
+  }
+  .perm{
+    margin-top:28px;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:16px 0;
+    display:grid;
+    grid-template-columns:184px minmax(0,1fr);
+    gap:24px;
+  }
+  .perm dt{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--faint);
+    padding-top:3px;
+  }
+  .perm dd{margin:0;font-size:13.5px;line-height:1.9;color:var(--body)}
+
+  /* 右栏 TOC */
+  .toc{position:relative}
+  .toc-in{
+    position:sticky;
+    top:34px;
+    padding-top:60px;
+    font-size:12.5px;
+  }
+  .toc-in .h{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.15em;
+    text-transform:uppercase;
+    color:var(--faint);
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .toc-in ol{list-style:none;margin:12px 0 0;padding:0}
+  .toc-in li a{
+    display:flex;
+    gap:9px;
+    padding:6px 0;
+    color:var(--muted);
+    line-height:1.6;
+    transition:color .15s ease;
+  }
+  .toc-in li a b{
+    font-family:var(--mono);
+    font-size:10.5px;
+    font-weight:400;
+    color:#CBD5E1;
+    padding-top:1px;
+  }
+  .toc-in li a:hover{color:var(--sky-600)}
+  .toc-in li a:hover b{color:var(--sky-400)}
+  .toc-in .anchor{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    font-family:var(--mono);
+    font-size:10.5px;
+    line-height:1.9;
+    color:var(--faint);
+    letter-spacing:.03em;
+  }
+
+  /* 页脚 */
+  .foot{
+    max-width:1180px;
+    margin:0 auto;
+    padding:26px 56px 40px;
+    border-top:1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    gap:20px;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.05em;
+    color:var(--faint);
+  }
+  .foot .say{color:var(--muted);font-family:var(--sans);font-size:12.5px;letter-spacing:.04em}
+  .foot .sp{margin-left:auto}
+
+  /* 响应式 */
+  @media (max-width:1180px){
+    .grid{grid-template-columns:minmax(0,1fr);gap:0}
+    .toc{display:none}
+    .hero-inner,.hero-spec,.grid,.foot{padding-left:40px;padding-right:40px}
+  }
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    .rail{
+      position:static;height:auto;
+      border-right:0;border-bottom:1px solid var(--line);
+      padding-top:18px;
+    }
+    .rail-nav{display:flex;flex-wrap:wrap;gap:2px;padding:12px 12px 14px;overflow:visible}
+    .rail-nav .group{width:100%;margin-bottom:4px}
+    .rail-nav a{padding:5px 9px;font-size:12.5px}
+    .rail-nav a b{display:none}
+    .rail-foot{display:none}
+    .hero h1{font-size:42px}
+    .hero-spec{grid-template-columns:repeat(2,1fr)}
+    .hero-spec div:nth-child(2){border-right:0}
+    .hero-spec div:nth-child(3),.hero-spec div:nth-child(4){border-top:1px solid rgba(255,255,255,.14)}
+    .hero-spec div:nth-child(3){padding-left:0}
+    .hero-inner,.hero-spec,.grid,.foot{padding-left:24px;padding-right:24px}
+    .metrics{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:620px){
+    .hero h1{font-size:34px}
+    .hero .sub{font-size:16px}
+    .metrics{grid-template-columns:1fr}
+    .cats{grid-template-columns:1fr}
+    .cat:nth-child(even){padding-left:0;border-left:0}
+    .cat:nth-child(odd){padding-right:0}
+    .sub-tables,.cols2{grid-template-columns:1fr}
+    .qc-row,.perm{grid-template-columns:1fr;gap:8px}
+    td.k{white-space:normal}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============ 左栏导航 ============ -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <div class="mark"><i></i>管理前沿</div>
+      <div class="kind">Product Specification</div>
+    </div>
+
+    <nav class="rail-nav">
+      <p class="group">文档目录</p>
+      <a class="is-current" href="#overview"><b>01</b>概览</a>
+      <a href="#metrics"><b>02</b>数据指标</a>
+      <a href="#architecture"><b>03</b>技术架构</a>
+      <a href="#pipeline"><b>04</b>处理流水线</a>
+      <a href="#taxonomy"><b>05</b>分类体系</a>
+      <a href="#quality"><b>06</b>质量控制</a>
+      <a href="#reading"><b>07</b>阅读端</a>
+    </nav>
+
+    <dl class="rail-foot">
+      <div><dt>资料范围</dt><dd>产品现状</dd></div>
+      <div><dt>更新</dt><dd>2026-12</dd></div>
+      <div><dt>时区</dt><dd>UTC+8</dd></div>
+    </dl>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="stage">
+
+    <!-- Hero -->
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="crumb">产品说明 <em>/</em> 信息整合平台 <em>/</em> 管理学</div>
+        <h1>管理前沿</h1>
+        <p class="latin">Management Frontiers</p>
+        <p class="sub">基于 AI 的管理学科信息整合平台</p>
+        <p class="lede">
+          从管理学期刊、商学院与实践机构信源中筛选值得关注的研究与动态，将同一事件的多篇报道自动归组，
+          每日 08:00 输出管理学日报。
+        </p>
+      </div>
+      <dl class="hero-spec">
+        <div><dt>日报</dt><dd>每日 08:00</dd></div>
+        <div><dt>周报</dt><dd>每周一 10:00</dd></div>
+        <div><dt>月报</dt><dd>每月 1 日 10:30</dd></div>
+        <div><dt>时区</dt><dd>北京时间 UTC+8</dd></div>
+      </dl>
+    </header>
+
+    <div class="grid">
+      <article class="doc">
+
+        <!-- 01 概览 -->
+        <section class="sec" id="overview">
+          <div class="sec-head">
+            <span class="no">01</span>
+            <h2>概览</h2>
+            <span class="en">Overview</span>
+          </div>
+          <p>
+            平台面向管理学领域的研究者与从业者，处理对象为公开可获取的期刊论文、商学院成果、咨询机构报告与行业媒体内容。
+            系统以固定节奏采集信源，对每篇内容执行结构抽取、双次评分与事件归组，最终以日报、周报、月报三种周期成刊。
+          </p>
+          <p>
+            内容的生产由两部分构成：结构化字段与筛选结论由模型完成，成刊排版与去重由规则算法完成。
+            两者职责分离，使每日发刊不依赖模型可用性，模型仅影响候选内容的取舍与周报、月报的总述文字。
+          </p>
+          <p class="note">
+            站内标语：值得关注的管理学研究与实践。
+          </p>
+        </section>
+
+        <!-- 02 数据指标 -->
+        <section class="sec" id="metrics">
+          <div class="sec-head">
+            <span class="no">02</span>
+            <h2>数据指标</h2>
+            <span class="en">Metrics</span>
+          </div>
+          <p>以下数值为当前运行实例的统计结果。</p>
+
+          <dl class="metrics">
+            <div class="metric">
+              <dt>Sources</dt>
+              <dd>
+                <span class="num">146<small>个</small></span>
+                <p class="cap">在用信源<br>RSS <b>34</b> · JSON 列表 <b>63</b> · 网页列表 <b>49</b></p>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Articles</dt>
+              <dd>
+                <span class="num">16,265<small>篇</small></span>
+                <p class="cap">已收录文章</p>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Event Groups</dt>
+              <dd>
+                <span class="num">882<small>个</small></span>
+                <p class="cap">归组事件</p>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Publications</dt>
+              <dd>
+                <span class="num">8,985<small>条</small></span>
+                <p class="cap">发布记录</p>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Categories</dt>
+              <dd>
+                <span class="num">10<small>个</small></span>
+                <p class="cap">内容分类</p>
+              </dd>
+            </div>
+            <div class="metric">
+              <dt>Cadence</dt>
+              <dd>
+                <span class="num">08:00</span>
+                <p class="cap">日报发布 · 每日<br>周报 周一 10:00 · 月报 1 日 10:30</p>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 03 技术架构 -->
+        <section class="sec" id="architecture">
+          <div class="sec-head">
+            <span class="no">03</span>
+            <h2>技术架构</h2>
+            <span class="en">Architecture</span>
+          </div>
+          <p>
+            系统由五个容器经 Docker Compose 编排，采集、分析与发布职责分离。
+            <code>worker</code> 承载定时采集、模型分析与成刊任务，可按负载横向扩容；
+            <code>api</code> 提供后端 HTTP 接口；<code>web</code> 负责服务端渲染；
+            <code>db</code> 为唯一持久化存储；<code>setup</code> 在启动阶段完成数据库迁移与种子数据写入后退出。
+          </p>
+
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr><th style="width:96px">服务</th><th>职责</th><th style="width:176px">技术</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="k">api</td>
+                  <td>后端 HTTP 接口</td>
+                  <td class="k dim">Fastify</td>
+                </tr>
+                <tr>
+                  <td class="k">worker</td>
+                  <td>定时采集、LLM 分析、日报生成，可横向扩容</td>
+                  <td class="k dim">pg-boss</td>
+                </tr>
+                <tr>
+                  <td class="k">web</td>
+                  <td>前端服务端渲染</td>
+                  <td class="k dim">React Router v7</td>
+                </tr>
+                <tr>
+                  <td class="k">db</td>
+                  <td>主数据库</td>
+                  <td class="k dim">PostgreSQL 17</td>
+                </tr>
+                <tr>
+                  <td class="k">setup</td>
+                  <td>数据库迁移与种子数据，执行完成即退出</td>
+                  <td class="k dim">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="spec-block">
+            <span class="lbl">Runtime</span>
+            <div class="row"><i>language</i><b>Node.js 24 · TypeScript</b></div>
+            <div class="row"><i>frontend</i><b>React Router v7 · Vite · Tailwind</b></div>
+            <div class="row"><i>database</i><b>PostgreSQL 17</b></div>
+            <div class="row"><i>queue</i><b>pg-boss</b></div>
+            <div class="row"><i>orchestration</i><b>Docker Compose · 5 services</b></div>
+          </div>
+        </section>
+
+        <!-- 04 流水线 -->
+        <section class="sec" id="pipeline">
+          <div class="sec-head">
+            <span class="no">04</span>
+            <h2>处理流水线</h2>
+            <span class="en">Pipeline</span>
+          </div>
+          <p>每篇进入系统的内容依次经过五个阶段，任一阶段未通过则终止后续处理。</p>
+
+          <ol class="pipe">
+            <li>
+              <div class="idx">01</div>
+              <div>
+                <h3>采集</h3>
+                <p>146 个信源按各自设定频率抓取，适配器覆盖 RSS、JSON API 与网页列表三种来源形态。</p>
+                <div class="meta"><span>频率按信源配置</span><span>适配器 3 类</span></div>
+              </div>
+            </li>
+            <li>
+              <div class="idx">02</div>
+              <div>
+                <h3>结构抽取</h3>
+                <p>模型抽取分类、标签、主体机构与事件事实，仅产出结构化字段，不撰写面向读者的文字。</p>
+                <div class="meta"><span>分类</span><span>标签</span><span>主体机构</span><span>事件事实</span></div>
+              </div>
+            </li>
+            <li>
+              <div class="idx">03</div>
+              <div>
+                <h3>精选评分</h3>
+                <p>
+                  每篇文章由模型独立打分两次，单次区间 0–100，两次之和达到门槛方可入选。
+                  门槛先按信源分级设定，再按信源类别上抬。
+                </p>
+                <div class="sub-tables">
+                  <table>
+                    <caption>按信源分级</caption>
+                    <thead><tr><th>分级</th><th style="width:64px">门槛</th></tr></thead>
+                    <tbody>
+                      <tr><td class="k">T1 官方一手</td><td class="n">60</td></tr>
+                      <tr><td class="k">T1.5 官方账号</td><td class="n">65</td></tr>
+                      <tr><td class="k">T2 媒体与个人</td><td class="n">76</td></tr>
+                    </tbody>
+                  </table>
+                  <table>
+                    <caption>按信源类别</caption>
+                    <thead><tr><th>类别</th><th style="width:64px">门槛</th></tr></thead>
+                    <tbody>
+                      <tr><td class="k">学术期刊</td><td class="n">66</td></tr>
+                      <tr><td class="k">实践机构</td><td class="n">62</td></tr>
+                      <tr><td class="k">媒体与评论</td><td class="n">76</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </li>
+            <li>
+              <div class="idx">04</div>
+              <div>
+                <h3>事件归组</h3>
+                <p>
+                  判断新报道与已有事实的关系：同一次发生、同一事件的进展，或无关；
+                  并判断被同一篇报道连接的两个事件是否属于同一事件。通过判定的报道并入同一事件，共享事件页。
+                </p>
+                <div class="meta"><span>关系判定 3 类</span><span>事件间合并判定</span></div>
+              </div>
+            </li>
+            <li>
+              <div class="idx">05</div>
+              <div>
+                <h3>成刊发布</h3>
+                <p>日报由规则算法生成，不依赖模型；周报与月报的总述文字由模型撰写。</p>
+                <div class="meta"><span>日报 规则生成</span><span>周报 / 月报 模型总述</span></div>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <!-- 05 分类体系 -->
+        <section class="sec" id="taxonomy">
+          <div class="sec-head">
+            <span class="no">05</span>
+            <h2>分类体系</h2>
+            <span class="en">Taxonomy</span>
+          </div>
+          <p>
+            内容划分为十个分类。每个分类配置明确的收录边界与相邻类别的分界说明，作为模型归类的约束条件；
+            边界重叠或归属不确定的内容由干预流程处理。
+          </p>
+
+          <div class="spectrum" aria-hidden="true">
+            <i style="background:#6366F1"></i>
+            <i style="background:#A855F7"></i>
+            <i style="background:#EC4899"></i>
+            <i style="background:#F97316"></i>
+            <i style="background:#10B981"></i>
+            <i style="background:#6366F1"></i>
+            <i style="background:#A855F7"></i>
+            <i style="background:#EC4899"></i>
+            <i style="background:#F97316"></i>
+            <i style="background:#10B981"></i>
+          </div>
+
+          <div class="cats">
+            <div class="cat"><span class="sw" style="background:#6366F1"></span><span class="no">01</span><span class="nm">战略与治理</span><span class="en">Strategy</span></div>
+            <div class="cat"><span class="sw" style="background:#A855F7"></span><span class="no">02</span><span class="nm">组织与领导</span><span class="en">Organization</span></div>
+            <div class="cat"><span class="sw" style="background:#EC4899"></span><span class="no">03</span><span class="nm">人才与组织行为</span><span class="en">Talent</span></div>
+            <div class="cat"><span class="sw" style="background:#F97316"></span><span class="no">04</span><span class="nm">市场与增长</span><span class="en">Growth</span></div>
+            <div class="cat"><span class="sw" style="background:#10B981"></span><span class="no">05</span><span class="nm">运营与供应链</span><span class="en">Operations</span></div>
+            <div class="cat"><span class="sw" style="background:#6366F1"></span><span class="no">06</span><span class="nm">财务与金融</span><span class="en">Finance</span></div>
+            <div class="cat"><span class="sw" style="background:#A855F7"></span><span class="no">07</span><span class="nm">创新与创业</span><span class="en">Innovation</span></div>
+            <div class="cat"><span class="sw" style="background:#EC4899"></span><span class="no">08</span><span class="nm">研究与论文</span><span class="en">Research</span></div>
+            <div class="cat"><span class="sw" style="background:#F97316"></span><span class="no">09</span><span class="nm">政策与可持续</span><span class="en">Policy</span></div>
+            <div class="cat"><span class="sw" style="background:#10B981"></span><span class="no">10</span><span class="nm">方法与观点</span><span class="en">Methods</span></div>
+          </div>
+        </section>
+
+        <!-- 06 质量控制 -->
+        <section class="sec" id="quality">
+          <div class="sec-head">
+            <span class="no">06</span>
+            <h2>质量控制</h2>
+            <span class="en">Quality Control</span>
+          </div>
+          <p>筛选结论的可解释性由五项机制共同保证，全部过程留痕，可回溯至具体调用与判定。</p>
+
+          <dl class="qc">
+            <div class="qc-row">
+              <dt>双重独立评分<span>Dual Scoring</span></dt>
+              <dd>同一篇文章由模型独立打分两次，两次结果分别记录。两次之和达到门槛方入选，用于抑制单次判断的随机偏差。</dd>
+            </div>
+            <div class="qc-row">
+              <dt>信源分级制度<span>Source Tiers</span></dt>
+              <dd>信源分为 T1 官方一手、T1.5 官方账号、T2 媒体与个人三级，分级决定入选门槛，官方一手内容以更低门槛进入候选。</dd>
+            </div>
+            <div class="qc-row">
+              <dt>内容识别<span>Content Typing</span></dt>
+              <dd>模型先判定内容类型——研究论文、行业事件、政策变化、战略分析、方法实践、观点评论、教程解释——不同类型采用不同评分权重。</dd>
+            </div>
+            <div class="qc-row">
+              <dt>熔断与回执<span>Billing &amp; Receipts</span></dt>
+              <dd>每次付费调用生成回执，失败按类型分类处理；同一逻辑请求不重复计费，异常调用可据此对账。</dd>
+            </div>
+            <div class="qc-row">
+              <dt>模型回退链<span>Fallback Chain</span></dt>
+              <dd>可配置有序端点列表，主端点失败时自动切换至下一端点，单点故障不阻断当日发刊。</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- 07 阅读端 -->
+        <section class="sec" id="reading">
+          <div class="sec-head">
+            <span class="no">07</span>
+            <h2>阅读端与管理</h2>
+            <span class="en">Interfaces</span>
+          </div>
+          <p>同一份内容以四种公开形态发布，读者可按使用场景选择；后台提供信源、内容与运行状态的管理能力。</p>
+
+          <div class="cols2">
+            <div class="col">
+              <h3>公开接口</h3>
+              <ul>
+                <li><code>web</code>网页<em>日报 / 周报 / 月报</em></li>
+                <li><code>rss</code>RSS<em>订阅输出</em></li>
+                <li><code>mcp</code>MCP<em>模型上下文接入</em></li>
+                <li><code>agent</code>Agent 接口<em>程序化检索</em></li>
+              </ul>
+            </div>
+            <div class="col">
+              <h3>后台管理</h3>
+              <ul>
+                <li><code>source</code>信源管理<em>入库 / 频率 / 分级</em></li>
+                <li><code>content</code>内容干预<em>归类 / 取舍</em></li>
+                <li><code>ops</code>运行监控<em>任务 / 队列</em></li>
+                <li><code>eval</code>模型与评测<em>端点 / 回退链</em></li>
+                <li><code>audit</code>审计日志<em>操作留痕</em></li>
+              </ul>
+            </div>
+          </div>
+
+          <dl class="perm">
+            <dt>Access Control</dt>
+            <dd>后台采用会话与 CSRF 双重校验，所有人工操作写入审计日志，包含操作人、对象与时间。</dd>
+          </dl>
+        </section>
+
+      </article>
+
+      <!-- 右栏 TOC -->
+      <aside class="toc">
+        <div class="toc-in">
+          <p class="h">本页目录</p>
+          <ol>
+            <li><a href="#overview"><b>01</b>概览</a></li>
+            <li><a href="#metrics"><b>02</b>数据指标</a></li>
+            <li><a href="#architecture"><b>03</b>技术架构</a></li>
+            <li><a href="#pipeline"><b>04</b>处理流水线</a></li>
+            <li><a href="#taxonomy"><b>05</b>分类体系</a></li>
+            <li><a href="#quality"><b>06</b>质量控制</a></li>
+            <li><a href="#reading"><b>07</b>阅读端与管理</a></li>
+          </ol>
+          <p class="anchor">
+            Spec · 2026-12<br>
+            UTC+8
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="foot">
+      <span class="say">值得关注的管理学研究与实践</span>
+      <span class="sp">管理前沿 · 产品说明</span>
+    </footer>
+  </div>
+</div>
+<script>
+(function(){
+  var navLinks = [].slice.call(document.querySelectorAll('.rail-nav a'));
+  var secs = navLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function sync(){
+    var mark = window.scrollY + 140;
+    var idx = 0;
+    for (var i = 0; i < secs.length; i++){
+      if (secs[i] && secs[i].offsetTop <= mark) idx = i;
+    }
+    navLinks.forEach(function(a, i){
+      a.classList.toggle('is-current', i === idx);
+    });
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+</script>
+</body>
+</html>

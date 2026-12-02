@@ -52,6 +52,10 @@ const CARD_LOGOS = {
     g: 'linear-gradient(180deg,#ff9d7a,#f7674a)',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1.2 6L17 12v2H7v-2l3.2-3z"/><path d="M12 14v7"/></svg>'
   },
+  'guanlihot': { // 管理HOT：火焰 = HOT 即视觉母题，琥珀橙与现有冷色系拉开
+    g: 'linear-gradient(180deg,#ffb340,#ff6b2c)',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d=\"M12 21a5.5 5.5 0 0 0 5.5-5.5c0-3.5-3-5-4.2-9.5-1.6 2.2-2.3 3.8-2.3 5.5 0 1-.5 1.8-1.3 1.8-.9 0-1.5-.8-1.5-2-1 1.5-1.7 3-1.7 4.7A5.5 5.5 0 0 0 12 21z\"/></svg>'
+  },
   // —— 风格 ——
   'apple-design': { // Apple 风格：嵌套圆角方 = squircle 母题本身
     g: 'linear-gradient(180deg,#9aa4bd,#5c6884)',
