@@ -56,6 +56,11 @@ const CARD_LOGOS = {
   'apple-design': { // Apple 风格：嵌套圆角方 = squircle 母题本身
     g: 'linear-gradient(180deg,#9aa4bd,#5c6884)',
     svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><rect x="8.5" y="8.5" width="7" height="7" rx="2.2"/></svg>'
+  },
+  // —— 课程 ——
+  'agent-design-book': { // 智能体设计与应用：摊开的书 = 课程与著作
+    g: 'linear-gradient(180deg,#3fd08b,#0fa465)',
+    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h5.7a3.8 3.8 0 0 1 3.8 3.8V20a3 3 0 0 0-3-2.8H2.5z"/><path d="M21.5 4h-5.7A3.8 3.8 0 0 0 12 7.8V20a3 3 0 0 1 3-2.8h6.5z"/></svg>'
   }
 };
 
