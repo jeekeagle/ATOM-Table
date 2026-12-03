@@ -317,8 +317,8 @@ html.light .detail-actions{--line-c:#0000001f}
     +(hasRepo?'<div class="field"><span class="label">仓库</span><span class="text">'+s.github.replace('https://','')+'</span></div>':'');
   var EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
   var BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>';
-  var actionsHtml=(hasRepo?'<a class="action-btn primary" href="'+s.github+'" target="_blank" rel="noreferrer">'+EXT+'GitHub 仓库</a>':'')
-    +(s.intro?'<a class="action-btn primary" href="'+s.intro+'" target="_blank" rel="noreferrer">'+EXT+'介绍网页</a>':'')
+  var actionsHtml=(hasRepo?'<a class="action-btn primary" href="'+s.github+'" target="_blank" rel="noopener">'+EXT+'GitHub 仓库</a>':'')
+    +(s.intro?'<a class="action-btn primary" href="'+s.intro+'" target="_blank" rel="noopener">'+EXT+'介绍网页</a>':'')
     +'<a class="action-btn" href="skills.html">'+BACK+'返回列表</a>';
   root.innerHTML=
     '<span class="label">技能</span>'

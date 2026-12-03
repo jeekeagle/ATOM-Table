@@ -266,6 +266,12 @@ html.light .courses-grid .card-link:hover{box-shadow:0 22px 44px -26px #00000038
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="sharecode.js"></script>
+<link rel="preconnect" href="https://agent-design-book.app.workbuddy.host" crossorigin>
+<link rel="dns-prefetch" href="https://agent-design-book.app.workbuddy.host">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://fonts.gstatic.com">
 </head>
 <body>
 
@@ -368,7 +374,7 @@ function renderGrid(){
   list.forEach(function(c,i){
     html+='<div class="card-tilt card-tilt-parallax"><div class="card-tilt-inner">'
       +'<div class="card '+themes[i%4]+' rounded">'
-      +'<a class="card-link" href="'+c.link+'" target="_blank" rel="noreferrer">'
+      +'<a class="card-link" href="'+c.link+'" target="_blank" rel="noopener">'
       +'<div class="card-head"><span class="card-name">'+esc(c.name)+'</span>'
       +(c.subtitle?'<span class="card-subtitle">'+esc(c.subtitle)+'</span>':'')
       +cardLogo(c.id, c.name)+'</div>'

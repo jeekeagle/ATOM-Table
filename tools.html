@@ -373,7 +373,7 @@ function renderGrid(){
   list.forEach(function(t,i){
     html+='<div class="card-tilt card-tilt-parallax"><div class="card-tilt-inner">'
       +'<div class="card '+themes[i%4]+' rounded">'
-      +'<a class="card-link" href="'+t.homepage+'" target="_blank" rel="noreferrer">'
+      +'<a class="card-link" href="'+t.homepage+'" target="_blank" rel="noopener">'
       +'<div class="tools-head">'+cardLogo(t.id, t.category)+'<div class="field"><span class="label">'+esc(t.category||'\u5de5\u5177')+'</span><span class="text">'+esc(t.name)+'</span></div></div>'
       +'<hr class="card-separator">'
       +'<p class="card-desc">'+esc(t.desc)+'</p>'
