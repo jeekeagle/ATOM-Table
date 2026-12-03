@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>做Vibe Coding 产品的四步法</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F5F8FB;
+    --border: #D9E3EC;
+    --accent: #1B6FB0;
+    --accent-l: #B9D7EC;
+    --ink: #12212F;
+    --secondary: #4A6B8A;
+    --body: #33475B;
+    --muted: #5B7C9B;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { min-height: 100%; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(27, 111, 176, 0.06), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 100% 100%, rgba(27, 111, 176, 0.04), transparent 70%);
+    color: var(--body);
+    font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    justify-content: center;
+  }
+
+  .slide {
+    width: 100%;
+    max-width: 1400px;
+    min-height: 100vh;
+    padding: clamp(32px, 5vw, 64px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(24px, 3.5vh, 40px);
+  }
+
+  /* 标题区 */
+  .head { flex: none; }
+
+  .kicker {
+    font-size: clamp(12px, 1.1vw, 15px);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    margin-bottom: clamp(10px, 1.4vh, 16px);
+  }
+
+  h1 {
+    font-size: clamp(28px, 3.1vw, 42px);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .rule {
+    width: 88px;
+    height: 3px;
+    background: var(--accent);
+    margin-top: clamp(14px, 2vh, 20px);
+    border-radius: 2px;
+  }
+
+  /* 四步流程 */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .step {
+    flex: 1 1 0;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: clamp(18px, 2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+    opacity: 0;
+    animation: fadeUp .6s ease forwards;
+  }
+
+  .step:nth-child(1) { animation-delay: .05s; }
+  .step:nth-child(3) { animation-delay: .18s; }
+  .step:nth-child(5) { animation-delay: .31s; }
+  .step:nth-child(7) { animation-delay: .44s; }
+
+  .step:hover {
+    transform: translateY(-6px);
+    border-color: var(--accent);
+    box-shadow: 0 16px 40px rgba(27, 45, 70, .12);
+  }
+
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: clamp(14px, 2vh, 20px);
+  }
+
+  .num {
+    font-size: clamp(34px, 3.4vw, 46px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon {
+    width: clamp(38px, 3.6vw, 48px);
+    height: clamp(38px, 3.6vw, 48px);
+    border-radius: 10px;
+    background: rgba(99, 167, 212, .12);
+    border: 1px solid rgba(99, 167, 212, .28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+
+  .icon svg {
+    width: 55%;
+    height: 55%;
+    stroke: var(--accent);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .step h2 {
+    font-size: clamp(19px, 1.8vw, 25px);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .step .sub {
+    font-size: clamp(12px, 1.05vw, 14px);
+    color: var(--secondary);
+    margin-bottom: clamp(14px, 2vh, 20px);
+  }
+
+  .points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(9px, 1.3vh, 14px);
+  }
+
+  .points li {
+    position: relative;
+    padding-left: 16px;
+    font-size: clamp(14px, 1.25vw, 17px);
+    line-height: 1.5;
+    color: var(--body);
+  }
+
+  .points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: .72em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .arrow {
+    width: clamp(24px, 3vw, 44px);
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+  }
+
+  .arrow svg {
+    width: 100%;
+    max-width: 26px;
+    height: auto;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 结论条 */
+  .conclusion {
+    flex: none;
+    background: var(--accent);
+    border-radius: 8px;
+    padding: clamp(16px, 2.2vh, 22px) clamp(18px, 2vw, 26px);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: #FFFFFF;
+    font-size: clamp(14px, 1.3vw, 18px);
+    line-height: 1.5;
+  }
+
+  .conclusion .lead {
+    font-weight: 700;
+    flex: none;
+  }
+
+  .note {
+    flex: none;
+    font-size: clamp(12px, 1.05vw, 14px);
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step { animation: none; opacity: 1; }
+    .step:hover { transform: none; }
+  }
+
+  @media (max-width: 900px) {
+    .slide { justify-content: flex-start; }
+    .flow { flex-direction: column; }
+    .arrow { width: 100%; height: 34px; transform: rotate(90deg); }
+    .step { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <main class="slide">
+
+    <header class="head">
+      <div class="kicker">VIBE CODING · 产品实践经验</div>
+      <h1>做Vibe Coding 产品的四步法</h1>
+      <div class="rule"></div>
+    </header>
+
+    <section class="flow" aria-label="Vibe Coding 产品落地的四个步骤">
+
+      <article class="step">
+        <div class="step-top">
+          <span class="num">01</span>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          </span>
+        </div>
+        <h2>拆解原有做法</h2>
+        <div class="sub">先做需求分析</div>
+        <ul class="points">
+          <li>梳理原有方法与过程</li>
+          <li>找出瓶颈与真实痛点</li>
+          <li>明确要解决的真问题</li>
+        </ul>
+      </article>
+
+      <div class="arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+      </div>
+
+      <article class="step">
+        <div class="step-top">
+          <span class="num">02</span>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>
+          </span>
+        </div>
+        <h2>评估大模型直做</h2>
+        <div class="sub">看清能力边界</div>
+        <ul class="points">
+          <li>假设直接交给模型会怎么做</li>
+          <li>识别幻觉与不稳定的环节</li>
+          <li>设计约束与校验来兜底</li>
+        </ul>
+      </article>
+
+      <div class="arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+      </div>
+
+      <article class="step">
+        <div class="step-top">
+          <span class="num">03</span>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5A4.6 4.6 0 0 0 18 8a6 6 0 0 0-12 0c0 1 .2 2.2 1.5 3.5.8.8 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+          </span>
+        </div>
+        <h2>创新模式理论</h2>
+        <div class="sub">从认知到方法</div>
+        <ul class="points">
+          <li>基于对这项工作的认知</li>
+          <li>提炼可复用的模式或理论</li>
+          <li>把经验固化为结构</li>
+        </ul>
+      </article>
+
+      <div class="arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+      </div>
+
+      <article class="step">
+        <div class="step-top">
+          <span class="num">04</span>
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-4A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.5-3 2-4c1.6-1.1 5 0 5 0"/><path d="M12 15v5s3-.5 4-2c1.1-1.6 0-5 0-5"/></svg>
+          </span>
+        </div>
+        <h2>智能体驱动实现</h2>
+        <div class="sub">理论落到产品</div>
+        <ul class="points">
+          <li>用智能体承载这套理论</li>
+          <li>驱动流程真正跑起来</li>
+          <li>交付可运行的 Vibe Coding 产品</li>
+        </ul>
+      </article>
+
+    </section>
+
+    <footer>
+      <div class="conclusion">
+        <span class="lead">结论：</span>
+        <span>先想清楚人怎么做，再看清模型的边界，最后用原创理论 + 智能体把经验变成可交付的产品。</span>
+      </div>
+      <div class="note" style="margin-top:12px;">顺序不可颠倒：需求在前，边界居中，理论在后，智能体收尾。</div>
+    </footer>
+
+  </main>
+</body>
+</html>

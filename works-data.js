@@ -28,7 +28,9 @@ const WORKS = [
     ],
     "link": "zhengjian/",
     "report": "zhengjian/report.html",
-    "reportLabel": "技术报告"
+    "reportLabel": "技术报告",
+    "guide": "zhengjian/coding-4steps.html",
+    "guideLabel": "vibe 经验"
   },
   {
     "id": "yuanzi",
