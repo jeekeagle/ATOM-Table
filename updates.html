@@ -91,6 +91,7 @@ html:not(.light) .article code{background:rgba(10,132,255,.16)}
 }
 </style>
 <link rel="stylesheet" href="theme.css">
+<script src="sharecode.js"></script>
 </head>
 <body>
 
@@ -113,6 +114,7 @@ ATOM-Table 全站更新记录（倒序）。每次内容或功能更新都会在
 
 ## 2026-12-03
 
+- 修复分享链接「不完整」问题：新增 `sharecode.js`，全站 12 个页面接入，自动把访问口令透传到所有站内链接（含动态渲染的作品/技能/风格卡片），站内跳转、新开标签、复制转发均不再 403
 - 所有作品详情页元信息新增「作者：王益国」字段（数据层 works-data.js 加 author 字段）
 - 「报告审核」详情页新增「vibe 经验」按钮（技术报告右侧）：链接「做Vibe Coding 产品的四步法」页面
 - 「项目管理」详情页新增「vibe 教程」按钮（下载按钮右侧）：链接「氛围编程训练营 · 两种模式」教程页
