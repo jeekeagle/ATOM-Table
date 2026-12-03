@@ -4,8 +4,30 @@
 //       host（主持人，按官方名单如实记录）/ unit（所在单位）/ role（本人在该项目中的角色，可为空）
 //       level（赛事级别：国家级 / 校级，用于区分展示）
 //       status（记录性质：award 获奖 / finalist 入围决赛，缺省视为 award）
+//       awardNote（奖项附加说明，可为空）
 //       desc（简介）/ links（官方报道与名单链接数组，元素 {label, url}）
 const AWARDS = [
+  {
+    "id": "ledgercred",
+    "project": "信账 LedgerCred",
+    "award": "一等奖",
+    "awardNote": "区域赛第 2 名 · 晋级全国决赛",
+    "status": "award",
+    "contest": "第二届全国人工智能应用创新大赛 山东区域赛",
+    "track": "本科生组",
+    "group": "本科生组",
+    "org": "中国技术经济学会",
+    "date": "2026-11",
+    "level": "国家级",
+    "work": "信账 LedgerCred：小微企业会计账簿增信达标智能体",
+    "host": "陈语菲（队长 · NextX 队）",
+    "unit": "中国海洋大学",
+    "role": "指导教师",
+    "desc": "面向小微企业融资难的核心症结：账簿不规范，导致银行无法据以增信。智能体把散乱的流水、票据与凭证整理成符合银行口径的规范账簿，逐项检查达标情况并指出缺口，让「经营得好」能被账目证明。山东区域赛共 112 支队伍晋级，该作品以 89.24 分获本科生组第 2 名并晋级全国决赛。",
+    "links": [
+      { "label": "中国海洋大学管理学院 · 获奖名单公示", "url": "https://ibs.ouc.edu.cn/2026/1203/c20598a542961/page.htm" }
+    ]
+  },
   {
     "id": "yingxiaoli-qzwz",
     "project": "营小理",
