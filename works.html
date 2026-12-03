@@ -261,7 +261,7 @@ html:not(.light) .award-tile{background:#ffffff0f}
 .at-contest{margin:0;font-family:var(--roboto-condensed);font-weight:700;font-size:.9em;line-height:1.3;letter-spacing:.1px;color:#ff6b2c;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .award-tile.is-finalist .at-contest{color:#0071e3}
-.at-contest .at-org{display:block;font-size:.72em;font-weight:600;letter-spacing:.3px;color:var(--header);margin-top:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* 2. 标签行：级别 + 奖项 */
 .at-tags{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
 .at-level{font-family:var(--roboto-condensed);font-weight:700;font-size:.68em;letter-spacing:.9px;padding:.32em .66em;border-radius:6px;
@@ -274,9 +274,11 @@ html:not(.light) .award-tile{background:#ffffff0f}
 .at-project{margin:.15em 0 0;font-family:var(--piazzolla);font-weight:700;font-size:1.3em;line-height:1.25;color:var(--heading)}
 .at-work{margin:0;font-size:.83em;line-height:1.5;color:var(--header);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* 4. 底部：角色 */
-.at-foot{margin-top:auto;padding-top:.55em;border-top:1px solid var(--separator,#00000014);display:flex;justify-content:space-between;align-items:center;gap:.5em;font-size:.78em;color:var(--header)}
+.at-foot{margin-top:auto;padding-top:.55em;border-top:1px solid var(--separator,#00000014);display:grid;gap:.28em;font-size:.76em;color:var(--header)}
+.at-foot .at-org-foot{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.at-foot .at-row2{display:flex;justify-content:space-between;align-items:center;gap:.5em}
 .at-foot .at-role{font-family:var(--roboto-condensed);font-weight:700;letter-spacing:.4px}
-.at-foot .at-date{font-variant-numeric:tabular-nums}
+.at-foot .at-date{font-variant-numeric:tabular-nums;flex:none}
 @media print{.award-tile{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
 .works-grid{gap:calc(var(--gutter)/1.5);grid-column:start-outer-content/end-outer-content;grid-template-columns:repeat(3,1fr);display:grid;padding-bottom:12vh}
 .works-grid .card-link{
@@ -434,9 +436,7 @@ function renderAwardsBand(){
     var isFinal=a.status==='finalist';
     var lvCls=a.level==='国家级'?' gov':(a.level==='校级'?' school':'');
     return '<a class="award-tile'+(isFinal?' is-finalist':'')+'" href="awards.html">'
-      +'<p class="at-contest">'+esc(a.contest)
-        +(a.org?'<span class="at-org">'+esc(a.org)+'</span>':'')
-      +'</p>'
+      +'<p class="at-contest">'+esc(a.contest)+'</p>'
       +'<div class="at-tags">'
         +(a.level?'<span class="at-level'+lvCls+'">'+esc(a.level)+'</span>':'')
         +'<span class="at-badge">'+esc(a.award)+'</span>'
@@ -444,8 +444,9 @@ function renderAwardsBand(){
       +'<h3 class="at-project">'+esc(a.project)+'</h3>'
       +'<p class="at-work">'+esc(a.work)+'</p>'
       +'<div class="at-foot">'
-        +(a.role?'<span class="at-role">'+esc(a.role)+'</span>':'<span></span>')
-        +'<span class="at-date">'+esc(a.date||'')+'</span>'
+        +(a.org?'<span class="at-org-foot">'+esc(a.org)+'</span>':'')
+        +'<span class="at-row2"><span class="at-role">'+esc(a.role||'')+'</span>'
+        +'<span class="at-date">'+esc(a.date||'')+'</span></span>'
       +'</div>'
       +'</a>';
   }).join('');
