@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>获奖 | ATOM-Table</title>
+<meta name="description" content="益国的 Vibe 项目获奖情况汇总：中国教育技术协会「AI+教育」创新应用技能大赛等。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="theme.css">
+<script src="sharecode.js"></script>
+<style>
+  :root{
+    --gutter:clamp(18px,2.2vw,34px);
+    --piazzolla:"Piazzolla",Georgia,"Songti SC",serif;
+    --roboto-condensed:"Roboto Condensed","PingFang SC",system-ui,sans-serif;
+    --rock-salt:"Rock Salt",cursive;
+    --separator:#00000014;
+  }
+  html.light{--separator:#0000001a}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--background);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .page{
+    width:100%;max-width:1180px;margin:0 auto;
+    padding:0 clamp(20px,5vw,64px) 10vh;
+    display:grid;
+    grid-template-columns:[start-outer-content]var(--gutter)[start-inner-content]1fr[end-inner-content]var(--gutter)[end-outer-content];
+  }
+  .topnav{
+    grid-column:start-outer-content/end-outer-content;
+    display:flex;align-items:center;gap:1.1em;
+    padding:calc(var(--gutter)*1.1) 0 calc(var(--gutter)*.5);
+  }
+  .topnav a{
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.82em;letter-spacing:.5px;
+    color:var(--primary);text-decoration:none;transition:opacity .2s;
+  }
+  .topnav a:hover{opacity:.72}
+  .topnav a.update-logo{
+    margin-left:auto;width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;
+    border-radius:26%;background:linear-gradient(180deg,#64d2ff,#0a84ff);color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 10px rgba(10,132,255,.3);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .topnav a.update-logo:hover{opacity:1;transform:scale(1.1) rotate(-3deg)}
+  .topnav a.update-logo svg{width:17px;height:17px;display:block}
+  .theme-toggle{
+    width:30px;height:30px;flex:none;display:grid;place-items:center;
+    border:none;border-radius:50%;background:none;color:var(--primary);cursor:pointer;padding:0;
+    transition:background .25s,color .2s;
+  }
+  .theme-toggle:hover{background:#0000000f}
+  .theme-toggle svg{width:17px;height:17px}
+  html:not(.light) .theme-toggle .icon-sun{display:none}
+  html.light .theme-toggle .icon-moon{display:none}
+
+  /* ---------- 顶部标题 ---------- */
+  .hero{
+    grid-column:start-inner-content/end-inner-content;
+    padding:4vh 0 3vh;display:grid;gap:.7em;justify-items:start;
+  }
+  .hero .eyebrow{
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.78em;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--header);
+  }
+  .hero h1{
+    margin:0;font-family:var(--piazzolla);font-weight:700;
+    font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.1;color:var(--heading);letter-spacing:-.5px;
+  }
+  .hero p{margin:0;font-size:.95em;line-height:1.75;max-width:38em;color:var(--text)}
+  .hero .count{color:var(--primary);font-family:var(--rock-salt);font-size:1.2em}
+
+  .sep{
+    grid-column:start-outer-content/end-outer-content;
+    height:1px;border:none;margin:0 0 3.4vh;
+    background:linear-gradient(to right,transparent,var(--separator, #0000001a),transparent);
+  }
+
+  /* ---------- 获奖卡 ---------- */
+  .awards{grid-column:start-inner-content/end-inner-content;display:grid;gap:calc(var(--gutter)*1.2)}
+
+  .award-card{
+    position:relative;overflow:hidden;
+    background:#fff;border-radius:22px;
+    padding:clamp(22px,2.6vw,34px);
+    display:grid;gap:calc(var(--gutter)*.75);
+    box-shadow:0 1px 2px #0000000d,0 12px 40px -18px #0000002e;
+    transition:transform .4s cubic-bezier(.34,1.2,.64,1),box-shadow .4s;
+  }
+  html:not(.light) .award-card{background:#1c1c1e;box-shadow:0 1px 2px #00000040,0 12px 40px -18px #000000cc}
+  .award-card:hover{transform:translateY(-3px);box-shadow:0 1px 2px #0000000d,0 22px 54px -20px #0000003d}
+  /* 顶部奖项色带 */
+  .award-card::before{
+    content:"";position:absolute;inset:0 0 auto 0;height:4px;
+    background:linear-gradient(90deg,#ffb340,#ff6b2c 45%,#ff375f);
+  }
+
+  .aw-head{display:flex;align-items:flex-start;gap:1em;flex-wrap:wrap}
+  .aw-medal{
+    flex:none;width:3.1em;height:3.1em;border-radius:26%;
+    display:grid;place-items:center;color:#fff;
+    background:linear-gradient(180deg,#ffb340,#ff6b2c);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px -6px #ff6b2c99;
+  }
+  .aw-medal svg{width:1.65em;height:1.65em}
+  .aw-title{flex:1;min-width:14em}
+  .aw-award{
+    display:inline-block;
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.8em;letter-spacing:.8px;
+    padding:.32em .85em;border-radius:999px;margin-bottom:.55em;
+    color:#ff6b2c;background:#ff6b2c17;
+  }
+  .aw-project{
+    margin:0;font-family:var(--piazzolla);font-weight:700;
+    font-size:clamp(1.35rem,2.5vw,1.8rem);line-height:1.25;color:var(--heading);letter-spacing:-.3px;
+  }
+  .aw-work{margin:.5em 0 0;font-size:.92em;line-height:1.6;color:var(--header)}
+
+  .aw-desc{margin:0;font-size:.94em;line-height:1.8;color:var(--text);max-width:44em}
+
+  /* 证书式元信息网格 */
+  .aw-meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));
+    gap:1px;background:var(--separator,#00000014);border-radius:12px;overflow:hidden;
+  }
+  .aw-meta .cell{background:#fff;padding:.85em 1em;display:grid;gap:.22em}
+  html:not(.light) .aw-meta .cell{background:#1c1c1e}
+  .aw-meta .k{
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.7em;letter-spacing:.8px;
+    text-transform:uppercase;color:var(--header);
+  }
+  .aw-meta .v{font-size:.92em;color:var(--heading);font-weight:600;line-height:1.4}
+
+  .aw-links{display:flex;flex-wrap:wrap;gap:.6em}
+  .aw-link{
+    display:inline-flex;align-items:center;gap:.5em;
+    padding:.6em 1.1em;border-radius:999px;
+    border:1.5px solid var(--separator,#0000001a);
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.78em;letter-spacing:.5px;
+    color:var(--heading);text-decoration:none;
+    transition:border-color .3s,color .3s,transform .3s,background .3s;
+  }
+  .aw-link svg{width:1em;height:1em;flex:none}
+  .aw-link:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-2px)}
+  .aw-link.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .aw-link.primary:hover{color:#fff;filter:brightness(1.08)}
+  html:not(.light) .aw-link.primary{color:#000}
+
+  .empty-tip{color:var(--text);font-size:.95em}
+
+  @media (max-width:600px){
+    .aw-meta{grid-template-columns:repeat(2,1fr)}
+    .aw-head{gap:.8em}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .award-card,.aw-link,.topnav a.update-logo{transition:none}
+    .award-card:hover,.aw-link:hover{transform:none}
+  }
+  @media print{
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .topnav,.theme-toggle{display:none}
+    .award-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <nav class="topnav">
+    <a class="wavy-link" href="index.html">← 首页</a>
+    <a class="wavy-link" href="works.html">作品</a>
+    <a class="update-logo" href="updates.html" aria-label="更新日志" title="更新日志"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5v5l3.2 1.9"/></svg></a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换白天/夜间模式">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </nav>
+
+  <header class="hero">
+    <span class="eyebrow">Vibe 项目 · 获奖情况汇总</span>
+    <h1>获奖</h1>
+    <p>共 <span class="count" id="awardCount">0 </span>项获奖记录。以下赛事与奖项均以主办方公布名单及所在单位官方报道为准，附原始链接以便核验。</p>
+  </header>
+
+  <hr class="sep">
+
+  <main class="awards" id="awardsList"></main>
+</div>
+
+<script>
+// ============ 白天/夜间模式 ============
+(function(){
+  var root=document.documentElement;
+  var btn=document.getElementById('themeToggle');
+  var saved='dark';
+  try{saved=localStorage.getItem('wt-theme')||'light'}catch(e){}
+  function apply(mode){
+    root.classList.toggle('light',mode==='light');
+    btn.setAttribute('aria-label',mode==='light'?'切换到夜间模式':'切换到白天模式');
+  }
+  apply(saved);
+  btn && btn.addEventListener('click',function(){
+    var next=root.classList.contains('light')?'dark':'light';
+    apply(next);
+    try{localStorage.setItem('wt-theme',next)}catch(e){}
+  });
+})();
+</script>
+
+<script src="awards-data.js"></script>
+<script>
+function esc(s){
+  return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+var MEDAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.2"/><path d="m8.6 13.4-1.4 7 4.8-2.4 4.8 2.4-1.4-7"/><path d="m10.2 9 1.3 1.3 2.4-2.5"/></svg>';
+var EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+function renderAwards(){
+  var list=AWARDS||[];
+  document.getElementById('awardCount').textContent=list.length+' ';
+  var el=document.getElementById('awardsList');
+  if(!list.length){ el.innerHTML='<p class="empty-tip">暂无获奖记录。</p>'; return; }
+
+  el.innerHTML=list.map(function(a){
+    var cells=[
+      ['赛事', a.contest],
+      ['组别', (a.group||'')+(a.track?' · '+a.track:'')],
+      ['奖项', a.award],
+      ['作品主持人', a.host],
+      ['所在单位', a.unit],
+      ['公布时间', a.date]
+    ].filter(function(c){return c[1]}).map(function(c){
+      return '<div class="cell"><span class="k">'+esc(c[0])+'</span><span class="v">'+esc(c[1])+'</span></div>';
+    }).join('');
+
+    var links=(a.links||[]).map(function(l,i){
+      return '<a class="aw-link'+(i===0?' primary':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+EXT+esc(l.label)+'</a>';
+    }).join('');
+
+    return '<article class="award-card">'
+      +'<div class="aw-head">'
+      +'<span class="aw-medal">'+MEDAL+'</span>'
+      +'<div class="aw-title">'
+      +'<span class="aw-award">'+esc(a.award)+'</span>'
+      +'<h2 class="aw-project">'+esc(a.project)+'</h2>'
+      +'<p class="aw-work">'+esc(a.work)+'</p>'
+      +'</div></div>'
+      +'<p class="aw-desc">'+esc(a.desc)+'</p>'
+      +'<div class="aw-meta">'+cells+'</div>'
+      +(links?'<div class="aw-links">'+links+'</div>':'')
+      +'</article>';
+  }).join('');
+}
+
+renderAwards();
+</script>
+</body>
+</html>
