@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>氛围编程训练营 · 两种模式</title>
+<meta name="description" content="基于源码迭代，或基于提示词生成。">
+<style>
+*,*:before,*:after{box-sizing:border-box}
+html{
+  --bg:#ffffff;
+  --ink:#16171a;
+  --ink2:#5c6067;
+  --ink3:#969aa2;
+  --line:#e6e4e0;
+  --accent:#c2410c;
+  --accent-bg:#fdf1ea;
+  --code-bg:#faf9f7;
+  --gutter:clamp(1.5rem,5vw,3rem);
+  background:var(--bg);color:var(--ink);
+  font:normal 400 clamp(14px,.42vw + 12.4px,16px)/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}
+body,h1,h2,h3,p,ol,ul{margin:0;padding:0}
+::selection{background:#fbe3d7}
+a{color:inherit}
+
+.wrap{max-width:56rem;margin:0 auto;padding:0 var(--gutter)}
+
+/* ============ 顶栏 ============ */
+.top{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;height:3.5rem}
+.brand{display:flex;align-items:center;gap:.55em;font-weight:700;font-size:.82rem;letter-spacing:.02em;color:var(--ink)}
+.brand i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+.top nav{display:flex;gap:1.5rem;align-items:center}
+.top nav a{color:var(--ink2);font-size:.82rem;text-decoration:none;transition:color .2s}
+.top nav a:hover{color:var(--accent)}
+
+/* ============ 首屏 ============ */
+.hero{padding:clamp(2.8rem,7vh,4.6rem) 0 clamp(1.6rem,3.5vh,2.2rem);max-width:44rem}
+.hero h1{
+  font-size:clamp(1.8rem,3.2vw,2.5rem);line-height:1.26;font-weight:700;
+  letter-spacing:-.02em;color:var(--ink);margin-bottom:.9rem;
+}
+.hero p{font-size:1rem;line-height:1.8;color:var(--ink2);max-width:36rem}
+.hero p b{color:var(--ink);font-weight:600}
+
+/* ============ 模式对比 ============ */
+.modes{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:clamp(2.4rem,6vh,3.6rem);
+}
+.mode-card{background:#fff;padding:1.15rem 1.35rem 1.25rem}
+.mode-card .tag{font-size:.7rem;letter-spacing:.14em;font-weight:700;color:var(--accent)}
+.mode-card h3{font-size:.98rem;margin:.5rem 0 .4rem;font-weight:700;letter-spacing:-.01em}
+.mode-card p{font-size:.84rem;color:var(--ink2);line-height:1.75}
+.mode-card a{display:inline-block;margin-top:.7rem;font-size:.8rem;font-weight:600;color:var(--accent);text-decoration:none}
+.mode-card a:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ============ 分区 ============ */
+.section{border-top:1px solid var(--line);padding-top:clamp(2rem,4.5vh,3rem);padding-bottom:clamp(2.4rem,6vh,3.4rem)}
+.s-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1.2rem;flex-wrap:wrap;margin-bottom:.5rem}
+.s-num{font-size:.72rem;font-weight:700;letter-spacing:.16em;color:var(--accent);display:block;margin-bottom:.45rem}
+.s-head h2{font-size:1.2rem;font-weight:700;letter-spacing:-.01em;line-height:1.45;color:var(--ink)}
+.s-head .sub{font-size:.84rem;color:var(--ink3);margin-top:.3rem;display:block;font-weight:400}
+.lede{font-size:.92rem;line-height:1.85;color:var(--ink2);max-width:40rem;margin-top:.9rem}
+.lede b{color:var(--ink);font-weight:600}
+
+/* 下载 */
+.dl-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.4rem}
+.dl{
+  display:inline-flex;align-items:center;gap:.5em;text-decoration:none;
+  padding:.66em 1.3em;border-radius:999px;background:var(--accent);color:#fff;
+  font-size:.86rem;font-weight:600;transition:filter .2s,transform .18s;
+}
+.dl svg{width:1.05em;height:1.05em;flex:none}
+.dl:hover{filter:brightness(1.08)}
+.dl:active{transform:scale(.97)}
+.dl-meta{font-size:.78rem;color:var(--ink3);line-height:1.6}
+
+/* 步骤 */
+.steps{list-style:none;counter-reset:s;display:grid;gap:.6rem;margin-top:1.5rem;max-width:44rem}
+.steps li{counter-increment:s;display:grid;grid-template-columns:1.4rem 1fr;gap:.7rem;font-size:.88rem;line-height:1.75;color:var(--ink2);align-items:start}
+.steps li::before{
+  content:counter(s);font-size:.7rem;font-weight:700;color:var(--accent);
+  border:1px solid var(--line);border-radius:50%;width:1.4rem;height:1.4rem;
+  display:grid;place-items:center;margin-top:.25rem;grid-column:1;grid-row:1;
+}
+.steps li > span{grid-column:2;grid-row:1;min-width:0}
+.steps li b{color:var(--ink);font-weight:600}
+.steps code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--code-bg);border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+
+.note{
+  margin-top:1.4rem;padding-left:.9rem;border-left:2px solid var(--accent);
+  font-size:.84rem;line-height:1.8;color:var(--ink2);max-width:40rem;
+}
+.note b{color:var(--ink);font-weight:600}
+
+/* ============ 提示词 ============ */
+.prompt{padding-top:clamp(1.8rem,4vh,2.6rem)}
+.prompt + .prompt{border-top:1px solid var(--line);margin-top:clamp(1.8rem,4vh,2.6rem)}
+.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1.2rem;flex-wrap:wrap;margin-bottom:.4rem}
+.p-head h3{font-size:1rem;font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.45}
+.p-head .sub{font-size:.82rem;color:var(--ink3);margin-top:.28rem;display:block;font-weight:400}
+.copy{
+  display:inline-flex;align-items:center;gap:.45em;flex:none;
+  padding:.5em 1.05em;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;font:inherit;font-size:.8rem;font-weight:600;
+  transition:border-color .2s,color .2s,background .2s,transform .18s;
+}
+.copy svg{width:1em;height:1em;flex:none}
+.copy:hover,.copy.done{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.copy:active{transform:scale(.97)}
+.out{
+  margin:1.1rem 0 0;border:1px solid var(--line);border-radius:12px;background:var(--code-bg);
+  padding:1.3rem clamp(1rem,2.5vw,1.6rem);
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Microsoft YaHei",monospace;
+  font-size:.8rem;line-height:1.9;color:#3a3d42;white-space:pre-wrap;word-break:break-word;
+}
+
+/* ============ 页脚 ============ */
+.foot{border-top:1px solid var(--line);padding:1.4rem 0 1.7rem}
+.foot .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.foot span{font-size:.78rem;color:var(--ink3)}
+
+@media (max-width:640px){
+  .modes{grid-template-columns:1fr}
+  .s-head,.p-head{flex-direction:column;align-items:flex-start;gap:.75rem}
+  .out{font-size:.76rem;line-height:1.85;padding:1rem}
+}
+@media print{
+  .top,.copy,.dl{display:none}
+  .hero{padding:0 0 1.4rem}
+  .out{background:#fff;border-color:#ddd}
+  .prompt,.section{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand"><i></i>氛围编程训练营</span>
+    <nav><a href="#m1">源码迭代</a><a href="#m2">提示词生成</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <h1>两种模式，做出同一个软件</h1>
+    <p>一种<b>从已有的源码往上改</b>，一种<b>从零用提示词造</b>。<br>选哪条，取决于你手里现在有什么。</p>
+  </section>
+
+  <div class="modes">
+    <div class="mode-card">
+      <span class="tag">模式一</span>
+      <h3>基于源码迭代</h3>
+      <p>手里已经有一个能跑的程序，想加功能、改界面、修毛病。要读结构、动文件。</p>
+      <a href="#m1">下载源码包 ↓</a>
+    </div>
+    <div class="mode-card">
+      <span class="tag">模式二</span>
+      <h3>基于提示词生成</h3>
+      <p>手里什么都没有，只有想法。把要求说清，代码由 AI 从零写出来。</p>
+      <a href="#m2">复制两段提示词 ↓</a>
+    </div>
+  </div>
+
+  <section class="section" id="m1">
+    <div class="s-head">
+      <div>
+        <span class="s-num">模式一</span>
+        <h2>基于源码迭代</h2>
+        <span class="sub">下载源码包 → 跑起来 → 说要改什么</span>
+      </div>
+    </div>
+
+    <p class="lede">包里是<b>可直接运行的完整程序</b>：服务端、前端、示例数据、给 AI 看的说明文件都在。不需要装依赖，本机有 Python 就能跑。这种模式下 AI 改的是<b>真文件</b>，改完刷新页面立刻能看到。</p>
+
+    <div class="dl-row">
+      <a class="dl" href="https://atom-table.app.workbuddy.host/yuanzi/download/x0-1.1.0-lite.zip?sharecode=OXFE4Q7DTN" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>
+        下载源码包
+      </a>
+      <span class="dl-meta">v1.1.0 精简版 · 约 160 KB<br>含 AGENTS.md（写给 AI 的目录约定与字段说明）</span>
+    </div>
+
+    <ol class="steps">
+      <li><span>解压到一个固定目录，<b>别放桌面或 C 盘根目录</b>，避免误删。</span></li>
+      <li><span>双击 <code>开始使用.bat</code>，浏览器自动打开看板。黑色窗口不要关，关掉网页就连不上。</span></li>
+      <li><span>在 WorkBuddy 里打开这个文件夹，直接说要改什么。比如「项目页再加一个时间线视图」。</span></li>
+      <li><span>看完效果不对就继续说，它继续改。改坏了让它回退，或直接重新解压一份。</span></li>
+    </ol>
+
+    <p class="note">这种模式的关键是<b>让它先读一遍 <code>AGENTS.md</code></b>。那份文件写清了目录即状态、字段含义、日志格式，AI 读过就不会把数据写歪。</p>
+  </section>
+
+  <section class="section" id="m2">
+    <div class="s-head">
+      <div>
+        <span class="s-num">模式二</span>
+        <h2>基于提示词生成</h2>
+        <span class="sub">复制第一段 → 跑通 → 再复制第二段</span>
+      </div>
+    </div>
+
+    <p class="lede">不需要任何源码。第一段把骨架做出来，跑通了再贴第二段。分两次给，是因为<b>一次交代太多，注意力会摊薄</b>——先让它把一个闭环走完，再往上叠。</p>
+
+    <article class="prompt" id="p1">
+      <div class="p-head">
+        <h3>第一段 · 让项目落到文件夹上<span class="sub">四列看板 · 待办 · 日志 · 示例数据</span></h3>
+        <button class="copy" data-copy="p1" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+<pre class="out" id="p1text">我要做一个本地运行的项目管理系统，帮我把第一版做出来。
+
+【为什么做这个】
+现在的文件管理只能管结果，管不住过程。一个项目做到一半停下来，过几天再开会话，背景、目标、已经定下的结论、被否决的方案，全都要重新交代一遍；换个人或者换个 AI 接手，只能看到目录里的文件，看不到当初为什么这么做。
+所以我要的是一个把「文件、待办、上下文」放在同一个地方的工具，一个人在自己电脑上用。
+
+【核心规矩：数据就是一个文件夹，不要用数据库】
+1. 建一个「工作区」文件夹，里面四个状态目录：1 - 准备中、2 - 进行中、3 - 等待中、4 - 已完成。
+2. 一个项目 = 状态目录下面的一个子文件夹，文件夹名固定为「四位年月 - 分类 - 标题」，例如「2611 - 论文 - 智能体微课综述」。
+3. 项目状态不存第二份记录：在哪个目录就是哪个状态。拖动卡片改状态，实际动作就是把文件夹从这个目录移到那个目录。
+4. 每个项目目录里固定放三样东西：.project.json 存元数据，_日志.md 存进展记录，笔记.md 存长文（可以没有）。除此以外放什么文件都行，不要干涉。
+5. 全部是 UTF-8 的文本文件，用记事本也能看懂、能改。删掉程序，数据还在；备份就是复制这个文件夹。
+
+【界面：一屏看板】
+打开就进看板，四列对应四个状态目录，列头写状态名和项目数量。
+每张卡片显示：编码、分类、标题、下一步待办和它的截止日、文件数、待办数。紧急项目一眼能看出来。
+点卡片进项目页。拖动卡片到另一列就改状态，松手后卡片立刻出现在新列，刷新页面状态依然是新的。
+
+【项目页】
+上半部分：标题、分类、状态、优先级、截止日、一句话目标。这些都能直接改。
+待办区：输入框直接加一条待办，回车即存；点击勾选完成；能改截止日和紧急程度；第一条未完成的自动标成「当前」。
+日志区：一个输入框加一个类型选择（进展、决策、阻塞、记录、交付），写完追加一条，带「日期 时间 · 类型」的时间头，按时间倒序显示。日志要存进 _日志.md，用 Markdown 写，人可以直接读和改。
+笔记区：能写长文，存进笔记.md。
+
+【第一次打开不能是空的】
+造 8 到 10 个示例项目，分布在四个状态里，覆盖不同用法：有带截止日的、有在等别人的（要能写清在等什么）、有已完成的。
+其中一个叫「从这里开始」，里面用待办列出三个动作：拖一次卡片、记一条待办、写一条日志。
+
+【明确不做】
+不做登录、不做账号、不做云同步、不做多人协作、不做甘特图和工时统计、不做移动端适配。只在本机跑，只给一个人用。
+
+【交付要求】
+双击一个「开始使用」的批处理文件就能启动，浏览器自动打开页面。
+只依赖 Python 自带的库，不需要联网安装任何东西。
+附一份说明书，写清楚：数据在哪个文件夹、怎么备份、怎么换工作区位置、常见问题怎么排查。
+
+做完先让我看运行效果，再告诉我项目目录的真实结构长什么样。</pre>
+    </article>
+
+    <article class="prompt" id="p2">
+      <div class="p-head">
+        <h3>第二段 · 把上下文补齐<span class="sub">收集箱 · 一句话录入 · 对话归属 · 交接提示词</span></h3>
+        <button class="copy" data-copy="p2" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制
+        </button>
+      </div>
+<pre class="out" id="p2text">在上一步已经做好的项目管理系统上继续做，不要推倒重来。
+
+【这一步补的是上下文】
+项目现在能管住了，但上下文还没有落点：会话里定下的结论没地方存，随手记的事不知道怎么归类，换个 AI 接手还是要从头讲一遍。这一步把这三件事补上，再顺带把日常操作的效率提起来。
+
+【一、收集箱】
+侧栏加一个收集箱，平时想到什么先扔进去，不要求当场想清楚归属。
+收集箱的条目可以拖进某个项目，拖进去就变成那个项目的待办；归错了能退回收集箱，条目不丢。
+
+【二、一句话录入】
+待办输入框要能听懂人话。输入「周日交货 !1 #2611」，自动解析出截止日（本周日）、紧急程度、所属项目，保存前把解析结果摆出来让人确认。
+要支持：今天、明天、后天、周一到周日、下周一到下周日、X月X日、X天后；!1 到 !4 表示紧急程度；#编码 或 #标题片段 指定项目。
+
+【三、对话归属，这是重点】
+对话本身还发生在原来的地方，网页版 AI、客户端都行。系统只登记三件事，不复制对话内容：
+归属——这段对话属于哪个项目；
+入口——对话的链接或会话标识，点一下就跳回去继续，不用重新交代背景；
+摘要——一句话说明这段对话定了什么。
+项目页加一个「对话」区，列出这个项目的对话；再做一页全局对话，按项目分组。
+界面上要写清楚：系统不保存聊天记录本身。复制一份，只会得到第二份会过期的真相。
+
+【四、交接提示词，这是整个工具最值钱的东西】
+点一下「交接提示词」，自动生成一段结构化文本，整段复制给任意 AI，接手方就能拿到和项目一致的前提。内容包括：
+基本信息——名称、编码、分类、状态、优先级、目录位置、创建和更新时间、当前在等什么；
+待办——未完成的，带截止日、紧急程度，标明当前焦点，再列最近完成的几项；
+最近进展——最近若干条人写日志，按时间倒序；
+目录清单——文件的相对路径和体积，太多就提示直接读目录；
+工作方式——先读目录和日志再动手，一次只推进一件事，需要决策就直接问，不留临时文件。
+提示词每次现算，不落盘。和目录实际内容不一致时，以目录为准，这句话要写在提示词里。
+
+【五、效率层】
+全站搜索：一个输入框同时搜项目、待办、文件、日志，Ctrl+K 随时唤出，上下键选、回车进。
+清单页：把所有待办汇总，能按日期分组（已逾期、今日、明日、本周、更晚、无日期），也能按项目分组，分组头显示完成进度。
+日志页：全站日志按天汇成一条时间线。
+快捷键：N 新建项目、B 看板、L 清单、I 收集箱、Ctrl+Z 撤销上一步、Esc 返回。老师们更习惯键盘，别让所有操作都靠鼠标。
+再给一个命令行入口，不开网页也能增减待办、写日志、导出交接提示词，让 AI 可以直接操作这套数据。
+
+【六、专注模式】
+项目页里点「专注」，进入一个半屏或全屏界面：只显示这一个项目、当前那一条待办、一个 25 分钟倒计时。一轮结束记一次完成，退出回到项目页。
+
+【七、安全底线】
+删除项目只进回收站，界面上不提供直接删目录的操作，删错了能拖回来。
+写元数据时先写临时文件再原子替换，断电也不留半截内容。
+在资源管理器里手工移动过的项目文件夹，程序要能自动识别，不能把状态写错或者丢数据。
+
+【八、开机自启】
+提供一个批处理文件，装成系统计划任务：登录后自动启动，每半小时检查一次，没在运行就拉起来，在运行就静默退出。
+
+【明确不做】
+不做云端同步、不做多人协作、不做甘特图里程碑工时、不做会话内容存档、不做权限分级。
+
+【交付】
+更新说明书，另外给一份写给 AI 看的说明文件：目录约定、每个元数据字段的含义、日志格式、命令行用法、几件不许做的事（不许改 id、不许往回收站里写、不许新建状态目录）。让任何 AI 拿到这个文件夹就能直接读写。</pre>
+    </article>
+
+    <p class="note">第二段做完，你的程序和<b>模式一那个源码包</b>几乎是同一个东西。那时你就能看懂它的结构，也就能接着用模式一去改。</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>氛围编程训练营</span>
+    <span>两种模式 · 任选其一</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  function done(btn){
+    var orig=btn.innerHTML;
+    btn.classList.add('done');
+    btn.innerHTML='已复制';
+    setTimeout(function(){btn.classList.remove('done');btn.innerHTML=orig;},1600);
+  }
+  function fallback(text,btn){
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.style.position='fixed';ta.style.top='-9999px';
+    document.body.appendChild(ta);ta.select();
+    var ok=false;
+    try{ok=document.execCommand('copy');}catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done(btn);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.copy'),function(btn){
+    btn.addEventListener('click',function(){
+      var el=document.getElementById(btn.getAttribute('data-copy')+'text');
+      if(!el) return;
+      var text=el.textContent.replace(/^\n+/,'').replace(/\s+$/,'');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){done(btn);},function(){fallback(text,btn);});
+      }else{fallback(text,btn);}
+    });
+  });
+})();
+</script>
+</body>
+</html>

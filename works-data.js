@@ -1,5 +1,5 @@
 // ATOM-Table 作品数据
-// 字段：id / name / category / status / year / core / desc / intro / link（作品主页/介绍页相对路径，可为空）/ download（安装包相对路径，可为空）/ downloadName / downloadLabel / report（技术报告页相对路径，可为空）/ reportLabel
+// 字段：id / name / category / status / year / core / desc / intro / link（作品主页/介绍页相对路径，可为空）/ download（安装包相对路径，可为空）/ downloadName / downloadLabel / report（技术报告页相对路径，可为空）/ reportLabel / guide（教程页相对路径，可为空）/ guideLabel
 const WORKS = [
   {
     "id": "zhengjian",
@@ -58,7 +58,9 @@ const WORKS = [
     "link": "yuanzi/",
     "download": "yuanzi/download/x0-1.1.0-lite.zip",
     "downloadName": "项目管理系统-1.1.0-精简版.zip",
-    "downloadLabel": "下载 v1.1.0"
+    "downloadLabel": "下载 v1.1.0",
+    "guide": "yuanzi/vibe-coding-camp.html",
+    "guideLabel": "vibe 教程"
   },
   {
     "id": "renqun",

@@ -359,6 +359,8 @@ html.light .detail{--line-c:#0000001f}
   var DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M10 12.5h4M10 15.5h4M10 18.5h2.5"/></svg>';
   var linkHtml=w.link?'<a class="action-btn primary" href="'+w.link+'" target="_blank" rel="noreferrer">'+EXT+'访问作品</a>':'';
   var dlHtml=w.download?'<a class="action-btn" href="'+w.download+'" download="'+(w.downloadName||'')+'">'+DL+(w.downloadLabel||'下载')+'</a>':'';
+  var GUIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20"/><path d="M9 8h7M9 11.5h5"/></svg>';
+  var guideHtml=w.guide?'<a class="action-btn" href="'+w.guide+'" target="_blank" rel="noreferrer">'+GUIDE+(w.guideLabel||'教程')+'</a>':'';
   var reportHtml=w.report?'<a class="action-btn" href="'+w.report+'" target="_blank" rel="noreferrer">'+DOC+(w.reportLabel||'技术报告')+'</a>':'';
   root.innerHTML=
     '<div class="detail-main">'
@@ -370,7 +372,7 @@ html.light .detail{--line-c:#0000001f}
     +'<span class="chip"><span class="k">状态</span>'+w.status+'</span>'
     +'<span class="chip"><span class="k">年份</span>'+w.year+'</span>'
     +'</div>'
-    +'<div class="detail-actions">'+(linkHtml||'<span class="label">作品链接待补充</span>')+dlHtml+reportHtml+'<a class="action-btn" href="works.html">'+BACK+'返回列表</a></div>'
+    +'<div class="detail-actions">'+(linkHtml||'<span class="label">作品链接待补充</span>')+dlHtml+guideHtml+reportHtml+'<a class="action-btn" href="works.html">'+BACK+'返回列表</a></div>'
     +'</div>'
     +'<div class="detail-side">'
     +(relsHtml?'<div class="apple-panel">'+relsHtml+'</div>':'')
