@@ -261,10 +261,16 @@ html.light .card.dark{--background:#232323f0}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="sharecode.js"></script>
+<!-- 外链目标站预连接：缩短首次跳转等待 -->
 <link rel="preconnect" href="https://nextblog.app.workbuddy.host" crossorigin>
 <link rel="dns-prefetch" href="https://nextblog.app.workbuddy.host">
 <link rel="preconnect" href="https://agent-design-book.app.workbuddy.host" crossorigin>
 <link rel="dns-prefetch" href="https://agent-design-book.app.workbuddy.host">
+<!-- 上述站点依赖的公共 CDN（博客站字体/脚本经 jsdelivr） -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="dns-prefetch" href="https://fonts.googleapis.com">
+<link rel="dns-prefetch" href="https://fonts.gstatic.com">
 </head>
 <body>
 
@@ -444,6 +450,34 @@ document.querySelectorAll('.card-tilt-parallax').forEach(function(tilt){
     innerEl.style.setProperty('--scale',0);
   });
 });
+</script>
+<script>
+/* 外链卡片 hover/focus 时提前建连（比 <link rel=preconnect> 更贴近真实意图） */
+(function () {
+  var warmed = {};
+  function warm(url) {
+    if (!url || warmed[url]) return;
+    warmed[url] = 1;
+    try {
+      var u = new URL(url);
+      var l = document.createElement('link');
+      l.rel = 'preconnect';
+      l.href = u.origin;
+      l.crossOrigin = 'anonymous';
+      document.head.appendChild(l);
+    } catch (e) {}
+  }
+  function bind(a) {
+    if (a.dataset.warmBound === '1') return;
+    a.dataset.warmBound = '1';
+    var url = a.getAttribute('href');
+    if (!url || !/^https?:/i.test(url)) return;
+    ['mouseenter', 'focus', 'touchstart'].forEach(function (ev) {
+      a.addEventListener(ev, function () { warm(url); }, { passive: true, once: true });
+    });
+  }
+  document.querySelectorAll('a.card-link[href^="http"]').forEach(bind);
+})();
 </script>
 </body>
 </html>
