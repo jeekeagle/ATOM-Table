@@ -110,10 +110,19 @@
   }
   .aw-medal svg{width:1.65em;height:1.65em}
   .aw-title{flex:1;min-width:14em}
+  .aw-badges{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-bottom:.55em}
+  .aw-level{
+    display:inline-block;
+    font-family:var(--roboto-condensed);font-weight:700;font-size:.72em;letter-spacing:.9px;
+    padding:.34em .8em;border-radius:999px;text-transform:uppercase;
+    color:var(--header);background:#0000000a;border:1px solid #00000012;
+  }
+  html:not(.light) .aw-level{background:#ffffff12;border-color:#ffffff1f;color:#a1a1a6}
+  .aw-level.gov{color:#0071e3;background:#0071e30f;border-color:#0071e326}
   .aw-award{
     display:inline-block;
     font-family:var(--roboto-condensed);font-weight:700;font-size:.8em;letter-spacing:.8px;
-    padding:.32em .85em;border-radius:999px;margin-bottom:.55em;
+    padding:.32em .85em;border-radius:999px;margin-bottom:0;
     color:#ff6b2c;background:#ff6b2c17;
   }
   .aw-project{
@@ -247,7 +256,7 @@ function renderAwards(){
   el.innerHTML=list.map(function(a){
     var cellData=[
       ['赛事', a.contest],
-      ['组别', (a.group||'')+(a.track?' · '+a.track:'')],
+      ['组别', [a.group, a.track].filter(Boolean).join(' · ')],
       ['奖项', a.award],
       ['作品主持人', a.host],
       ['本人角色', a.role],
@@ -267,7 +276,10 @@ function renderAwards(){
       +'<div class="aw-head">'
       +'<span class="aw-medal">'+MEDAL+'</span>'
       +'<div class="aw-title">'
+      +'<span class="aw-badges">'
+      +(a.level?'<span class="aw-level'+(a.level==='国家级'?' gov':'')+'">'+esc(a.level)+'</span>':'')
       +'<span class="aw-award">'+esc(a.award)+'</span>'
+      +'</span>'
       +'<h2 class="aw-project">'+esc(a.project)+'</h2>'
       +'<p class="aw-work">'+esc(a.work)+'</p>'
       +'</div></div>'
