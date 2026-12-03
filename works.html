@@ -242,6 +242,33 @@ html.light .card.dark{--background:#232323f0}
 .hero h1{font-size:3em}
 @media (max-width:600px){.hero h1{font-size:2.4em}}
 .works-sep{background:linear-gradient(to right,var(--separator-transparent,#0000),var(--separator,#0000001a),var(--separator-transparent,#0000));border:none;grid-column:start-outer-content/end-outer-content;width:100%;height:1px;margin:0 0 4vh}
+
+/* ============ 获奖作品展示区（置顶显眼位置） ============ */
+.awards-band{grid-column:start-outer-content/end-outer-content;display:grid;gap:calc(var(--gutter)/1.6);margin:0 0 calc(var(--gutter)*1.5)}
+.awards-band .band-head{display:flex;align-items:baseline;gap:.8em;flex-wrap:wrap}
+.awards-band .band-title{font-family:var(--piazzolla);font-weight:700;font-size:1.15em;color:var(--heading);letter-spacing:-.2px;display:flex;align-items:center;gap:.5em}
+.awards-band .band-title svg{width:1.05em;height:1.05em;flex:none;color:#ff6b2c}
+.awards-band .band-count{font-family:var(--rock-salt);font-size:.92em;color:#ff6b2c}
+.awards-band .band-sub{font-family:var(--roboto-condensed);font-weight:700;font-size:.74em;letter-spacing:.8px;color:var(--header);text-transform:uppercase}
+.award-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5em,1fr));gap:calc(var(--gutter)/1.6)}
+.award-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.55em;padding:calc(var(--gutter)/1.5);border-radius:20px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 1px 2px #0000000f,0 10px 30px -16px #00000033;transition:transform .35s cubic-bezier(.34,1.2,.64,1),box-shadow .35s}
+html:not(.light) .award-tile{background:#ffffff0f}
+.award-tile:hover{transform:translateY(-3px);box-shadow:0 1px 2px #00000012,0 20px 44px -18px #0000004a}
+.award-tile::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#ffb340,#ff6b2c 50%,#ff375f)}
+.award-tile.is-finalist::before{background:linear-gradient(90deg,#5ac8fa,#0071e3 55%,#5856d6)}
+.at-top{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+.at-medal{width:1.9em;height:1.9em;flex:none;border-radius:26%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ffb340,#ff6b2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -4px #ff6b2c99}
+.award-tile.is-finalist .at-medal{background:linear-gradient(180deg,#5ac8fa,#0071e3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -4px #0071e399}
+.at-medal svg{width:1.05em;height:1.05em}
+.at-badge{font-family:var(--roboto-condensed);font-weight:700;font-size:.72em;letter-spacing:.7px;padding:.3em .72em;border-radius:999px;color:#ff6b2c;background:#ff6b2c17}
+.award-tile.is-finalist .at-badge{color:#0071e3;background:#0071e314}
+.at-level{font-family:var(--roboto-condensed);font-weight:700;font-size:.68em;letter-spacing:.8px;padding:.32em .68em;border-radius:999px;color:var(--header);background:#0000000a;border:1px solid #00000012}
+html:not(.light) .at-level{background:#ffffff12;border-color:#ffffff1f;color:#a1a1a6}
+.at-project{margin:0;font-family:var(--piazzolla);font-weight:700;font-size:1.28em;line-height:1.25;color:var(--heading)}
+.at-work{margin:0;font-size:.85em;line-height:1.55;color:var(--header);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.at-contest{margin-top:auto;padding-top:.6em;border-top:1px solid var(--separator,#00000014);font-size:.8em;line-height:1.5;color:var(--text);display:grid;gap:.2em}
+.at-contest .at-role{color:var(--header);font-family:var(--roboto-condensed);font-weight:700;letter-spacing:.4px;font-size:.94em}
+@media print{.award-tile{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
 .works-grid{gap:calc(var(--gutter)/1.5);grid-column:start-outer-content/end-outer-content;grid-template-columns:repeat(3,1fr);display:grid;padding-bottom:12vh}
 .works-grid .card-link{
   height:14em;min-height:0;font-size:.85em;padding:calc(var(--gutter)/1.8);gap:calc(var(--gutter)/4);
@@ -289,6 +316,8 @@ html.light .works-grid .card-link:hover{box-shadow:0 22px 44px -26px #00000038}
     </p>
   </header>
 
+  <section class="awards-band" id="awardsBand" hidden></section>
+
   <hr class="works-sep">
 
   <main class="works-grid" id="worksGrid"></main>
@@ -296,6 +325,7 @@ html.light .works-grid .card-link:hover{box-shadow:0 22px 44px -26px #00000038}
 
 <script src="logos.js"></script>
 <script src="works-data.js"></script>
+<script src="awards-data.js"></script>
 <script>
 // ============ 白天/夜间模式 ============
 (function(){
@@ -383,6 +413,47 @@ function renderGrid(){
 }
 
 renderGrid();
+
+// ============ 获奖作品展示区（置顶） ============
+function shortContest(s){
+  return String(s||'')
+    .replace('中国教育技术协会「AI+教育」创新应用技能大赛','中国教育技术协会「AI+教育」大赛')
+    .replace('第二届全国高校「启真问智」教育教学人工智能大赛','全国高校「启真问智」大赛')
+    .replace('第二届全国人工智能应用创新大赛 山东区域赛','全国人工智能应用创新大赛 · 山东区域赛')
+    .replace('中国海洋大学 2026 年智能体创新应用大赛','中国海洋大学智能体创新应用大赛');
+}
+
+function renderAwardsBand(){
+  var band=document.getElementById('awardsBand');
+  if(!band || typeof AWARDS==='undefined' || !AWARDS.length){ return; }
+  var MEDAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.2"/><path d="m8.6 13.4-1.4 7 4.8-2.4 4.8 2.4-1.4-7"/><path d="m10.2 9 1.3 1.3 2.4-2.5"/></svg>';
+  var STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-2.9L6.7 19.6l1.1-6L3.4 9.4l6-.8Z"/></svg>';
+
+  var tiles=AWARDS.map(function(a){
+    var isFinal=a.status==='finalist';
+    return '<a class="award-tile'+(isFinal?' is-finalist':'')+'" href="awards.html">'
+      +'<div class="at-top">'
+      +'<span class="at-medal">'+MEDAL+'</span>'
+      +'<span class="at-badge">'+esc(a.award)+'</span>'
+      +(a.level?'<span class="at-level">'+esc(a.level)+'</span>':'')
+      +'</div>'
+      +'<h3 class="at-project">'+esc(a.project)+'</h3>'
+      +'<p class="at-work">'+esc(a.work)+'</p>'
+      +'<div class="at-contest"><span>'+esc(shortContest(a.contest))+'</span>'
+      +(a.role?'<span class="at-role">'+esc(a.role)+'</span>':'')
+      +'</div>'
+      +'</a>';
+  }).join('');
+
+  band.innerHTML='<div class="band-head">'
+    +'<span class="band-title">'+STAR+'获奖作品<span class="band-count">'+AWARDS.length+'</span></span>'
+    +'<span class="band-sub">作品获奖情况 · 按官方公布名单</span>'
+    +'</div>'
+    +'<div class="award-tiles">'+tiles+'</div>';
+  band.hidden=false;
+}
+
+renderAwardsBand();
 </script>
 </body>
 </html>
