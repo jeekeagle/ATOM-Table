@@ -3,8 +3,29 @@
 //       group（组别）/ org（主办单位）/ date（获奖/公布日期）/ work（作品全名）
 //       host（主持人，按官方名单如实记录）/ unit（所在单位）/ role（本人在该项目中的角色，可为空）
 //       level（赛事级别：国家级 / 校级，用于区分展示）
+//       status（记录性质：award 获奖 / finalist 入围决赛，缺省视为 award）
 //       desc（简介）/ links（官方报道与名单链接数组，元素 {label, url}）
 const AWARDS = [
+  {
+    "id": "yingxiaoli-qzwz",
+    "project": "营小理",
+    "award": "入围决赛",
+    "status": "finalist",
+    "contest": "第二届全国高校「启真问智」教育教学人工智能大赛",
+    "track": "教育教学智能体赛道",
+    "group": "全国本科高校组",
+    "org": "浙江大学 · 中国人工智能学会",
+    "date": "2026-12",
+    "level": "国家级",
+    "work": "营小理 — 市场营销智能体",
+    "host": "王益国",
+    "unit": "中国海洋大学",
+    "role": "团队负责人",
+    "desc": "从全国本科高校的参赛作品中入围现场决赛。决赛于 2026 年 12 月 18 日在杭州举行，采用现场展示与答辩形式，按赛道分设特等奖、一等奖、二等奖、三等奖与优胜奖。",
+    "links": [
+      { "label": "大赛组委会 · 决赛通知与入围名单", "url": "http://mp.weixin.qq.com/s?__biz=MzY4NDE3NDc0OA==&mid=2247484059&idx=1&sn=e09fbef104deb61531b3b682a94b0da6" }
+    ]
+  },
   {
     "id": "yingxiaoli",
     "project": "营小理",

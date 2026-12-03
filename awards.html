@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>获奖 | ATOM-Table</title>
-<meta name="description" content="益国的 Vibe 项目获奖情况汇总：中国教育技术协会「AI+教育」创新应用技能大赛等。">
+<meta name="description" content="益国的 Vibe 项目获奖与赛事进展：中国教育技术协会「AI+教育」创新应用技能大赛、全国高校「启真问智」教育教学人工智能大赛等。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="theme.css">
@@ -125,6 +125,10 @@
     padding:.32em .85em;border-radius:999px;margin-bottom:0;
     color:#ff6b2c;background:#ff6b2c17;
   }
+  /* 入围决赛：青蓝徽章与卡片顶栏，区别于获奖的橙金 */
+  .award-card.is-finalist::before{background:linear-gradient(90deg,#5ac8fa,#0071e3 55%,#5856d6)}
+  .award-card.is-finalist .aw-medal{background:linear-gradient(180deg,#5ac8fa,#0071e3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 18px -6px #0071e399}
+  .aw-award.finalist{color:#0071e3;background:#0071e314}
   .aw-project{
     margin:0;font-family:var(--piazzolla);font-weight:700;
     font-size:clamp(1.35rem,2.5vw,1.8rem);line-height:1.25;color:var(--heading);letter-spacing:-.3px;
@@ -209,9 +213,9 @@
   </nav>
 
   <header class="hero">
-    <span class="eyebrow">Vibe 项目 · 获奖情况汇总</span>
+    <span class="eyebrow">Vibe 项目 · 获奖与赛事进展</span>
     <h1>获奖</h1>
-    <p>共 <span class="count" id="awardCount">0 </span>项获奖记录。赛事、奖项、作品名称与主持人信息均按主办方公布名单及所在单位官方报道如实记录，附原始链接以便核验。</p>
+    <p>共 <span class="count" id="awardCount">0 </span>条记录，含获奖与决赛入围。赛事、奖项、作品名称与主持人信息均按主办方公布名单、通知及所在单位官方报道如实记录，附原始链接以便核验。</p>
   </header>
 
   <hr class="sep">
@@ -248,12 +252,16 @@ var MEDAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 var EXT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 
 function renderAwards(){
-  var list=AWARDS||[];
+  var list=(AWARDS||[]).slice().sort(function(a,b){
+    var ra=(a.status==='finalist')?1:0, rb=(b.status==='finalist')?1:0;
+    return ra-rb;
+  });
   document.getElementById('awardCount').textContent=list.length+' ';
   var el=document.getElementById('awardsList');
   if(!list.length){ el.innerHTML='<p class="empty-tip">暂无获奖记录。</p>'; return; }
 
   el.innerHTML=list.map(function(a){
+    var isFinal=a.status==='finalist';
     var cellData=[
       ['赛事', a.contest],
       ['组别', [a.group, a.track].filter(Boolean).join(' · ')],
@@ -261,7 +269,7 @@ function renderAwards(){
       ['作品主持人', a.host],
       ['本人角色', a.role],
       ['所在单位', a.unit],
-      ['公布时间', a.date]
+      [isFinal?'决赛时间':'公布时间', a.date]
     ].filter(function(c){return c[1]});
     var cellCount=cellData.length;
     var cells=cellData.map(function(c){
@@ -272,13 +280,13 @@ function renderAwards(){
       return '<a class="aw-link'+(i===0?' primary':'')+'" href="'+esc(l.url)+'" target="_blank" rel="noopener">'+EXT+esc(l.label)+'</a>';
     }).join('');
 
-    return '<article class="award-card">'
+    return '<article class="award-card'+(isFinal?' is-finalist':'')+'">'
       +'<div class="aw-head">'
       +'<span class="aw-medal">'+MEDAL+'</span>'
       +'<div class="aw-title">'
       +'<span class="aw-badges">'
       +(a.level?'<span class="aw-level'+(a.level==='国家级'?' gov':'')+'">'+esc(a.level)+'</span>':'')
-      +'<span class="aw-award">'+esc(a.award)+'</span>'
+      +'<span class="aw-award'+(isFinal?' finalist':'')+'">'+esc(a.award)+'</span>'
       +'</span>'
       +'<h2 class="aw-project">'+esc(a.project)+'</h2>'
       +'<p class="aw-work">'+esc(a.work)+'</p>'
