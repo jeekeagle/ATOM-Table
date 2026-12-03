@@ -251,7 +251,7 @@ html.light .detail{--line-c:#0000001f}
 .detail-lead{color:var(--text);letter-spacing:.4px;font-size:.98em;line-height:1.8;max-width:34em}
 .detail-intro{color:var(--text);letter-spacing:.4px;font-size:.95em;line-height:1.8}
 .detail-intro p{margin:0 0 1em}
-.detail-meta{display:flex;gap:calc(var(--gutter)*1.4);flex-wrap:wrap;margin-top:calc(var(--gutter)/4)}
+.detail-meta{display:flex;gap:calc(var(--gutter)*.7);flex-wrap:wrap;margin-top:calc(var(--gutter)/4)}
 .detail-actions{display:flex;gap:calc(var(--gutter)/2);align-items:center;margin-top:calc(var(--gutter)/3);flex-wrap:wrap}
 .action-btn{
   display:inline-flex;align-items:center;gap:.55em;border-radius:999px;
@@ -371,6 +371,7 @@ html.light .detail{--line-c:#0000001f}
     +'<span class="chip"><span class="k">类别</span>'+w.category+'</span>'
     +'<span class="chip"><span class="k">状态</span>'+w.status+'</span>'
     +'<span class="chip"><span class="k">年份</span>'+w.year+'</span>'
+    +'<span class="chip"><span class="k">作者</span>'+(w.author||'王益国')+'</span>'
     +'</div>'
     +'<div class="detail-actions">'+(linkHtml||'<span class="label">作品链接待补充</span>')+dlHtml+reportHtml+guideHtml+'<a class="action-btn" href="works.html">'+BACK+'返回列表</a></div>'
     +'</div>'

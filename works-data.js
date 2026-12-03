@@ -1,5 +1,5 @@
 // ATOM-Table 作品数据
-// 字段：id / name / category / status / year / core / desc / intro / link（作品主页/介绍页相对路径，可为空）/ download（安装包相对路径，可为空）/ downloadName / downloadLabel / report（技术报告页相对路径，可为空）/ reportLabel / guide（教程页相对路径，可为空）/ guideLabel
+// 字段：id / name / category / status / year / core / desc / intro / link（作品主页/介绍页相对路径，可为空）/ download（安装包相对路径，可为空）/ downloadName / downloadLabel / report（技术报告页相对路径，可为空）/ reportLabel / guide（教程页相对路径，可为空）/ guideLabel / author（作者，缺省为王益国）
 const WORKS = [
   {
     "id": "zhengjian",
@@ -8,6 +8,7 @@ const WORKS = [
     "category": "智能审核系统",
     "status": "已完成",
     "year": "2026",
+    "author": "王益国",
     "core": true,
     "desc": "工程教育认证自评报告智能审核系统：把审核判断改造成可追溯、可复核的证据链计算。",
     "intro": [
@@ -39,6 +40,7 @@ const WORKS = [
     "category": "项目管理系统",
     "status": "使用中",
     "year": "2026",
+    "author": "王益国",
     "core": true,
     "desc": "本地优先的项目管理系统：文件、待办与上下文一处存放，记录过程而不止于结果。",
     "intro": [
@@ -71,6 +73,7 @@ const WORKS = [
     "category": "调研模拟系统",
     "status": "已完成",
     "year": "2026",
+    "author": "王益国",
     "core": true,
     "desc": "数字人群模拟调研系统：以大模型生成统计代表性的虚拟受访者，在真实调查之前完成问卷检验、模拟作答与效度评估。",
     "intro": [
@@ -100,6 +103,7 @@ const WORKS = [
     "category": "信息整合平台",
     "status": "运行中",
     "year": "2026",
+    "author": "王益国",
     "core": true,
     "desc": "管理前沿：从管理学期刊、商学院与实践机构信源中筛选值得关注的研究与动态，多篇报道自动归组为事件，每日输出管理学日报、周报与月报。",
     "intro": [
