@@ -125,12 +125,25 @@
   .aw-desc{margin:0;font-size:.94em;line-height:1.8;color:var(--text);max-width:44em}
 
   /* 证书式元信息网格 */
+  /* 12 列基准 + 每格跨 3 列：7 格时首行 4 格、次行 3 格各跨 4 列撑满，不留空位 */
   .aw-meta{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));
-    gap:1px;background:var(--separator,#00000014);border-radius:12px;overflow:hidden;
+    display:grid;grid-template-columns:repeat(12,1fr);
+    gap:0;border-radius:12px;overflow:hidden;
+    background:var(--separator,#00000014);
   }
-  .aw-meta .cell{background:#fff;padding:.85em 1em;display:grid;gap:.22em}
-  html:not(.light) .aw-meta .cell{background:#1c1c1e}
+  .aw-meta .cell{
+    grid-column:span 3;
+    background:#fafafa;padding:.8em .95em;display:grid;gap:.22em;align-content:start;
+    box-shadow:0 0 0 1px var(--separator,#00000014);
+  }
+  html:not(.light) .aw-meta .cell{background:#232325}
+  /* 末行 3 格时各跨 4 列撑满 */
+  .aw-meta .cell:nth-last-child(3):nth-child(4n+1){grid-column:span 4}
+
+  /* 7 格布局的末行补齐：第 5/6/7 格各跨 4 列 */
+  .aw-meta.count-7 .cell:nth-child(5),
+  .aw-meta.count-7 .cell:nth-child(6),
+  .aw-meta.count-7 .cell:nth-child(7){grid-column:span 4}
   .aw-meta .k{
     font-family:var(--roboto-condensed);font-weight:700;font-size:.7em;letter-spacing:.8px;
     text-transform:uppercase;color:var(--header);
@@ -156,6 +169,10 @@
 
   @media (max-width:600px){
     .aw-meta{grid-template-columns:repeat(2,1fr)}
+    .aw-meta .cell,
+    .aw-meta.count-7 .cell:nth-child(5),
+    .aw-meta.count-7 .cell:nth-child(6),
+    .aw-meta.count-7 .cell:nth-child(7){grid-column:span 1}
     .aw-head{gap:.8em}
   }
   @media (prefers-reduced-motion:reduce){
@@ -185,7 +202,7 @@
   <header class="hero">
     <span class="eyebrow">Vibe 项目 · 获奖情况汇总</span>
     <h1>获奖</h1>
-    <p>共 <span class="count" id="awardCount">0 </span>项获奖记录。以下赛事与奖项均以主办方公布名单及所在单位官方报道为准，附原始链接以便核验。</p>
+    <p>共 <span class="count" id="awardCount">0 </span>项获奖记录。赛事、奖项、作品名称与主持人信息均按主办方公布名单及所在单位官方报道如实记录，附原始链接以便核验。</p>
   </header>
 
   <hr class="sep">
@@ -228,14 +245,17 @@ function renderAwards(){
   if(!list.length){ el.innerHTML='<p class="empty-tip">暂无获奖记录。</p>'; return; }
 
   el.innerHTML=list.map(function(a){
-    var cells=[
+    var cellData=[
       ['赛事', a.contest],
       ['组别', (a.group||'')+(a.track?' · '+a.track:'')],
       ['奖项', a.award],
       ['作品主持人', a.host],
+      ['本人角色', a.role],
       ['所在单位', a.unit],
       ['公布时间', a.date]
-    ].filter(function(c){return c[1]}).map(function(c){
+    ].filter(function(c){return c[1]});
+    var cellCount=cellData.length;
+    var cells=cellData.map(function(c){
       return '<div class="cell"><span class="k">'+esc(c[0])+'</span><span class="v">'+esc(c[1])+'</span></div>';
     }).join('');
 
@@ -252,7 +272,7 @@ function renderAwards(){
       +'<p class="aw-work">'+esc(a.work)+'</p>'
       +'</div></div>'
       +'<p class="aw-desc">'+esc(a.desc)+'</p>'
-      +'<div class="aw-meta">'+cells+'</div>'
+      +'<div class="aw-meta count-'+cellCount+'">'+cells+'</div>'
       +(links?'<div class="aw-links">'+links+'</div>':'')
       +'</article>';
   }).join('');
