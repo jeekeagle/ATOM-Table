@@ -250,24 +250,33 @@ html.light .card.dark{--background:#232323f0}
 .awards-band .band-title svg{width:1.05em;height:1.05em;flex:none;color:#ff6b2c}
 .awards-band .band-count{font-family:var(--rock-salt);font-size:.92em;color:#ff6b2c}
 .awards-band .band-sub{font-family:var(--roboto-condensed);font-weight:700;font-size:.74em;letter-spacing:.8px;color:var(--header);text-transform:uppercase}
-.award-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(15.5em,1fr));gap:calc(var(--gutter)/1.6)}
-.award-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.55em;padding:calc(var(--gutter)/1.5);border-radius:20px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 1px 2px #0000000f,0 10px 30px -16px #00000033;transition:transform .35s cubic-bezier(.34,1.2,.64,1),box-shadow .35s}
+.award-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(14.2em,1fr));gap:calc(var(--gutter)/1.8)}
+.award-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:.45em;min-height:0;padding:calc(var(--gutter)/1.5);border-radius:20px;background:#fff;color:inherit;text-decoration:none;box-shadow:0 1px 2px #0000000f,0 10px 30px -16px #00000033;transition:transform .35s cubic-bezier(.34,1.2,.64,1),box-shadow .35s}
 html:not(.light) .award-tile{background:#ffffff0f}
 .award-tile:hover{transform:translateY(-3px);box-shadow:0 1px 2px #00000012,0 20px 44px -18px #0000004a}
-.award-tile::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#ffb340,#ff6b2c 50%,#ff375f)}
+/* 顶栏：获奖橙金 / 入围青蓝 */
+.award-tile::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#ffb340,#ff6b2c 50%,#ff375f)}
 .award-tile.is-finalist::before{background:linear-gradient(90deg,#5ac8fa,#0071e3 55%,#5856d6)}
-.at-top{display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
-.at-medal{width:1.9em;height:1.9em;flex:none;border-radius:26%;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#ffb340,#ff6b2c);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -4px #ff6b2c99}
-.award-tile.is-finalist .at-medal{background:linear-gradient(180deg,#5ac8fa,#0071e3);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px -4px #0071e399}
-.at-medal svg{width:1.05em;height:1.05em}
-.at-badge{font-family:var(--roboto-condensed);font-weight:700;font-size:.72em;letter-spacing:.7px;padding:.3em .72em;border-radius:999px;color:#ff6b2c;background:#ff6b2c17}
+/* 1. 赛事名称 —— 最顶端，最显眼 */
+.at-contest{margin:0;font-family:var(--roboto-condensed);font-weight:700;font-size:.9em;line-height:1.3;letter-spacing:.1px;color:#ff6b2c;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.award-tile.is-finalist .at-contest{color:#0071e3}
+.at-contest .at-org{display:block;font-size:.72em;font-weight:600;letter-spacing:.3px;color:var(--header);margin-top:.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2. 标签行：级别 + 奖项 */
+.at-tags{display:flex;align-items:center;gap:.4em;flex-wrap:wrap}
+.at-level{font-family:var(--roboto-condensed);font-weight:700;font-size:.68em;letter-spacing:.9px;padding:.32em .66em;border-radius:6px;
+  color:#fff;background:#8e8e93}
+.at-level.gov{background:linear-gradient(180deg,#3a9bff,#0071e3)}
+.at-level.school{background:#8e8e93}
+.at-badge{font-family:var(--roboto-condensed);font-weight:700;font-size:.72em;letter-spacing:.7px;padding:.3em .7em;border-radius:999px;color:#ff6b2c;background:#ff6b2c17}
 .award-tile.is-finalist .at-badge{color:#0071e3;background:#0071e314}
-.at-level{font-family:var(--roboto-condensed);font-weight:700;font-size:.68em;letter-spacing:.8px;padding:.32em .68em;border-radius:999px;color:var(--header);background:#0000000a;border:1px solid #00000012}
-html:not(.light) .at-level{background:#ffffff12;border-color:#ffffff1f;color:#a1a1a6}
-.at-project{margin:0;font-family:var(--piazzolla);font-weight:700;font-size:1.28em;line-height:1.25;color:var(--heading)}
-.at-work{margin:0;font-size:.85em;line-height:1.55;color:var(--header);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.at-contest{margin-top:auto;padding-top:.6em;border-top:1px solid var(--separator,#00000014);font-size:.8em;line-height:1.5;color:var(--text);display:grid;gap:.2em}
-.at-contest .at-role{color:var(--header);font-family:var(--roboto-condensed);font-weight:700;letter-spacing:.4px;font-size:.94em}
+/* 3. 项目 + 作品 */
+.at-project{margin:.15em 0 0;font-family:var(--piazzolla);font-weight:700;font-size:1.3em;line-height:1.25;color:var(--heading)}
+.at-work{margin:0;font-size:.83em;line-height:1.5;color:var(--header);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 4. 底部：角色 */
+.at-foot{margin-top:auto;padding-top:.55em;border-top:1px solid var(--separator,#00000014);display:flex;justify-content:space-between;align-items:center;gap:.5em;font-size:.78em;color:var(--header)}
+.at-foot .at-role{font-family:var(--roboto-condensed);font-weight:700;letter-spacing:.4px}
+.at-foot .at-date{font-variant-numeric:tabular-nums}
 @media print{.award-tile{break-inside:avoid;box-shadow:none;border:1px solid #ddd}}
 .works-grid{gap:calc(var(--gutter)/1.5);grid-column:start-outer-content/end-outer-content;grid-template-columns:repeat(3,1fr);display:grid;padding-bottom:12vh}
 .works-grid .card-link{
@@ -415,14 +424,6 @@ function renderGrid(){
 renderGrid();
 
 // ============ 获奖作品展示区（置顶） ============
-function shortContest(s){
-  return String(s||'')
-    .replace('中国教育技术协会「AI+教育」创新应用技能大赛','中国教育技术协会「AI+教育」大赛')
-    .replace('第二届全国高校「启真问智」教育教学人工智能大赛','全国高校「启真问智」大赛')
-    .replace('第二届全国人工智能应用创新大赛 山东区域赛','全国人工智能应用创新大赛 · 山东区域赛')
-    .replace('中国海洋大学 2026 年智能体创新应用大赛','中国海洋大学智能体创新应用大赛');
-}
-
 function renderAwardsBand(){
   var band=document.getElementById('awardsBand');
   if(!band || typeof AWARDS==='undefined' || !AWARDS.length){ return; }
@@ -431,16 +432,20 @@ function renderAwardsBand(){
 
   var tiles=AWARDS.map(function(a){
     var isFinal=a.status==='finalist';
+    var lvCls=a.level==='国家级'?' gov':(a.level==='校级'?' school':'');
     return '<a class="award-tile'+(isFinal?' is-finalist':'')+'" href="awards.html">'
-      +'<div class="at-top">'
-      +'<span class="at-medal">'+MEDAL+'</span>'
-      +'<span class="at-badge">'+esc(a.award)+'</span>'
-      +(a.level?'<span class="at-level">'+esc(a.level)+'</span>':'')
+      +'<p class="at-contest">'+esc(a.contest)
+        +(a.org?'<span class="at-org">'+esc(a.org)+'</span>':'')
+      +'</p>'
+      +'<div class="at-tags">'
+        +(a.level?'<span class="at-level'+lvCls+'">'+esc(a.level)+'</span>':'')
+        +'<span class="at-badge">'+esc(a.award)+'</span>'
       +'</div>'
       +'<h3 class="at-project">'+esc(a.project)+'</h3>'
       +'<p class="at-work">'+esc(a.work)+'</p>'
-      +'<div class="at-contest"><span>'+esc(shortContest(a.contest))+'</span>'
-      +(a.role?'<span class="at-role">'+esc(a.role)+'</span>':'')
+      +'<div class="at-foot">'
+        +(a.role?'<span class="at-role">'+esc(a.role)+'</span>':'<span></span>')
+        +'<span class="at-date">'+esc(a.date||'')+'</span>'
       +'</div>'
       +'</a>';
   }).join('');

@@ -101,6 +101,13 @@
     background:linear-gradient(90deg,#ffb340,#ff6b2c 45%,#ff375f);
   }
 
+  /* 赛事名称置顶 */
+  .aw-contest-top{
+    margin:0;font-family:var(--roboto-condensed);font-weight:700;font-size:1.02em;line-height:1.35;letter-spacing:.2px;
+    color:#ff6b2c;
+  }
+  .aw-contest-top.finalist{color:#0071e3}
+  .aw-contest-top .aw-org{display:block;font-size:.8em;font-weight:600;letter-spacing:.3px;color:var(--header);margin-top:.2em}
   .aw-head{display:flex;align-items:flex-start;gap:1em;flex-wrap:wrap}
   .aw-medal{
     flex:none;width:3.1em;height:3.1em;border-radius:26%;
@@ -264,8 +271,8 @@ function renderAwards(){
   el.innerHTML=list.map(function(a){
     var isFinal=a.status==='finalist';
     var cellData=[
-      ['赛事', a.contest],
-      ['组别', [a.group, a.track].filter(Boolean).join(' · ')],
+
+      ['组别', (function(){var g=a.group||'',tr=a.track||'';if(!tr||tr===g)return g;if(!g)return tr;return g+' · '+tr;})()],
       ['奖项', a.award],
       ['作品主持人', a.host],
       ['本人角色', a.role],
@@ -282,6 +289,9 @@ function renderAwards(){
     }).join('');
 
     return '<article class="award-card'+(isFinal?' is-finalist':'')+'">'
+      +'<p class="aw-contest-top'+(isFinal?' finalist':'')+'">'+esc(a.contest)
+      +(a.org?'<span class="aw-org">'+esc(a.org)+'</span>':'')
+      +'</p>'
       +'<div class="aw-head">'
       +'<span class="aw-medal">'+MEDAL+'</span>'
       +'<div class="aw-title">'
