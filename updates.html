@@ -92,6 +92,7 @@ html:not(.light) .article code{background:rgba(10,132,255,.16)}
 </style>
 <link rel="stylesheet" href="theme.css">
 <script src="sharecode.js"></script>
+<script src="sw-register.js"></script>
 </head>
 <body>
 
@@ -111,6 +112,13 @@ html:not(.light) .article code{background:rgba(10,132,255,.16)}
 # 更新日志
 
 ATOM-Table 全站更新记录（倒序）。每次内容或功能更新都会在此追加简要说明。本日志与站内「更新日志」页同源一致。
+
+## 2026-12-07
+
+- 新增 Service Worker（`sw.js` + `sw-register.js`）实现「首屏 502 自愈」：首次访问命中平台边缘网关偶发 502 时，页面导航请求自动重试 2 次（间隔递增），无需手动刷新即可正常进入
+- 静态资源（CSS/JS/字体/图片）纳入 SW 缓存兜底：网关抖动导致资源 5xx 时回退缓存副本，避免样式丢失
+- 全站 13 个页面接入 SW 注册；注册失败静默忽略，不影响正常浏览
+- 排查结论：`atom-table.app.workbuddy.host` 指向 openresty 边缘网关（120.53.70.50 / 120.53.95.193），本机连续 50 次并发、分 IP、空闲 10 分钟后复测均为 200，502 为网关侧偶发，站点文件与口令机制正常（无口令固定 403「链接不完整」，与 502 无关）
 
 ## 2026-12-03
 
