@@ -2,7 +2,12 @@
 
 益国的个人主页 —— 一个 Agent 使用心得与作品收藏集。
 
-线上访问：https://atom-table.app.workbuddy.host/?sharecode=OXFE4Q7DTN
+线上访问：
+
+- GitHub Pages：https://jeekeagle.github.io/ATOM-Table/
+- 平台托管：https://atom-table.app.workbuddy.host/?sharecode=OXFE4Q7DTN
+
+两个地址内容同源（同一次提交），相对路径全部可用。仓库根即站点根，`.nojekyll` 用于跳过 Jekyll 预处理。
 
 ## 更新日志
 
